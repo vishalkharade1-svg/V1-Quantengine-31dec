@@ -28,6 +28,7 @@ instrument never rebuilds its world across refreshes.
 """
 
 from core.scanning.symbol_pipeline import SymbolPipeline
+from core.setup.strategy_key import INSTITUTIONAL_PIPELINE_STRATEGY_ID
 
 
 def instrument_identity_key(exchange, instrument_id):
@@ -44,12 +45,14 @@ class PipelineRegistry:
         world_factory=None,
         timeframe="1m",
         strategy="",
+        strategy_id=INSTITUTIONAL_PIPELINE_STRATEGY_ID,
         data_source=None,
     ):
 
         self._world_factory = world_factory
         self.timeframe = timeframe
         self.strategy = strategy
+        self.strategy_id = str(strategy_id or "")
         self.data_source = data_source
 
         self._pipelines = {}
@@ -99,6 +102,7 @@ class PipelineRegistry:
             instrument=instrument,
             timeframe=self.timeframe,
             strategy=self.strategy,
+            strategy_id=self.strategy_id,
             data_source=self.data_source,
             world_factory=self._world_factory,
         )

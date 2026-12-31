@@ -1,0 +1,186 @@
+{
+  "checks": [
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798185600,
+      "oldest_candle_epoch": 1798184940,
+      "provider_success": true,
+      "rows": 12,
+      "symbol": "BTCUSDT",
+      "window": "15m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "DOGEUSDT",
+      "window": "15m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "ETHUSDT",
+      "window": "15m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "PAXGUSDT",
+      "window": "15m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "SOLUSDT",
+      "window": "15m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "XRPUSDT",
+      "window": "15m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798185600,
+      "oldest_candle_epoch": 1798182900,
+      "provider_success": true,
+      "rows": 46,
+      "symbol": "BTCUSDT",
+      "window": "60m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "DOGEUSDT",
+      "window": "60m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "ETHUSDT",
+      "window": "60m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "PAXGUSDT",
+      "window": "60m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "SOLUSDT",
+      "window": "60m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "XRPUSDT",
+      "window": "60m"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798185600,
+      "oldest_candle_epoch": 1798099500,
+      "provider_success": true,
+      "rows": 1436,
+      "symbol": "BTCUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798185600,
+      "oldest_candle_epoch": 1798102680,
+      "provider_success": true,
+      "rows": 1383,
+      "symbol": "DOGEUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798185600,
+      "oldest_candle_epoch": 1798102320,
+      "provider_success": true,
+      "rows": 1389,
+      "symbol": "ETHUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798185600,
+      "oldest_candle_epoch": 1798152420,
+      "provider_success": true,
+      "rows": 554,
+      "symbol": "PAXGUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "SOLUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798185600,
+      "oldest_candle_epoch": 1798115400,
+      "provider_success": true,
+      "rows": 1171,
+      "symbol": "XRPUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "oldest_candle_epoch": null,
+      "provider_success": true,
+      "rows": 0,
+      "symbol": "SOLUSDT",
+      "window": "7d"
+    }
+  ],
+  "endpoint": "https://api.delta.exchange/v2/history/candles",
+  "query_windows_minutes": {
+    "15m": 15,
+    "24h": 1440,
+    "60m": 60,
+    "7d": 10080
+  },
+  "read_only": true,
+  "resolution": "1m",
+  "retrieved_at_utc": "2026-12-25T08:00:00.524232+00:00",
+  "schema": "quantengine.delta-global-public-candle-window-check.v1"
+}

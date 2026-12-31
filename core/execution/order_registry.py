@@ -49,15 +49,10 @@ REJECTED = "REJECTED"
 EXPIRED = "EXPIRED"
 INVALIDATED = "INVALIDATED"
 
-# Stage 1-3 hardening: exchange-observed transit states. These are
-# NEVER written by OrderRegistry (the registry only tracks the local
-# lifecycle above) — they exist so the reconciler and tests name the
-# same thing: an exchange-acknowledged or partially-filled order is
-# NOT a FILLED order. PARTIAL == FILLED is forbidden without explicit
-# fill evidence; a quantity divergence halts new orders (see
-# core/live/reconciler.py PARTIAL_FILL_QTY). The simulator is
-# single-slot all-or-nothing by design; partials are handled
-# fail-closed at reconciliation, never by silent completion.
+# Stage 1-3 hardening: exchange-observed transit states. PARTIAL is
+# recorded for a live order with verified partial position evidence;
+# it remains non-terminal and can never be consumed as a FILLED trade.
+# The paper/backtest simulator remains all-or-nothing.
 SUBMITTED = "SUBMITTED"
 ACKNOWLEDGED = "ACKNOWLEDGED"
 PARTIAL = "PARTIAL"
@@ -245,6 +240,10 @@ class OrderRegistry:
 
         return self.by_status(FILLED)
 
+    def partial(self):
+
+        return self.by_status(PARTIAL)
+
     # --------------------------------------------------
 
     def expired(self):
@@ -386,9 +385,9 @@ class OrderRegistry:
 
     def mark_filled(self, order, trade=None):
         """
-        Consume a PENDING order exactly once. Assigns the
+        Complete a PENDING or PARTIAL order exactly once. Assigns the
         trade_id (setup -> ORDER -> TRADE chain) onto both the
-        order and the fill. No-op for anything not PENDING.
+        order and the fill. No-op for terminal orders.
         Returns the trade_id or None.
         """
 
@@ -396,7 +395,7 @@ class OrderRegistry:
 
             return None
 
-        if order.status != PENDING:
+        if order.status not in (PENDING, PARTIAL):
 
             return None
 
@@ -423,6 +422,57 @@ class OrderRegistry:
         order.status = FILLED
 
         return None
+
+    def mark_rejected(self, order, reason=""):
+        """Terminalize the registry-owned pending order after a refusal.
+
+        This transition intentionally accepts only the exact object retained
+        by this registry. A transformed/copy order must not create a second
+        lifecycle source, and retries after any terminal state are no-ops.
+        """
+        if order is None:
+            return False
+        order_id = getattr(order, "order_id", "") or ""
+        if not order_id or self._orders.get(order_id) is not order:
+            return False
+        if order.status != PENDING:
+            return False
+        self._transition(order, REJECTED)
+        order.reason = str(reason or "")
+        return True
+
+    def mark_unresolved(self, order, reason=""):
+        """Remove an ambiguous order from fill eligibility, preserving evidence.
+
+        A FILLED status may already have been published when a later linkage
+        step raises. In that case, retain any assigned IDs and move the exact
+        registered object to UNRESOLVED so it cannot be retried as a fill.
+        """
+        if order is None:
+            return False
+        order_id = getattr(order, "order_id", "") or ""
+        if not order_id or self._orders.get(order_id) is not order:
+            return False
+        if order.status not in (PENDING, FILLED):
+            return False
+        order.status = "UNRESOLVED"
+        order.reason = str(reason or "")
+        setup = getattr(order, "setup", None)
+        if setup is not None:
+            setup.lifecycle = "UNRESOLVED"
+        return True
+
+    def mark_partial(self, order):
+        """Record exchange-confirmed partial exposure without completing it.
+
+        PARTIAL is active/unresolved, not terminal. It is deliberately
+        excluded from automatic expiry so a partial live exposure cannot
+        be released by replay-oriented bar aging.
+        """
+        if order is None or order.status not in (PENDING, PARTIAL):
+            return False
+        order.status = PARTIAL
+        return True
 
     # --------------------------------------------------
 

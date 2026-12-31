@@ -27,9 +27,10 @@ def metrics(outcomes_or_trades):
     """Compute the metric bundle for a set of COUNTERFACTUAL
     outcomes. Returns a plain dict (JSON-compatible)."""
     settled = [o for o in _iter_outcomes(outcomes_or_trades)
-               if o.result in ("WIN", "LOSS")]
-    wins = [o for o in settled if o.pnl >= 0]
-    losses = [o for o in settled if o.pnl < 0]
+               if o.result in ("WIN", "LOSS", "BREAK_EVEN")]
+    wins = [o for o in settled if o.result == "WIN" and o.pnl > 0]
+    losses = [o for o in settled if o.result == "LOSS" and o.pnl < 0]
+    breakeven = [o for o in settled if o.result == "BREAK_EVEN" or o.pnl == 0]
 
     total = len(settled)
     gross_profit = sum(o.pnl for o in wins)
@@ -64,6 +65,7 @@ def metrics(outcomes_or_trades):
         "settled": total,
         "wins": len(wins),
         "losses": len(losses),
+        "breakeven": len(breakeven),
         "unsettled": len(list(_iter_outcomes(outcomes_or_trades))) - total,
         "win_rate": (len(wins) / total * 100.0) if total else 0.0,
         "profit_factor": (gross_profit / gross_loss) if gross_loss else (float("inf") if gross_profit > 0 else 0.0),

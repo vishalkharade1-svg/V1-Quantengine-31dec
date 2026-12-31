@@ -14,6 +14,7 @@ from typing import Any
 
 from core.market_state import MarketState
 from core.risk.account_state import AccountState
+from core.setup.strategy_key import INSTITUTIONAL_PIPELINE_STRATEGY_ID
 
 
 def _new_order_registry():
@@ -51,6 +52,14 @@ def _new_causal_validator():
 @dataclass(slots=True)
 class PipelineContext:
 
+    # Stable active-strategy identity; distinct from entry_mode, which only
+    # describes how an order enters. Empty identity blocks active admission.
+    strategy_id: str = INSTITUTIONAL_PIPELINE_STRATEGY_ID
+
+    # Runtime-only switch for PAPER strategy decision stages. Offline
+    # backtests and research retain the historical enabled default.
+    strategy_evaluation_enabled: bool = True
+
     # ==========================================================
     # Persistent Session State
     # ==========================================================
@@ -58,6 +67,15 @@ class PipelineContext:
     market: MarketState = field(default_factory=MarketState)
 
     account: AccountState = field(default_factory=AccountState)
+
+    # Set by PaperTradingEngine before a candle pipeline begins. Decision,
+    # risk, and fill gates share this immutable policy capture for the whole
+    # logical candle decision. Other runtimes leave it unset.
+    policy_capture: Any = None
+
+    # PAPER-only effective cost configuration captured beside the policy
+    # before the current candle decision begins.
+    paper_cost_capture: Any = None
 
     # The persistent OrderRegistry -- the cross-cycle source of
     # truth for the Phase 4C invariant "one setup == one primary
@@ -299,6 +317,14 @@ class PipelineContext:
 
     def reset_cycle(self):
 
+        # policy_capture / paper_cost_capture are set by the PAPER
+        # lifecycle authority BEFORE the pipeline begins and are shared
+        # by the decision, risk, fill and route gates for the WHOLE
+        # logical candle decision. The pipeline's own per-cycle reset
+        # runs mid-candle (broker -> before_pipeline -> pipeline), so
+        # discarding them here would wipe the capture the lifecycle just
+        # set and fail-close every route. They are cleared on the full
+        # run reset() instead.
         self.clear_signals()
 
         # The execution signal is per-candle. Failing to clear
@@ -405,5 +431,10 @@ class PipelineContext:
         self.causal_validation = _new_causal_validator()
 
         self.replay_index = 0
+
+        # Full-run reset: drop the lifecycle policy/cost captures too so a
+        # reused context can never carry a previous run's authorization.
+        self.policy_capture = None
+        self.paper_cost_capture = None
 
         self.reset_cycle()

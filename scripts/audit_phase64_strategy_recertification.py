@@ -16,18 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from research.phase11e.common import load_raw_bars, run_backtest
+from core.research.strategy_identity import (
+    STRATEGY_FILES,
+    canonical_strategy_digest,
+)
 
-STRATEGY_FILES = [
-    "core/execution/entry_model.py",
-    "core/setup/trade_setup_builder.py",
-    "core/setup/decision_engine.py",
-    "core/execution/execution_engine.py",
-    "core/risk/risk_engine.py",
-    "core/backtesting/accounting.py",
-    "backtesting/backtester.py",
-    "core/paper_trading/paper_trading_engine.py",
-    "config/risk_settings.py",
-]
 RECORDED_DIGEST = "c52e648ca24fb03b9ba818ebb766e32b035b48df201d5a2a1b254d04f7f3d5a6"
 FORENSIC_DIGEST = "9eff61b777846c7f5e2056c486c9c381872a93e154d35160e70f63051c8fd8a2"
 HISTORICAL_GATE_A = {
@@ -37,12 +30,7 @@ HISTORICAL_GATE_A = {
 
 
 def digest(root: Path):
-    per_file = []
-    for name in STRATEGY_FILES:
-        raw = (root / name).read_bytes().replace(b"\r\n", b"\n")
-        per_file.append({"file": name, "sha256": hashlib.sha256(raw).hexdigest()})
-    joined = "".join(x["sha256"] for x in per_file)
-    return hashlib.sha256(joined.encode()).hexdigest(), per_file
+    return canonical_strategy_digest(root)
 
 
 def gate_a_fingerprint(root: Path):

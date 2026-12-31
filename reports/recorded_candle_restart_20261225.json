@@ -1,0 +1,104 @@
+{
+  "clock": "controlled",
+  "results": [
+    {
+      "after_restart": [
+        1798188180
+      ],
+      "before_restart": [
+        1798188120
+      ],
+      "old_replayed": 0,
+      "recorded_bucket_starts": [
+        1798188120,
+        1798188180,
+        1798188240
+      ],
+      "status": "PASS",
+      "symbol": "BTCUSDT"
+    },
+    {
+      "after_restart": [
+        1798188180
+      ],
+      "before_restart": [
+        1798188120
+      ],
+      "old_replayed": 0,
+      "recorded_bucket_starts": [
+        1798188120,
+        1798188180,
+        1798188240
+      ],
+      "status": "PASS",
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "after_restart": [
+        1798188240
+      ],
+      "before_restart": [
+        1798188180
+      ],
+      "old_replayed": 0,
+      "recorded_bucket_starts": [
+        1798188180,
+        1798188240,
+        1798188300
+      ],
+      "status": "PASS",
+      "symbol": "ETHUSDT"
+    },
+    {
+      "after_restart": [
+        1798188240
+      ],
+      "before_restart": [
+        1798188180
+      ],
+      "old_replayed": 0,
+      "recorded_bucket_starts": [
+        1798188180,
+        1798188240,
+        1798188300
+      ],
+      "status": "PASS",
+      "symbol": "PAXGUSDT"
+    },
+    {
+      "after_restart": [
+        1797970260
+      ],
+      "before_restart": [
+        1797970200
+      ],
+      "old_replayed": 0,
+      "recorded_bucket_starts": [
+        1797970200,
+        1797970260,
+        1797970320
+      ],
+      "status": "PASS",
+      "symbol": "SOLUSDT"
+    },
+    {
+      "after_restart": [
+        1798188180
+      ],
+      "before_restart": [
+        1798188120
+      ],
+      "old_replayed": 0,
+      "recorded_bucket_starts": [
+        1798188120,
+        1798188180,
+        1798188240
+      ],
+      "status": "PASS",
+      "symbol": "XRPUSDT"
+    }
+  ],
+  "runtime_ingestion": false,
+  "schema": "quantengine.recorded-candle-restart.v1",
+  "source": "CACHED_REAL_REST"
+}

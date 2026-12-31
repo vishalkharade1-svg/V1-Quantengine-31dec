@@ -1,0 +1,16 @@
+{
+  "scope": "public historical reader only; no application UI or execution",
+  "endpoint": "https://api.delta.exchange",
+  "symbols": [
+    "BTCUSDT",
+    "DOGEUSDT",
+    "ETHUSDT",
+    "PAXGUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "started_utc": "2026-12-25T14:27:15.681044+00:00",
+  "ended_utc": "2026-12-25T15:59:32.472823+00:00",
+  "elapsed_seconds": 5536.8,
+  "samples": 6
+}

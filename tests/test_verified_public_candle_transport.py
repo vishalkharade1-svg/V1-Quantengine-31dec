@@ -320,20 +320,47 @@ class TestVerifiedPublicCandleTransportSeam(unittest.TestCase):
                 )
 
         import os
-        previous = os.environ.pop("QE_PAPER_VERIFIED_TRANSPORT", None)
+        previous_rest = os.environ.pop(
+            "QE_PAPER_VERIFIED_REST_TRANSPORT", None,
+        )
+        previous_socket = os.environ.pop("QE_PAPER_VERIFIED_TRANSPORT", None)
+        previous_age = os.environ.pop(
+            "QE_PAPER_MARKET_DATA_MAX_AGE_SECONDS", None,
+        )
+        previous_data_dir = os.environ.pop("PAPER_MARKET_DATA_DIR", None)
         try:
-            os.environ["QE_PAPER_VERIFIED_TRANSPORT"] = "1"
+            import tempfile
+            data_dir = tempfile.TemporaryDirectory()
+            self.addCleanup(data_dir.cleanup)
+            os.environ["PAPER_MARKET_DATA_DIR"] = data_dir.name
+            os.environ["QE_PAPER_VERIFIED_REST_TRANSPORT"] = "1"
+            os.environ["QE_PAPER_MARKET_DATA_MAX_AGE_SECONDS"] = "75"
             engine, _manager = build_paper_engine(
                 universe_manager=_Universe(),
             )
             engine.subscriptions._ensure_transport()
             transport = engine.subscriptions.transport
-            self.assertIsInstance(transport, VerifiedPublicCandleTransport)
+            from data.realtime.verified_rest_candle_transport import (
+                VerifiedRestCandleTransport,
+            )
+            self.assertIsInstance(transport, VerifiedRestCandleTransport)
         finally:
-            if previous is None:
+            if previous_rest is None:
+                os.environ.pop("QE_PAPER_VERIFIED_REST_TRANSPORT", None)
+            else:
+                os.environ["QE_PAPER_VERIFIED_REST_TRANSPORT"] = previous_rest
+            if previous_socket is None:
                 os.environ.pop("QE_PAPER_VERIFIED_TRANSPORT", None)
             else:
-                os.environ["QE_PAPER_VERIFIED_TRANSPORT"] = previous
+                os.environ["QE_PAPER_VERIFIED_TRANSPORT"] = previous_socket
+            if previous_age is None:
+                os.environ.pop("QE_PAPER_MARKET_DATA_MAX_AGE_SECONDS", None)
+            else:
+                os.environ["QE_PAPER_MARKET_DATA_MAX_AGE_SECONDS"] = previous_age
+            if previous_data_dir is None:
+                os.environ.pop("PAPER_MARKET_DATA_DIR", None)
+            else:
+                os.environ["PAPER_MARKET_DATA_DIR"] = previous_data_dir
         engine_off, _manager_off = build_paper_engine(
             universe_manager=_Universe(),
         )

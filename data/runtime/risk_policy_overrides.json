@@ -1,11 +1,289 @@
 {
-  "global": {
+  "audit": [
+    {
+      "new": null,
+      "operation": "REGISTER_DEFINITION",
+      "previous": null,
+      "source": "358f53b9-4fbe-40bb-96d8-316cc7ee529b",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:23:09.803939+00:00",
+      "validation": "accepted"
+    },
+    {
+      "new": {
+        "auto_exit_on_opposite_signal": true,
+        "rr_denominator": 2,
+        "rr_numerator": 0.5,
+        "trailing_activation_r": 1.0,
+        "trailing_distance_r": 0.5,
+        "trailing_enabled": true,
+        "trailing_method": "R_DISTANCE",
+        "trailing_step_r": 0.0
+      },
+      "operation": "SET_POLICY",
+      "previous": {
+        "legacy_evidence_sha256": "a2b9f5c69f8e3ed4c915d2f52fcef6b4f2a992e75e663c49297a7ac0f35aab44",
+        "selection": "MISSING"
+      },
+      "source": "358f53b9-4fbe-40bb-96d8-316cc7ee529b",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:37:56.099391+00:00",
+      "validation": "accepted"
+    },
+    {
+      "operation": "STATUS_TRANSITION",
+      "source": "authenticated-local-paper-evaluation-control",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:39:16.798097+00:00",
+      "validation": "accepted"
+    },
+    {
+      "operation": "STATUS_TRANSITION",
+      "source": "authenticated-local-paper-evaluation-control",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:39:16.801095+00:00",
+      "validation": "accepted"
+    }
+  ],
+  "definition_versions": {
+    "strat_00000000000000000000000000000001": [
+      {
+        "definition": {
+          "created_at_utc": "2026-12-19T17:23:09.803939+00:00",
+          "description": "",
+          "implementation_ref": "",
+          "metadata_version": 1,
+          "name": "InstitutionalPipeline",
+          "status": "CONFIGURATION_REQUIRED",
+          "strategy_id": "strat_00000000000000000000000000000001",
+          "strategy_type": "",
+          "strategy_version": "1.0.0",
+          "symbols": [
+            "BTCUSDT",
+            "DOGEUSDT",
+            "ETHUSDT",
+            "PAXGUSDT",
+            "SOLUSDT",
+            "XRPUSDT"
+          ],
+          "timeframes": [
+            "1m"
+          ],
+          "updated_at_utc": "2026-12-19T17:23:09.803939+00:00"
+        },
+        "version_id": "strat_00000000000000000000000000000001#metadata-1"
+      },
+      {
+        "definition": {
+          "created_at_utc": "2026-12-19T17:23:09.803939+00:00",
+          "description": "",
+          "implementation_ref": "",
+          "metadata_version": 2,
+          "name": "InstitutionalPipeline",
+          "status": "REGISTERED",
+          "strategy_id": "strat_00000000000000000000000000000001",
+          "strategy_type": "",
+          "strategy_version": "1.0.0",
+          "symbols": [
+            "BTCUSDT",
+            "DOGEUSDT",
+            "ETHUSDT",
+            "PAXGUSDT",
+            "SOLUSDT",
+            "XRPUSDT"
+          ],
+          "timeframes": [
+            "1m"
+          ],
+          "updated_at_utc": "2026-12-19T17:39:16.798097+00:00"
+        },
+        "version_id": "strat_00000000000000000000000000000001#metadata-2"
+      },
+      {
+        "definition": {
+          "created_at_utc": "2026-12-19T17:23:09.803939+00:00",
+          "description": "",
+          "implementation_ref": "",
+          "metadata_version": 3,
+          "name": "InstitutionalPipeline",
+          "status": "PAPER_READY",
+          "strategy_id": "strat_00000000000000000000000000000001",
+          "strategy_type": "",
+          "strategy_version": "1.0.0",
+          "symbols": [
+            "BTCUSDT",
+            "DOGEUSDT",
+            "ETHUSDT",
+            "PAXGUSDT",
+            "SOLUSDT",
+            "XRPUSDT"
+          ],
+          "timeframes": [
+            "1m"
+          ],
+          "updated_at_utc": "2026-12-19T17:39:16.801095+00:00"
+        },
+        "version_id": "strat_00000000000000000000000000000001#metadata-3"
+      }
+    ]
+  },
+  "definitions": {
+    "strat_00000000000000000000000000000001": {
+      "created_at_utc": "2026-12-19T17:23:09.803939+00:00",
+      "description": "",
+      "implementation_ref": "",
+      "metadata_version": 3,
+      "name": "InstitutionalPipeline",
+      "policy_version": 2,
+      "status": "PAPER_READY",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "strategy_type": "",
+      "strategy_version": "1.0.0",
+      "symbols": [
+        "BTCUSDT",
+        "DOGEUSDT",
+        "ETHUSDT",
+        "PAXGUSDT",
+        "SOLUSDT",
+        "XRPUSDT"
+      ],
+      "timeframes": [
+        "1m"
+      ],
+      "updated_at_utc": "2026-12-19T17:39:16.801095+00:00"
+    }
+  },
+  "global_default": {
     "auto_exit_on_opposite_signal": true,
-    "max_rr": 20.0,
-    "min_rr": 1.0,
+    "rr_denominator": 20,
+    "rr_numerator": 0.5,
     "trailing_activation_r": 1.0,
     "trailing_distance_r": 0.5,
-    "trailing_enabled": true
+    "trailing_enabled": true,
+    "trailing_method": "R_DISTANCE",
+    "trailing_step_r": 0.0
   },
-  "instruments": {}
+  "global_default_strategy_ids": [],
+  "legacy_evidence": {
+    "original_bytes_base64": "ewogICJnbG9iYWwiOiB7CiAgICAiYXV0b19leGl0X29uX29wcG9zaXRlX3NpZ25hbCI6IHRydWUsCiAgICAibWF4X3JyIjogMjAuMCwKICAgICJtaW5fcnIiOiAxLjAsCiAgICAidHJhaWxpbmdfYWN0aXZhdGlvbl9yIjogMS4wLAogICAgInRyYWlsaW5nX2Rpc3RhbmNlX3IiOiAwLjUsCiAgICAidHJhaWxpbmdfZW5hYmxlZCI6IHRydWUKICB9LAogICJpbnN0cnVtZW50cyI6IHt9Cn0K",
+    "sha256": "a2b9f5c69f8e3ed4c915d2f52fcef6b4f2a992e75e663c49297a7ac0f35aab44"
+  },
+  "migration_required": true,
+  "registry_audit": [
+    {
+      "actor_id": "358f53b9-4fbe-40bb-96d8-316cc7ee529b",
+      "definition": {
+        "created_at_utc": "2026-12-19T17:23:09.803939+00:00",
+        "description": "",
+        "implementation_ref": "",
+        "metadata_version": 1,
+        "name": "InstitutionalPipeline",
+        "policy_version": 1,
+        "status": "CONFIGURATION_REQUIRED",
+        "strategy_id": "strat_00000000000000000000000000000001",
+        "strategy_type": "",
+        "strategy_version": "1.0.0",
+        "symbols": [
+          "BTCUSDT",
+          "DOGEUSDT",
+          "ETHUSDT",
+          "PAXGUSDT",
+          "SOLUSDT",
+          "XRPUSDT"
+        ],
+        "timeframes": [
+          "1m"
+        ],
+        "updated_at_utc": "2026-12-19T17:23:09.803939+00:00"
+      },
+      "event_hash": "2412170a23dbe221afcc80f1ff94724f8afa98fb1dc6af5bdcd4f75d3fdc6e90",
+      "event_id": "08b5d949-95aa-4c81-8641-38128513ae3f",
+      "event_version": 1,
+      "legacy_evidence_present": true,
+      "metadata_version": 1,
+      "operation": "REGISTER_DEFINITION",
+      "policy": null,
+      "policy_source": "UNCONFIGURED",
+      "policy_version": 1,
+      "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "sequence": 1,
+      "source": "358f53b9-4fbe-40bb-96d8-316cc7ee529b",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:23:09.803939+00:00"
+    },
+    {
+      "actor_id": "358f53b9-4fbe-40bb-96d8-316cc7ee529b",
+      "event_hash": "d88cb14f3e7af5e618631f540b7656b52fb64af07e4fc77fa8d1cb8dd378ec41",
+      "event_id": "9ca6e412-a668-4e39-a428-43f83bea10d1",
+      "event_version": 1,
+      "new": {
+        "auto_exit_on_opposite_signal": true,
+        "rr_denominator": 2,
+        "rr_numerator": 0.5,
+        "trailing_activation_r": 1.0,
+        "trailing_distance_r": 0.5,
+        "trailing_enabled": true,
+        "trailing_method": "R_DISTANCE",
+        "trailing_step_r": 0.0
+      },
+      "operation": "SET_POLICY",
+      "policy_version": 2,
+      "previous": {
+        "legacy_evidence_sha256": "a2b9f5c69f8e3ed4c915d2f52fcef6b4f2a992e75e663c49297a7ac0f35aab44",
+        "selection": "MISSING"
+      },
+      "previous_hash": "2412170a23dbe221afcc80f1ff94724f8afa98fb1dc6af5bdcd4f75d3fdc6e90",
+      "previous_policy_version": 1,
+      "sequence": 2,
+      "source": "358f53b9-4fbe-40bb-96d8-316cc7ee529b",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:37:56.099391+00:00"
+    },
+    {
+      "actor_id": "authenticated-local-paper-evaluation-control",
+      "event_hash": "d499028dac97f537dc8ef9c7b23d01cc3e19a92f6b405f798d3cc69d057882d0",
+      "event_id": "cce41163-bcc0-49c8-8140-7b067759ee39",
+      "event_version": 1,
+      "metadata_version": 2,
+      "new_status": "REGISTERED",
+      "operation": "STATUS_TRANSITION",
+      "previous_hash": "d88cb14f3e7af5e618631f540b7656b52fb64af07e4fc77fa8d1cb8dd378ec41",
+      "previous_metadata_version": 1,
+      "previous_status": "CONFIGURATION_REQUIRED",
+      "sequence": 3,
+      "source": "authenticated-local-paper-evaluation-control",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:39:16.798097+00:00"
+    },
+    {
+      "actor_id": "authenticated-local-paper-evaluation-control",
+      "event_hash": "be5ff06b19abf7ceb02babdf7fe97de0cddd37c4357425e489f45d162ce33979",
+      "event_id": "16fe13e7-ddbb-402b-a499-76385459c3f4",
+      "event_version": 1,
+      "metadata_version": 3,
+      "new_status": "PAPER_READY",
+      "operation": "STATUS_TRANSITION",
+      "previous_hash": "d499028dac97f537dc8ef9c7b23d01cc3e19a92f6b405f798d3cc69d057882d0",
+      "previous_metadata_version": 2,
+      "previous_status": "REGISTERED",
+      "sequence": 4,
+      "source": "authenticated-local-paper-evaluation-control",
+      "strategy_id": "strat_00000000000000000000000000000001",
+      "timestamp_utc": "2026-12-19T17:39:16.801095+00:00"
+    }
+  ],
+  "registry_id": "a5f286c9-d6cb-520b-92f1-6096cbf9ff13",
+  "schema_version": 5,
+  "strategies": {
+    "strat_00000000000000000000000000000001": {
+      "auto_exit_on_opposite_signal": true,
+      "rr_denominator": 2,
+      "rr_numerator": 0.5,
+      "trailing_activation_r": 1.0,
+      "trailing_distance_r": 0.5,
+      "trailing_enabled": true,
+      "trailing_method": "R_DISTANCE",
+      "trailing_step_r": 0.0
+    }
+  }
 }

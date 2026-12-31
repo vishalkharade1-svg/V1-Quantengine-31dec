@@ -20,7 +20,7 @@ def test_canonical_engine_rejects_bad_threshold_and_clock():
         )
 
 
-def test_canonical_engine_passes_gate_to_every_new_runtime(monkeypatch):
+def test_canonical_engine_passes_gate_to_every_new_runtime(monkeypatch, tmp_path):
     captured = []
 
     class RuntimeSpy:
@@ -47,10 +47,18 @@ def test_canonical_engine_passes_gate_to_every_new_runtime(monkeypatch):
 
     monkeypatch.setattr(realtime_module, "PaperRuntime", RuntimeSpy)
     engine = RealTimeEngine.__new__(RealTimeEngine)
+    engine.lifecycle_store_dir = tmp_path
+    engine.timeframe = "1m"
     engine.market_data_max_age_seconds = 12.5
     engine.market_data_now_provider = lambda: NOW
-    engine.registry = RegistrySpy()
-    engine.runtimes = {}
+    engine._registry = RegistrySpy()
+    engine._runtimes = {}
+    engine._retired_runtimes = {}
+    engine._lifecycle_store_owners = {}
+    engine.local_account_seed_profile_enabled = False
+    engine.starting_balances_by_instrument_id = {}
+    engine.paper_entry_gate = object()
+    engine.paper_evaluation_gate = object()
     engine.starting_balance = 1234
     engine.journal = None
     engine.subscriptions = SubscriptionSpy()
@@ -65,7 +73,8 @@ def test_canonical_engine_passes_gate_to_every_new_runtime(monkeypatch):
     assert len(captured) == 1
     assert captured[0]["market_data_max_age_seconds"] == 12.5
     assert captured[0]["market_data_now_provider"]() == NOW
-    assert engine.runtimes[key] is not None
+    assert captured[0]["paper_evaluation_gate"] is engine.paper_evaluation_gate
+    assert engine._runtimes[key] is not None
 
 
 def test_default_engine_keeps_gate_disabled_for_compatibility():

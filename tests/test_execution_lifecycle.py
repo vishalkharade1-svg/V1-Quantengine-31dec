@@ -567,15 +567,16 @@ class TestEngineIdempotency(unittest.TestCase):
 
     def test_risk_engine_not_called_twice_for_same_setup(self):
         pipeline, context = self._world_once()
-        setup_id = "{}-{}-{}-OB-{}-{:.2f}-{:.2f}-{:.2f}".format(
-            "TEST", "1m", "BULLISH", 5, 110.0, 100.0, 170.0
-        )
-
         registry = context.order_registry
-        self.assertFalse(registry.has_order_for_setup(setup_id))
+        self.assertEqual(len(registry.all()), 0)
+        setup_id = None
 
         for _ in range(2):
             pipeline.builder.analyze(context)
+            current_id = context.trade_setups[0].setup_id
+            if setup_id is None:
+                setup_id = current_id
+            self.assertEqual(current_id, setup_id)
             pipeline.decision.analyze(context)
             pipeline.execution.analyze(context)
             pipeline.risk.analyze(context)

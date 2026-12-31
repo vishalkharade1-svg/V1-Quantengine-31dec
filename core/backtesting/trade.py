@@ -18,6 +18,14 @@ from core.backtesting.trailing_stop import SUPPORTED_TRAILING_METHODS
 @dataclass(slots=True)
 class Trade:
 
+    strategy_id: str = ""
+
+    strategy_version: str = ""
+
+    policy_version: int = 0
+
+    metadata_version: int = 0
+
     direction: str = ""
 
     entry: float = 0.0
@@ -121,6 +129,10 @@ class Trade:
 
     trade_id: str = ""
 
+    # Opaque reference to the policy capture that authorized the PAPER
+    # decision which opened this position. Not a digest.
+    policy_capture_id: str = ""
+
     # Phase 4F: the entry mode the order filled under (LIMIT_RETEST
     # baseline), copied from the OrderIntent at open time so the
     # backtest result can be sliced by entry model.
@@ -193,9 +205,13 @@ class Trade:
                 f"Trade.take_profit must be a non-negative finite number, got {self.take_profit}."
             )
 
-        # Inconsistent target/stop geometry
+        # Fixed-target stops retain their original side of entry. A trailing
+        # stop may legitimately cross entry after a favorable move, so validate
+        # its captured initial stop separately and constrain the active stop
+        # relative to that initial stop and the recorded trailing peak.
+        initial_stop = float(self.initial_stop_loss or self.stop_loss)
         if self.direction == "BULLISH":
-            if self.stop_loss > self.entry:
+            if self.exit_mode != "TRAILING_STOP" and self.stop_loss > self.entry:
                 raise ValueError(
                     f"Inconsistent BULLISH geometry: stop_loss ({self.stop_loss}) > entry ({self.entry})."
                 )
@@ -204,7 +220,7 @@ class Trade:
                     f"Inconsistent BULLISH geometry: take_profit ({self.take_profit}) <= entry ({self.entry})."
                 )
         elif self.direction == "BEARISH":
-            if self.stop_loss < self.entry:
+            if self.exit_mode != "TRAILING_STOP" and self.stop_loss < self.entry:
                 raise ValueError(
                     f"Inconsistent BEARISH geometry: stop_loss ({self.stop_loss}) < entry ({self.entry})."
                 )
@@ -246,4 +262,22 @@ class Trade:
                 raise ValueError(
                     "Trade.tick_size must be a non-negative finite number."
                 )
+            if not math.isfinite(initial_stop) or initial_stop <= 0:
+                raise ValueError("Trade.initial_stop_loss must be positive and finite")
+            if self.direction == "BULLISH":
+                if not initial_stop < self.entry:
+                    raise ValueError("BULLISH trailing Trade requires its initial stop below entry")
+                if (not math.isfinite(self.trailing_peak_price) or
+                        self.trailing_peak_price < self.entry or
+                        self.stop_loss < initial_stop or
+                        self.stop_loss >= self.trailing_peak_price):
+                    raise ValueError("BULLISH trailing stop is inconsistent with its captured path")
+            else:
+                if not initial_stop > self.entry:
+                    raise ValueError("BEARISH trailing Trade requires its initial stop above entry")
+                if (not math.isfinite(self.trailing_peak_price) or
+                        self.trailing_peak_price > self.entry or
+                        self.stop_loss > initial_stop or
+                        self.stop_loss <= self.trailing_peak_price):
+                    raise ValueError("BEARISH trailing stop is inconsistent with its captured path")
         return self

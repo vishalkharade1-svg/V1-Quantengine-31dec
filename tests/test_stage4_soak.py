@@ -151,7 +151,7 @@ class TestPaperSoak30k(unittest.TestCase):
             metrics["maxima"]["fractal_cache"], 5000)
         self.assertGreater(metrics["trades"], 0)
         # Order-time RR honors the ACTIVE minimum-R policy for the
-        # run symbol (configurable 1:1..1:20, not a hardcoded 6R).
+        # run symbol (configurable 6:1..1:20, with a mandatory 6R floor).
         from core.risk.trading_policy import trading_policy
         policy_min = float(trading_policy("BTCUSDT").min_rr)
         self.assertGreaterEqual(observed["order_rr_min"],

@@ -298,14 +298,15 @@ class TestPartitionmath(unittest.TestCase):
         with self.assertRaises(ValueError):
             partition(ALL_WIN[:1])
 
-    def test_leakage_not_required_when_no_horizon(self):
+    def test_leakage_unavailable_when_finite_horizon_is_missing(self):
         p = partition(ALL_WIN, outcome_bars=None, expiry=None)
-        self.assertEqual(p.leak["status"], "NOT_REQUIRED")
+        self.assertEqual(p.leak["status"], "UNAVAILABLE")
+        self.assertIsNone(p.leak["required_horizon_bars"])
 
     def test_leakage_protected_honest(self):
-        p = partition(ALL_WIN, outcome_bars=2)
+        p = partition(ALL_WIN, outcome_bars=2, expiry=1)
         self.assertEqual(p.leak["status"], "PROTECTED")
-        self.assertEqual(p.leak["required_horizon_bars"], 2)
+        self.assertEqual(p.leak["required_horizon_bars"], 3)
         self.assertGreaterEqual(p.leak["gap_bars"], p.leak["required_horizon_bars"])
 
     def test_time_key_stable_with_tie_break(self):
@@ -470,8 +471,10 @@ class TestE2E(unittest.TestCase):
             0.025320565519103666, places=12)
 
     def test_report_ids_stable(self):
-        self.assertEqual(run().report_id, "Me686dca76c")
-        self.assertEqual(run({"wf": False}).report_id, "M8be132b4e4")
+        # M6 records the finite entry + outcome boundary contract and
+        # excludes any outcome that crosses its OOS period end.
+        self.assertEqual(run().report_id, "M7f807a031a")
+        self.assertEqual(run({"wf": False}).report_id, "Mc72a64d1fa")
 
     def test_byte_repeatable_determinism(self):
         a = run()

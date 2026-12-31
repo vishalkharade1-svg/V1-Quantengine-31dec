@@ -50,7 +50,11 @@ can drift without breaking the engine.
 ====================================================
 """
 
+import math
+from copy import deepcopy
+
 from config import risk_settings
+from core.risk.paper_rr_floor import paper_reward_risk_floor_allowed
 
 from core.backtesting.accounting import (
     classify_pnl,
@@ -64,6 +68,11 @@ from core.backtesting.accounting import (
 from core.backtesting.trade import Trade
 from core.backtesting.trade_registry import TradeRegistry
 from core.backtesting.trade_simulator import TradeSimulator
+from core.paper_trading.paper_read_views import (
+    BrokerPipelineReadView,
+    PaperSimulatorReadView,
+    trade_registry_snapshot,
+)
 from core.live.reconciler import Reconciler
 from core.events.candle_event import CandleEvent
 from core.events.event_types import EventType
@@ -83,6 +92,7 @@ from core.execution.order_executor import order_seq_value
 from core.execution.order_registry import PENDING, FILLED
 from core.risk.account import Account
 from core.risk.costs import (
+    live_rr_within_preserved_bounds,
     paper_cost_profile,
     paper_profile_name,
     post_cost_rr,
@@ -279,13 +289,19 @@ class BrokerEngine:
         safety=None,
         reconciler=None,
         snapshot_path=None,
+        paper_lifecycle=None,
     ):
 
-        self.pipeline = pipeline
+        self._pipeline = pipeline
 
         self.event_bus = event_bus
 
         self.executor = executor
+        self.dry_run = bool(dry_run)
+        if self.dry_run and paper_lifecycle is None:
+            raise ValueError(
+                "PAPER BrokerEngine must be constructed by an owner with a fenced lifecycle coordinator"
+            )
 
         # Optional portfolio-level risk hooks (Phase 8), mirroring the
         # Backtester contract. portfolio_gate(order) -> bool is
@@ -300,11 +316,12 @@ class BrokerEngine:
 
         self.portfolio_release = portfolio_release
 
-        self.simulator = (
+        self._simulator = (
             simulator
             if simulator is not None
             else TradeSimulator()
         )
+
 
         self._starting_balance = (
             account.state.starting_balance
@@ -312,15 +329,14 @@ class BrokerEngine:
             else risk_settings.STARTING_BALANCE
         )
 
-        self.account = (
-            account
-            if account is not None
-            else Account(
-                starting_balance=self._starting_balance
-            )
-        )
+        if account is None:
+            self._account = Account(starting_balance=self._starting_balance)
+        else:
+            self._account = deepcopy(account) if self.dry_run else account
 
-        self.dry_run = bool(dry_run)
+        if paper_lifecycle is not None and not self.dry_run:
+            raise ValueError("PAPER lifecycle coordinator cannot be used by a live BrokerEngine")
+        self._paper_lifecycle = paper_lifecycle
 
         # Phase 11A: live mode requires the centralized
         # arming token UP FRONT. Accidental
@@ -338,13 +354,13 @@ class BrokerEngine:
         # analytics layer consumes the same TradeRegistry
         # whether a close came from paper management or from
         # an exchange bracket fill.
-        self.registry = TradeRegistry()
+        self._registry = TradeRegistry()
 
         self.total_bars = 0
 
         # Audit trail: every routed would-be intent (dry) or
         # executor response (live).
-        self.placed = []
+        self._placed = []
 
         # ---- live runtime state ----
         self._last_intent = None
@@ -406,19 +422,25 @@ class BrokerEngine:
 
     def reset(self):
 
+        if self.dry_run and self._paper_lifecycle is not None:
+            raise RuntimeError(
+                "reset is unavailable for an owned PAPER lifecycle; "
+                "operator reconciliation is required"
+            )
+
         self.total_bars = 0
 
-        self.pipeline.reset()
+        self._pipeline.reset()
 
-        self.simulator.reset()
+        self._simulator.reset()
 
-        self.registry.clear()
+        self._registry.clear()
 
         # Phase 11B: reset IN PLACE (identity preserved --
         # see Backtester.reset).
-        self.account.reset(self._starting_balance)
+        self._account.reset(self._starting_balance)
 
-        self.placed = []
+        self._placed = []
 
         self._last_intent = None
 
@@ -470,7 +492,39 @@ class BrokerEngine:
 
     def run_candle(self, candle):
 
-        context = self.pipeline.context
+        lifecycle = self._paper_lifecycle if self.dry_run else None
+        if lifecycle is not None:
+            with lifecycle._lock:
+                if lifecycle._halted:
+                    raise RuntimeError(
+                        "PAPER lifecycle requires operator resolution: "
+                        + lifecycle._halted
+                    )
+                try:
+                    return self._run_candle_body(candle)
+                except BaseException as error:
+                    lifecycle.on_error(self, error)
+                    raise
+        return self._run_candle_body(candle)
+
+    def _run_candle_body(self, candle):
+
+        context = self._pipeline.context
+
+        # Dry-run is a PAPER lifecycle. An already-open Trade remains owned
+        # by the strategy that created it; changing the current pipeline ID
+        # cannot transfer management authority to another strategy.
+        if self.dry_run and self.current_trade is not None:
+            try:
+                from core.setup.strategy_key import resolve_strategy_id
+                resolve_strategy_id(
+                    getattr(self.current_trade, "strategy_id", None),
+                    getattr(context, "strategy_id", None),
+                )
+            except (TypeError, ValueError) as exc:
+                raise RuntimeError(
+                    "PAPER open Trade identity differs from pipeline identity"
+                ) from exc
 
         context.reset_cycle()
 
@@ -499,19 +553,26 @@ class BrokerEngine:
         # RiskEngine sizes from the broker's current equity:
         # dry-run = the local paper balance, live = the last
         # exchange-synced equity.
-        context.account = self.account.state
+        context.account = self._account.state
+
+        if self._paper_lifecycle is not None and self.dry_run:
+            self._paper_lifecycle.before_pipeline(self, candle)
 
         # Pipeline FIRST -- the institutional flow plus the
         # RiskEngine OrderIntent complete before _route reads
         # context.order. Explicit drive (no bus dispatch) so
         # subscription order can never starve the engine.
-        self.pipeline.on_candle(
+        self._pipeline.on_candle(
             CandleEvent(
                 candle=candle,
                 symbol=context.market.symbol,
                 timeframe=context.market.timeframe,
             )
         )
+
+        allow_route = True
+        if self._paper_lifecycle is not None and self.dry_run:
+            allow_route = self._paper_lifecycle.before_route(self)
 
         # ---------------------------------------------
         # Route a new intent (only when flat)
@@ -536,19 +597,31 @@ class BrokerEngine:
                 verdict.get("verdict"), verdict.get("reason", ""),
             )
 
-        self._route(candle)
+        trade_before_route = self.current_trade
+        if allow_route:
+            self._route(candle)
+
+        if self._paper_lifecycle is not None and self.dry_run:
+            self._paper_lifecycle.after_route(self)
 
         # ---------------------------------------------
         # Manage the open position / monitor the fill
         # ---------------------------------------------
 
         if self.dry_run:
-            self._manage_paper(candle)
+            # A newly modeled book fill cannot use the preceding candle's
+            # range for exits or trailing updates.
+            if not (self._paper_lifecycle is not None and trade_before_route is None
+                    and self.current_trade is not None):
+                self._manage_paper(candle)
         else:
             self._sync_live(candle)
             self._reconcile_live(candle)
 
         self.total_bars += 1
+
+        if self._paper_lifecycle is not None and self.dry_run:
+            self._paper_lifecycle.after_candle(self)
 
     # ==================================================
     # Routing
@@ -564,8 +637,28 @@ class BrokerEngine:
         if bool(metadata.get("exit", False)) or bool(metadata.get("book_profit", False)):
             return True, "SIGNAL_EXIT"
         direction = str(getattr(signal, "direction", "") or "").upper()
-        from core.risk.trading_policy import trading_policy
-        policy = trading_policy(getattr(trade, "symbol", ""))
+        # Canonical PAPER follows the approved D5 contract: opposite
+        # signals alone do not close an open position. Explicit exit
+        # actions above retain their existing behavior.
+        if self.dry_run and self._paper_lifecycle is not None:
+            return False, ""
+        if self.dry_run:
+            from core.risk.trading_policy import trading_policy
+            try:
+                policy = trading_policy(getattr(trade, "strategy_id", ""))
+            except (TypeError, ValueError):
+                return False, ""
+        else:
+            # Preserve the pre-strategy-policy live exit decision source:
+            # symbol/global legacy management settings. A new strategy R:R
+            # selection is not an input to live exit signaling.
+            from core.risk.trading_policy import live_compatibility_policy
+            try:
+                policy = live_compatibility_policy(
+                    getattr(trade, "symbol", "")
+                ).management
+            except (TypeError, ValueError):
+                return False, ""
         opposite = {"BULLISH": "BEARISH", "BEARISH": "BULLISH"}
         if policy.auto_exit_on_opposite_signal and direction == opposite.get(str(getattr(trade, "direction", "")).upper()):
             return True, "OPPOSITE_SIGNAL"
@@ -592,9 +685,9 @@ class BrokerEngine:
         # observable; recovery requires explicit operator
         # action (the switch itself is cleared out of band).
         if kill_switch_active(
-            getattr(self.account, "state", None)
+            getattr(self._account, "state", None)
         ):
-            _pipeline = getattr(self, "pipeline", None)
+            _pipeline = self._pipeline
             _pending = (
                 getattr(_pipeline, "context", None)
                 if _pipeline is not None
@@ -612,19 +705,22 @@ class BrokerEngine:
             return
 
         if self.current_trade is not None:
-            context = self.pipeline.context
+            context = self._pipeline.context
             signal = getattr(context, "execution_signal", None)
             should_exit, reason = self._should_exit_trade(signal, self.current_trade)
             if should_exit:
                 if self.dry_run:
-                    price = float(getattr(candle, "close", 0.0) or 0.0)
-                    if price > 0:
-                        self.simulator.request_exit(candle.timestamp, price, reason)
+                    if self._paper_lifecycle is not None:
+                        self._paper_lifecycle.request_exit(self, reason)
+                    else:
+                        price = float(getattr(candle, "close", 0.0) or 0.0)
+                        if price > 0:
+                            self._simulator.request_exit(candle.timestamp, price, reason)
                 else:
                     log.info("LIVE_EXIT_SIGNAL_DEFERRED reason=%s", reason)
             return
 
-        context = self.pipeline.context
+        context = self._pipeline.context
 
         order = getattr(context, "order", None)
 
@@ -638,6 +734,15 @@ class BrokerEngine:
 
         if order is None:
             return
+
+        if self.dry_run and self._paper_lifecycle is not None:
+            if not self._paper_lifecycle.route_authorized(order):
+                log.error(
+                    "PAPER_ROUTE_BLOCKED_OUTSIDE_ACTIVE_LIFECYCLE order_id=%s",
+                    getattr(order, "order_id", "") or "",
+                )
+                return
+            order = self._pipeline.context.order_registry.get(order.order_id)
 
         # Phase 8 portfolio gate: an otherwise-valid order may be
         # declined because portfolio-level risk is already exhausted.
@@ -701,15 +806,68 @@ class BrokerEngine:
             return
 
         symbol = str(getattr(order, "symbol", "") or "")
-        from core.risk.trading_policy import trading_policy
-        policy = trading_policy(symbol)
+        from core.risk.trading_policy import (
+            live_compatibility_policy,
+            trading_policy,
+        )
+        capture = getattr(context, "policy_capture", None)
+        live_rr_bounds = None
+        if self.dry_run and self._paper_lifecycle is not None:
+            if capture is None:
+                raise RuntimeError("captured PAPER policy context is missing")
+            if capture.strategy_id != str(getattr(order, "strategy_id", "") or ""):
+                log.error("ROUTE_BLOCKED_POLICY_IDENTITY setup_id=%s",
+                          getattr(order, "setup_id", "") or "")
+                return
+            policy = capture.policy
+        elif self.dry_run:
+            try:
+                policy = trading_policy(getattr(order, "strategy_id", ""))
+            except (TypeError, ValueError):
+                log.error("ROUTE_BLOCKED_STRATEGY_POLICY setup_id=%s",
+                          getattr(order, "setup_id", "") or "")
+                return
+        else:
+            try:
+                live_policy = live_compatibility_policy(symbol)
+            except (TypeError, ValueError):
+                log.error("ROUTE_BLOCKED_LIVE_COMPATIBILITY_POLICY symbol=%s", symbol)
+                return
+            policy = live_policy.management
+            live_rr_bounds = (live_policy.min_rr, live_policy.max_rr)
+        if (self.dry_run and self._paper_lifecycle is not None
+                and policy.trailing_enabled
+                and str(getattr(order, "exit_mode", "FIXED_TARGET") or "FIXED_TARGET").upper() == "FIXED_TARGET"):
+            # Apply the captured management terms to the registry-owned
+            # intent so the Trade and persisted lifecycle share one source.
+            order.exit_mode = "TRAILING_STOP"
+            order.trailing_enabled = True
+            order.trailing_activation_r = policy.trailing_activation_r
+            order.trailing_distance_r = policy.trailing_distance_r
+            order.trailing_method = policy.trailing_method
+            order.trailing_step_r = policy.trailing_step_r
         route_rr = order_rr(route_entry, route_stop, route_target)
+        if self.dry_run and not paper_reward_risk_floor_allowed(route_rr):
+            log.error("ROUTE_BLOCKED_CONFIGURED_RR_FLOOR setup_id=%s rr=%s min_rr=%s",
+                      getattr(order, "setup_id", "") or "", route_rr,
+                      risk_settings.TRADING_MIN_RISK_REWARD)
+            return
         # Single authority: qualify the planned target as FIXED even when the
         # order will be trailing-managed (mirrors RiskEngine: authored target
         # validated first, then trailing promotion). Threads per-symbol policy.
         if (
             route_rr is None
-            or not risk_reward_allowed(route_rr, exit_mode="FIXED_TARGET", symbol=symbol)
+            or not (
+                risk_reward_allowed(
+                    route_rr, exit_mode="FIXED_TARGET", symbol=symbol,
+                    policy=policy,
+                    strategy_id=getattr(order, "strategy_id", ""),
+                )
+                if live_rr_bounds is None
+                else live_rr_within_preserved_bounds(
+                    route_rr, live_rr_bounds
+                )
+            )
         ):
             log.error(
                 "ROUTE_BLOCKED_RR setup_id=%s rr=%s",
@@ -721,10 +879,18 @@ class BrokerEngine:
         try:
             route_quantity = float(
                 getattr(order, "quantity", 1.0) or 0.0)
-            route_commission = float(
-                getattr(order, "commission", 0.0) or 0.0)
-            route_slippage = float(
-                getattr(order, "slippage", 0.0) or 0.0)
+            if self.dry_run and self._paper_lifecycle is not None:
+                captured_costs = context.paper_cost_capture
+                if captured_costs is None:
+                    raise RuntimeError("captured PAPER cost context is missing")
+                route_commission, route_slippage = captured_costs.compute(
+                    abs(route_entry * route_quantity)
+                )
+            else:
+                route_commission = float(
+                    getattr(order, "commission", 0.0) or 0.0)
+                route_slippage = float(
+                    getattr(order, "slippage", 0.0) or 0.0)
         except (TypeError, ValueError):
             log.error(
                 "ROUTE_BLOCKED_NON_FINITE_COSTS setup_id=%s",
@@ -743,6 +909,9 @@ class BrokerEngine:
                 slippage=route_slippage,
                 target=route_target,
                 symbol=symbol,
+                policy=(policy if self.dry_run and self._paper_lifecycle is not None else None),
+                strategy_id=getattr(order, "strategy_id", ""),
+                rr_bounds=live_rr_bounds,
             )
         else:
             route_verdict = post_cost_rr(
@@ -755,6 +924,10 @@ class BrokerEngine:
                 slippage=route_slippage,
                 exit_mode=route_exit_mode,
                 symbol=symbol,
+                policy=(policy if self.dry_run and self._paper_lifecycle is not None else None),
+                strategy_id=(getattr(order, "strategy_id", "")
+                             if self.dry_run else None),
+                rr_bounds=live_rr_bounds,
             )
         if not route_verdict.allowed:
             log.error(
@@ -781,7 +954,13 @@ class BrokerEngine:
             trailing_distance_r=float(getattr(order, "trailing_distance_r", policy.trailing_distance_r) or 0.0),
             trailing_method=str(getattr(order, "trailing_method", getattr(policy, "trailing_method", "R_DISTANCE")) or "R_DISTANCE"),
             trailing_step_r=float(getattr(order, "trailing_step_r", getattr(policy, "trailing_step_r", 0.0)) or 0.0),
-            tick_size=float(getattr(self.simulator, "tick_size", 0.0) or 0.0),
+            tick_size=float(getattr(self._simulator, "tick_size", 0.0) or 0.0),
+            trailing_peak_price=(
+                route_entry
+                if (self.dry_run and self._paper_lifecycle is not None
+                    and route_exit_mode == "TRAILING_STOP")
+                else 0.0
+            ),
             initial_stop_loss=order.stop_loss,
             quantity=route_quantity,
             risk_amount=getattr(order, "risk_amount", 0.0),
@@ -807,10 +986,29 @@ class BrokerEngine:
 
         if self.dry_run:
 
-            # Zero exchange writes: record the would-be intent
-            # and manage a paper position through the SAME
-            # TradeSimulator the Backtester uses.
-            self.placed.append(order)
+            # The active PAPER runtime routes each validated intent through
+            # its existing adapter before asking the shared simulator to fill.
+            from core.runtime.execution_port import PaperExecutionAdapter
+            if isinstance(self.executor, PaperExecutionAdapter):
+                try:
+                    paper_result = self.executor.execute(order)
+                    response = paper_result.get("response") or {}
+                    accepted = (paper_result.get("success") is True
+                                and response.get("mode") == "paper"
+                                and response.get("order_id") == getattr(order, "order_id", None))
+                except Exception:
+                    log.exception("PAPER_ADAPTER_FAILED order_id=%s", getattr(order, "order_id", ""))
+                    accepted = False
+                if not accepted:
+                    self._live_trade = None
+                    log.error("PAPER_ADAPTER_REFUSED order_id=%s", getattr(order, "order_id", ""))
+                    return
+            else:
+                self._live_trade = None
+                log.error("PAPER_ADAPTER_UNAVAILABLE order_id=%s", getattr(order, "order_id", ""))
+                return
+
+            self._placed.append(order)
 
             # Phase 13 paper-economics unification: dry-run fills
             # consume the ONE authoritative paper economics object
@@ -828,7 +1026,11 @@ class BrokerEngine:
             # notional falls back to the intent costs (never an
             # invented number).
             try:
-                _paper_spec = paper_cost_profile()
+                _paper_spec = (
+                    context.paper_cost_capture
+                    if self._paper_lifecycle is not None
+                    else paper_cost_profile()
+                )
                 _fill_notional = float(
                     getattr(order, "quantity", 1.0) or 0.0
                 ) * float(getattr(order, "entry", 0.0) or 0.0)
@@ -841,7 +1043,9 @@ class BrokerEngine:
                         getattr(order, "commission", 0.0) or 0.0)
                     dry_slippage = float(
                         getattr(order, "slippage", 0.0) or 0.0)
-            except Exception:  # noqa: BLE001 (fail open to legacy)
+            except Exception:  # noqa: BLE001
+                if self._paper_lifecycle is not None:
+                    raise
                 dry_commission = float(
                     getattr(order, "commission", 0.0) or 0.0)
                 dry_slippage = float(
@@ -851,23 +1055,29 @@ class BrokerEngine:
                 "DRY_RUN_ECONOMICS setup_id=%s profile=%s "
                 "commission=%.4f slippage=%.4f",
                 getattr(order, "setup_id", "") or "",
-                paper_profile_name(),
+                (self._paper_lifecycle.cost_profile_name
+                 if self._paper_lifecycle is not None
+                 else paper_profile_name()),
                 dry_commission,
                 dry_slippage,
             )
 
-            trade = self.simulator.open_trade(
+            trade = self._simulator.open_trade(
                 order,
                 candle.timestamp,
                 quantity=getattr(order, "quantity", 1.0),
                 commission=dry_commission,
                 slippage=dry_slippage,
+                policy=(policy if self._paper_lifecycle is not None else None),
             )
 
             if trade is not None:
 
+                if self._paper_lifecycle is not None:
+                    self._paper_lifecycle.apply_fill_clock(trade, self._account)
+
                 self._mark_order_filled(
-                    order, trade, candle.timestamp
+                    order, trade, trade.entry_time if self._paper_lifecycle is not None else candle.timestamp
                 )
 
                 # Dry-run fills come from the shared
@@ -916,7 +1126,7 @@ class BrokerEngine:
                 "order_id": getattr(order, "order_id", "") or "",
             }
 
-            self.placed.append(
+            self._placed.append(
                 {
                     "success": False,
                     "reason": "EXECUTOR_EXCEPTION",
@@ -944,7 +1154,7 @@ class BrokerEngine:
 
             return
 
-        self.placed.append(result)
+        self._placed.append(result)
 
         if result is None or not result.get("success"):
 
@@ -996,9 +1206,14 @@ class BrokerEngine:
         self._ack_state = ack.state
 
         if ack.state == FILLED:
-
-            self._confirm_live_fill(
-                order, candle.timestamp
+            # A terminal order label does not supply the actual
+            # position quantity or average entry. Keep the mirror
+            # working until positions() supplies those economics.
+            log.info(
+                "ORDER_FILLED_ACK_AWAITING_POSITION setup_id=%s "
+                "order_id=%s",
+                getattr(order, "setup_id", "") or "",
+                getattr(order, "order_id", "") or "",
             )
 
         elif ack.state == ACKNOWLEDGED:
@@ -1013,6 +1228,8 @@ class BrokerEngine:
             )
 
         elif ack.state == PARTIAL:
+
+            self._mark_registered_order_partial(order)
 
             log.error(
                 "Live order partially filled (never FILLED, "
@@ -1075,7 +1292,7 @@ class BrokerEngine:
     def _mark_order_filled(self, order, trade, timestamp):
 
         order_registry = getattr(
-            self.pipeline.context, "order_registry", None
+            self._pipeline.context, "order_registry", None
         )
 
         order_id = getattr(order, "order_id", "") or ""
@@ -1085,7 +1302,7 @@ class BrokerEngine:
 
         registered = order_registry.get(order_id)
 
-        if registered is None or registered.status != PENDING:
+        if registered is None or registered.status not in (PENDING, PARTIAL):
             return
 
         trade_id = order_registry.mark_filled(order, trade)
@@ -1108,6 +1325,19 @@ class BrokerEngine:
             trade_id or "",
             timestamp,
         )
+
+    def _mark_registered_order_partial(self, order):
+        """Keep a partially filled live intent out of FILLED/terminal state."""
+        pipeline = getattr(self, "pipeline", None)
+        context = getattr(pipeline, "context", None)
+        order_registry = getattr(context, "order_registry", None)
+        order_id = getattr(order, "order_id", "") or ""
+        if order_registry is None or not order_id:
+            return False
+        registered = order_registry.get(order_id)
+        if registered is None:
+            return False
+        return order_registry.mark_partial(registered)
 
     def _confirm_live_fill(self, order, timestamp):
         """Record an exchange-confirmed fill (Phase 12).
@@ -1174,12 +1404,17 @@ class BrokerEngine:
 
     def _manage_paper(self, candle):
 
-        before = self.registry.count()
+        before = self._registry.count()
 
-        self.simulator.update(candle)
+        if self._paper_lifecycle is not None:
+            if (not self._paper_lifecycle.position_monitor_external
+                    or self._paper_lifecycle.has_pending_exit_request()):
+                self._paper_lifecycle.manage_position(self, candle)
+        else:
+            self._simulator.update(candle)
 
         self._book_closed(
-            self.simulator.registry.all()[before:],
+            self._simulator.registry.all()[before:],
             candle,
         )
 
@@ -1238,9 +1473,8 @@ class BrokerEngine:
             and not getattr(self, "_fill_confirmed", False)
             and self._last_intent is not None
         ):
-
-            self._confirm_live_fill(
-                self._last_intent, candle.timestamp
+            self._confirm_live_position(
+                self._last_intent, position, candle.timestamp
             )
 
         self._in_position = True
@@ -1306,6 +1540,102 @@ class BrokerEngine:
 
         return None
 
+    def _confirm_live_position(self, order, position, timestamp):
+        """Use observed position economics before completing an order.
+
+        A non-zero position proves exposure, but does not prove that
+        the full requested quantity filled. Preserve actual venue size
+        and average entry in the mirror; only an exact side/quantity
+        match may transition the registered intent to FILLED.
+        """
+        raw_size = _field(position, "size", "quantity")
+        raw_entry = _field(
+            position, "entry_price", "average_entry", "avg_price", "entry"
+        )
+        raw_side = _field(position, "side", "direction")
+        try:
+            signed_size = float(raw_size)
+            entry = float(raw_entry)
+            requested = float(getattr(order, "quantity", 0.0))
+        except (TypeError, ValueError):
+            signed_size = entry = requested = float("nan")
+
+        if (
+            not math.isfinite(signed_size)
+            or signed_size == 0.0
+            or not math.isfinite(entry)
+            or entry <= 0.0
+            or not math.isfinite(requested)
+            or requested <= 0.0
+        ):
+            self._ack_state = UNKNOWN
+            self.reconciler._halt(
+                "position fill evidence is incomplete or invalid",
+                {"kind": "INVALID_POSITION_FILL_EVIDENCE"},
+            )
+            return False
+
+        side = str(raw_side or "").strip().upper()
+        if side in {"BUY", "BULLISH", "LONG", "B"}:
+            observed_direction = "BULLISH"
+        elif side in {"SELL", "BEARISH", "SHORT", "S"}:
+            observed_direction = "BEARISH"
+        elif side:
+            observed_direction = "UNKNOWN"
+        else:
+            # Delta's signed net position convention is used when a
+            # separate side field is absent.
+            observed_direction = "BULLISH" if signed_size > 0 else "BEARISH"
+
+        expected_direction = str(
+            getattr(order, "direction", "") or ""
+        ).strip().upper()
+        actual_quantity = abs(signed_size)
+        trade = self._live_trade
+        if trade is not None:
+            # Keep the local exposure mirror aligned with the observed
+            # venue position even when it contradicts the routed order.
+            trade.direction = observed_direction
+            trade.quantity = actual_quantity
+            trade.entry = entry
+
+        if observed_direction != expected_direction:
+            self._ack_state = UNKNOWN
+            self.reconciler._halt(
+                "position side differs from routed order",
+                {"kind": "POSITION_SIDE_MISMATCH"},
+            )
+            return False
+
+        tolerance = max(1e-9, abs(requested) * 1e-9)
+        if actual_quantity < requested - tolerance:
+            self._ack_state = PARTIAL
+            self._mark_registered_order_partial(order)
+            self.reconciler._halt(
+                "visible position is a partial fill; order remains unresolved",
+                {
+                    "kind": "PARTIAL_POSITION_FILL",
+                    "requested_quantity": requested,
+                    "observed_quantity": actual_quantity,
+                },
+            )
+            return False
+
+        if actual_quantity > requested + tolerance:
+            self._ack_state = UNKNOWN
+            self.reconciler._halt(
+                "visible position exceeds routed order quantity",
+                {
+                    "kind": "POSITION_QUANTITY_EXCEEDS_ORDER",
+                    "requested_quantity": requested,
+                    "observed_quantity": actual_quantity,
+                },
+            )
+            return False
+
+        self._confirm_live_fill(order, timestamp)
+        return True
+
     # --------------------------------------------------
 
     def _watch_open_order(self):
@@ -1332,25 +1662,8 @@ class BrokerEngine:
         ack = classify_ack(response)
 
         if ack.state == FILLED:
-
-            if (
-                self._live_trade is not None
-                and not getattr(self, "_fill_confirmed", False)
-                and self._last_intent is not None
-            ):
-
-                self._confirm_live_fill(
-                    self._last_intent,
-                    getattr(
-                        self.pipeline.context.market,
-                        "timestamp",
-                        None,
-                    )
-                    if getattr(self, "pipeline", None)
-                    is not None
-                    else None,
-                )
-
+            # Fetch confirms the order label; the position feed is still
+            # required to confirm actual quantity and average entry.
             return
 
         if ack.state == PARTIAL:
@@ -1459,15 +1772,21 @@ class BrokerEngine:
 
         trade.result = classify_pnl(pnl)
 
-        self.registry.add(trade)
+        self._registry.add(trade)
 
         # Canonical classification: WIN >0, LOSS <0, BREAKEVEN ==0
         if classify_pnl(pnl) == "WIN":
-            self.account.book_profit(pnl)
+            self._account.book_profit(pnl)
         elif classify_pnl(pnl) == "LOSS":
-            self.account.book_loss(-pnl)
+            self._account.book_loss(-pnl)
         else:
-            self.account.book_breakeven()
+            self._account.book_breakeven()
+
+        if self.dry_run and self._paper_lifecycle is not None:
+            self._account.state.used_margin = 0.0
+            self._account.state.free_margin = self._account.state.equity
+            self._account.state.open_positions = 0
+            self._account.state.exposure = 0.0
 
         if self.portfolio_release is not None:
 
@@ -1508,9 +1827,9 @@ class BrokerEngine:
             _note_drift("miss", "total_equity", "")
             return
 
-        self.account.state.balance = equity_value
+        self._account.state.balance = equity_value
 
-        self.account.update_equity()
+        self._account.update_equity()
 
     # ==================================================
     # Shared booking (dry-run closes)
@@ -1530,18 +1849,18 @@ class BrokerEngine:
 
         closed = closed_now[0]
 
-        self.registry.add(closed)
+        self._registry.add(closed)
 
         # Canonical classification via accounting
         from core.backtesting.accounting import classify_pnl
 
         kind = classify_pnl(closed.pnl)
         if kind == "WIN":
-            self.account.book_profit(closed.pnl)
+            self._account.book_profit(closed.pnl)
         elif kind == "LOSS":
-            self.account.book_loss(-closed.pnl)
+            self._account.book_loss(-closed.pnl)
         else:
-            self.account.book_breakeven()
+            self._account.book_breakeven()
 
         if self.portfolio_release is not None:
 
@@ -1552,16 +1871,43 @@ class BrokerEngine:
     # ==================================================
 
     @property
-    def trades(self):
+    def pipeline(self):
+        return BrokerPipelineReadView(self._pipeline) if self.dry_run else self._pipeline
 
+    @property
+    def placed(self):
+        return tuple(deepcopy(self._placed)) if self.dry_run else self._placed
+
+    @property
+    def account(self):
+        """PAPER readers receive a detached Account snapshot."""
+        return deepcopy(self._account) if self.dry_run else self._account
+
+    @property
+    def simulator(self):
+        """Expose only detached state to PAPER/dry-run callers."""
+        if self.dry_run:
+            return PaperSimulatorReadView(self._simulator)
+        return self._simulator
+
+    @property
+    def registry(self):
+        """Expose only a detached registry to PAPER/dry-run callers."""
+        if self.dry_run:
+            return trade_registry_snapshot(self._registry)
+        return self._registry
+
+    @property
+    def trades(self):
         return self.registry
 
     # --------------------------------------------------
 
     @property
     def completed_trades(self):
-
-        return self.registry.all()
+        if self.dry_run:
+            return tuple(deepcopy(self._registry.all()))
+        return self._registry.all()
 
     # --------------------------------------------------
 
@@ -1569,8 +1915,8 @@ class BrokerEngine:
     def current_trade(self):
 
         if self.dry_run:
-
-            return self.simulator.current_trade
+            trade = self._simulator.current_trade
+            return deepcopy(trade) if trade is not None else None
 
         return self._live_trade
 
@@ -1581,7 +1927,7 @@ class BrokerEngine:
 
         if self.dry_run:
 
-            return self.simulator.current_trade is not None
+            return self._simulator.current_trade is not None
 
         return self._in_position
 

@@ -199,8 +199,14 @@ class OosPeriodEvidence:
     status: str = _c.PERIOD_STATUSES[-1]
     reasons: tuple = field(default_factory=tuple)
 
+    n_raw_opportunities: object = None
+
+    n_outcome_excluded: int = 0
+
+    outcome_exclusion_reasons: dict = field(default_factory=dict)
+
     def to_dict(self):
-        return {
+        data = {
             "period": self.period,
             "n_opportunities": self.n_opportunities,
             "n_baseline_settled": self.n_baseline_settled,
@@ -225,6 +231,16 @@ class OosPeriodEvidence:
             "status": self.status,
             "reasons": list(self.reasons),
         }
+        # Preserve legacy content-derived report IDs when no boundary
+        # exclusions occurred; emit the new audit fields when applicable.
+        if self.n_outcome_excluded or (
+                self.n_raw_opportunities is not None
+                and self.n_raw_opportunities != self.n_opportunities):
+            data["n_raw_opportunities"] = self.n_raw_opportunities
+            data["n_outcome_excluded"] = self.n_outcome_excluded
+            data["outcome_exclusion_reasons"] = dict(
+                self.outcome_exclusion_reasons)
+        return data
 
 
 # ------------------------------------------------------------------

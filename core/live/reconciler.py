@@ -102,6 +102,7 @@ class Reconciler:
         self.entry_tolerance = float(entry_tolerance)
         self.halt_new_orders = False
         self.halt_reason = ""
+        self._startup_recovery_required = False
         self.drifts = []
         self.resolutions = []
         self.checks_run = 0
@@ -201,6 +202,11 @@ class Reconciler:
         note = str(operator_note or "").strip()
         if not note:
             raise ValueError("resolve requires a non-empty operator note")
+        if self._startup_recovery_required:
+            raise RuntimeError(
+                "startup recovery cannot be cleared by a note: the broker "
+                "does not restore persisted live position/order state"
+            )
         self.resolutions.append({"note": note, "prior_reason": self.halt_reason})
         log.info("RECONCILE_RESOLVED note=%s prior=%s", note, self.halt_reason)
         self.halt_new_orders = False
@@ -359,6 +365,27 @@ class Reconciler:
         if dry_run:
             return {"verdict": SKIP, "reason": "paper mode has no exchange"}
         snapshot = self.load_snapshot()
+        # A matching exchange position does not restore the BrokerEngine's
+        # in-memory Trade, order intent, trailing state, or registry links.
+        # Treating that snapshot as a clean boot would let the first candle
+        # route a new intent before _sync_live observes the existing exposure.
+        # Until full broker-state rehydration exists, any persisted position
+        # or working order requires explicit reconciliation and blocks routing.
+        if snapshot is not None and (
+            bool(snapshot.get("in_position"))
+            or bool(snapshot.get("open_order_id"))
+        ):
+            self._startup_recovery_required = True
+            return self._halt(
+                "persisted live position/order requires explicit restart "
+                "recovery; automatic broker-state rehydration is unsupported",
+                {
+                    "kind": "STARTUP_RECOVERY_REQUIRED",
+                    "in_position": bool(snapshot.get("in_position")),
+                    "has_open_order": bool(snapshot.get("open_order_id")),
+                    "timestamp": snapshot.get("timestamp"),
+                },
+            )
         try:
             records = self._exchange_positions()
         except Exception as exc:  # noqa: BLE001 (fail closed)

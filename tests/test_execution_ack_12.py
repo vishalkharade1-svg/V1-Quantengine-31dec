@@ -41,7 +41,12 @@ settings/credentials):
 ====================================================
 """
 
+import json
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from core.execution.order_ack import (
     ACKNOWLEDGED,
@@ -252,7 +257,115 @@ def _live_engine(script, executor, **kwargs):
     return engine
 
 
+class TestLiveStrategyRRIsolation(unittest.TestCase):
+
+    def test_live_route_uses_legacy_symbol_bounds_without_strategy_lookup(self):
+        executor = FakeExecutor()
+        engine = _live_engine({0: order()}, executor)
+        with patch(
+            "core.risk.trading_policy.trading_policy",
+            side_effect=AssertionError("active strategy policy was consulted"),
+        ):
+            engine.run_candle(Candle(**SAFE, timestamp=1))
+        self.assertEqual(executor.calls.count(("execute", "TEST")), 1)
+
+    def test_live_route_preserves_existing_minimum_bound(self):
+        executor = FakeExecutor()
+        engine = _live_engine(
+            {0: order(take_profit=150.0)}, executor
+        )
+        with patch(
+            "core.risk.trading_policy.trading_policy",
+            side_effect=AssertionError("active strategy policy was consulted"),
+        ):
+            engine.run_candle(Candle(**SAFE, timestamp=1))
+        self.assertEqual(executor.calls.count(("execute", "TEST")), 0)
+
+    def test_live_post_cost_check_preserves_existing_bounds(self):
+        executor = FakeExecutor()
+        engine = _live_engine(
+            {0: order(commission=20.0)}, executor
+        )
+        engine.run_candle(Candle(**SAFE, timestamp=1))
+        self.assertEqual(executor.calls.count(("execute", "TEST")), 0)
+
+    def test_live_compatibility_policy_keeps_symbol_override(self):
+        from core.risk.trading_policy import TradingPolicyManager
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "legacy-policy.json"
+            path.write_text(json.dumps({
+                "global": {"min_rr": 6.0, "max_rr": 20.0},
+                "instruments": {
+                    "TEST": {"min_rr": 8.0, "max_rr": 12.0}
+                },
+            }), encoding="utf-8")
+            policy = TradingPolicyManager(path).live_compatibility_policy(
+                "test"
+            )
+        self.assertEqual((policy.min_rr, policy.max_rr), (8.0, 12.0))
+
+    def test_live_opposite_signal_does_not_require_strategy_rr_lookup(self):
+        from core.live.broker_engine import BrokerEngine
+
+        signal = SimpleNamespace(direction="BEARISH", metadata={})
+        trade = SimpleNamespace(
+            symbol="TEST", strategy_id="", direction="BULLISH"
+        )
+        engine = object.__new__(BrokerEngine)
+        engine.dry_run = False
+        with patch(
+            "core.risk.trading_policy.trading_policy",
+            side_effect=AssertionError("active strategy policy was consulted"),
+        ):
+            self.assertEqual(
+                engine._should_exit_trade(signal, trade),
+                (True, "OPPOSITE_SIGNAL"),
+            )
+
+
 class TestBrokerAckTruth(unittest.TestCase):
+
+    def test_active_restart_snapshot_blocks_first_candle_order(self):
+        # The broker does not rehydrate its in-memory Trade and order
+        # registry from a snapshot. Matching venue state alone must not
+        # make the first post-restart candle look like a flat engine.
+        with tempfile.TemporaryDirectory() as directory:
+            snapshot_path = Path(directory) / "broker-snapshot.json"
+            snapshot_path.write_text(json.dumps({
+                "schema": "broker-snapshot-v1",
+                "in_position": True,
+                "open_order_id": "QE-RECOVERY-1",
+                "product_id": 2,
+                "live_trade": {
+                    "direction": "BULLISH",
+                    "entry": 100.0,
+                    "stop_loss": 90.0,
+                    "take_profit": 170.0,
+                    "quantity": 1.0,
+                    "entry_time": 1,
+                },
+                "timestamp": 1,
+            }), encoding="utf-8")
+
+            executor = FakeExecutor(positions=[])
+            engine = _live_engine(
+                {0: order()}, executor,
+                snapshot_path=str(snapshot_path),
+            )
+            engine.run_candle(Candle(**SAFE, timestamp=2))
+
+        self.assertTrue(engine.reconciler.halt_new_orders)
+        self.assertIn("restart recovery", engine.reconciler.halt_reason)
+        self.assertEqual(
+            executor.calls.count(("execute", "TEST")), 0)
+        self.assertEqual(engine.registry.count(), 0)
+
+        with self.assertRaisesRegex(RuntimeError, "does not restore"):
+            engine.reconciler.resolve("operator reviewed the snapshot")
+        engine.run_candle(Candle(**SAFE, timestamp=3))
+        self.assertEqual(
+            executor.calls.count(("execute", "TEST")), 0)
 
     def test_ack_open_books_nothing(self):
         executor = FakeExecutor(positions=[])
@@ -268,7 +381,7 @@ class TestBrokerAckTruth(unittest.TestCase):
         self.assertFalse(engine._fill_confirmed)
         self.assertFalse(engine.reconciler.halt_new_orders)
 
-    def test_visible_position_confirms_fill(self):
+    def test_visible_position_confirms_actual_quantity_and_entry(self):
         executor = FakeExecutor(positions=[])
         engine = _live_engine({0: order()}, executor)
         register(engine, engine.pipeline.script[0])
@@ -276,7 +389,8 @@ class TestBrokerAckTruth(unittest.TestCase):
         self.assertFalse(engine._fill_confirmed)
 
         executor._positions = [{"result": [{
-            "product_id": 2, "size": 1.0, "entry_price": 100.0}]}]
+            "product_id": 2, "side": "buy", "size": 1.0,
+            "entry_price": 101.25}]}]
         engine.run_candle(Candle(**SAFE, timestamp=2))
 
         self.assertTrue(engine._fill_confirmed)
@@ -285,6 +399,74 @@ class TestBrokerAckTruth(unittest.TestCase):
             "T-ORDER-1")
         self.assertIsNotNone(registered)
         self.assertEqual(registered.status, "FILLED")
+        self.assertEqual(engine.current_trade.quantity, 1.0)
+        self.assertEqual(engine.current_trade.entry, 101.25)
+
+    def test_partial_visible_position_is_not_marked_filled(self):
+        class SequencedPositions(FakeExecutor):
+            def __init__(self):
+                super().__init__(positions=[])
+                self.position_reads = 0
+
+            def positions(self):
+                self.calls.append(("positions",))
+                self.position_reads += 1
+                if self.position_reads == 1:
+                    return []  # startup check: flat before this order
+                return [{"result": [{
+                    "product_id": 2,
+                    "side": "buy",
+                    "size": 0.5,
+                    "entry_price": 101.25,
+                }]}]
+
+        executor = SequencedPositions()
+        engine = _live_engine({0: order()}, executor)
+        register(engine, engine.pipeline.script[0])
+        engine.run_candle(Candle(**SAFE, timestamp=1))
+
+        registered = engine.pipeline.context.order_registry.get(
+            "T-ORDER-1")
+        self.assertFalse(engine._fill_confirmed)
+        self.assertEqual(engine._ack_state, PARTIAL)
+        self.assertEqual(registered.status, "PARTIAL")
+        self.assertEqual(engine.current_trade.quantity, 0.5)
+        self.assertEqual(engine.current_trade.entry, 101.25)
+        self.assertTrue(engine.reconciler.halt_new_orders)
+        self.assertEqual(executor.calls.count(("execute", "TEST")), 1)
+        engine.run_candle(Candle(**SAFE, timestamp=2))
+        self.assertEqual(executor.calls.count(("execute", "TEST")), 1)
+
+    def test_wrong_side_position_does_not_confirm_order(self):
+        class SequencedPositions(FakeExecutor):
+            def __init__(self):
+                super().__init__(positions=[])
+                self.position_reads = 0
+
+            def positions(self):
+                self.calls.append(("positions",))
+                self.position_reads += 1
+                if self.position_reads == 1:
+                    return []
+                return [{"result": [{
+                    "product_id": 2,
+                    "side": "sell",
+                    "size": 1.0,
+                    "entry_price": 101.25,
+                }]}]
+
+        executor = SequencedPositions()
+        engine = _live_engine({0: order()}, executor)
+        register(engine, engine.pipeline.script[0])
+        engine.run_candle(Candle(**SAFE, timestamp=1))
+
+        registered = engine.pipeline.context.order_registry.get(
+            "T-ORDER-1")
+        self.assertFalse(engine._fill_confirmed)
+        self.assertEqual(engine._ack_state, UNKNOWN)
+        self.assertEqual(registered.status, "PENDING")
+        self.assertTrue(engine.reconciler.halt_new_orders)
+        self.assertEqual(executor.calls.count(("execute", "TEST")), 1)
 
     def test_duplicate_sightings_never_double_book(self):
         executor = FakeExecutor(positions=[])
@@ -312,10 +494,14 @@ class TestBrokerAckTruth(unittest.TestCase):
                             "filled_size": 0.5, "size": 1.0}},
             positions=[])
         engine = _live_engine({0: order()}, executor)
+        register(engine, engine.pipeline.script[0])
         engine.run_candle(Candle(**SAFE, timestamp=1))
 
         self.assertFalse(engine._fill_confirmed)
         self.assertEqual(engine.registry.count(), 0)
+        registered = engine.pipeline.context.order_registry.get(
+            "T-ORDER-1")
+        self.assertEqual(registered.status, "PARTIAL")
         self.assertTrue(engine.reconciler.halt_new_orders)
         self.assertIn("PARTIAL", engine.reconciler.halt_reason)
 
@@ -368,7 +554,7 @@ class TestBrokerAckTruth(unittest.TestCase):
                 # A dead order never blocks reuse: no halt.
                 self.assertFalse(engine.reconciler.halt_new_orders)
 
-    def test_fetch_confirmed_fill_completes_mirror(self):
+    def test_filled_fetch_waits_for_position_economics(self):
         executor = FakeExecutor(
             positions=[],
             fetch={"result": {"id": "QE-LIVE-1",
@@ -378,15 +564,15 @@ class TestBrokerAckTruth(unittest.TestCase):
         register(engine, engine.pipeline.script[0])
         engine.run_candle(Candle(**SAFE, timestamp=1))
 
-        # No position yet, but the fetch watch on the same
-        # candle already confirms the filled record.
-        self.assertTrue(engine._fill_confirmed)
+        # The fetched filled label does not contain position average
+        # entry. Keep the order unresolved until positions() proves it.
+        self.assertFalse(engine._fill_confirmed)
         engine.run_candle(Candle(**SAFE, timestamp=2))
 
-        self.assertTrue(engine._fill_confirmed)
+        self.assertFalse(engine._fill_confirmed)
         registered = engine.pipeline.context.order_registry.get(
             "T-ORDER-1")
-        self.assertEqual(registered.status, "FILLED")
+        self.assertEqual(registered.status, "PENDING")
         self.assertEqual(engine.registry.count(), 0)
 
     def test_kill_switch_blocks_live_routing(self):

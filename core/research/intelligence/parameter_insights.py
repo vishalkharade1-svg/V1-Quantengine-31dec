@@ -23,6 +23,8 @@ reported.
 ====================================================
 """
 
+import json
+
 def _sort_key(value):
     """Deterministic, cross-type sort key (numeric before string)."""
     if isinstance(value, bool):
@@ -52,6 +54,16 @@ def _metric_row(value, metrics, ids):
         "sample_size": m.get("settled", 0),
         "experiment_ids": sorted(ids),
     }
+
+
+def _value_identity(value):
+    """Stable hashable identity for scalar and structured parameters."""
+    try:
+        encoded = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                             ensure_ascii=False, allow_nan=False)
+    except (TypeError, ValueError, UnicodeError) as error:
+        raise ValueError("experiment parameter value is not canonically serializable") from error
+    return type(value).__name__, encoded
 
 
 class ParameterInsight:
@@ -99,16 +111,18 @@ def parameter_insights(bundles, params=None):
             if param not in params_map:
                 continue
             value = params_map[param]
-            if value not in by_value:
-                by_value[value] = metrics or {}
-            ids_by_value.setdefault(value, []).append(exp_id)
+            identity = _value_identity(value)
+            if identity not in by_value:
+                by_value[identity] = {"value": value, "metrics": metrics or {}}
+            ids_by_value.setdefault(identity, []).append(exp_id)
         # only report params that actually VARY across the bundles
         if len(by_value) < 2:
             continue
-        values = sorted(by_value.keys(), key=_sort_key)
+        identities = sorted(by_value, key=lambda key: _sort_key(by_value[key]["value"]))
         rows = [
-            _metric_row(v, by_value[v], ids_by_value.get(v, []))
-            for v in values
+            _metric_row(by_value[key]["value"], by_value[key]["metrics"],
+                        ids_by_value.get(key, []))
+            for key in identities
         ]
         insights.append(ParameterInsight(param, rows))
     return insights

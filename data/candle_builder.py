@@ -313,11 +313,12 @@ class CandleBuilder:
                     )
 
                 try:
+                    # Missing volume is unknown, never a fabricated zero:
+                    # provider rows without it fail the bulk load loudly.
+                    if "volume" not in candle or candle["volume"] is None:
+                        raise ValueError("missing volume")
                     volume = float(
-                        candle.get(
-                            "volume",
-                            0.0,
-                        )
+                        candle["volume"]
                     )
                     # Phase 12 timestamp normalization: the
                     # bulk path applies the SAME unit
@@ -409,6 +410,48 @@ class CandleBuilder:
                     )
 
                 )
+
+            # Bulk loads are complete datasets, not streams: normalize
+            # ordering deterministically instead of letting input order
+            # silently corrupt the series. Identical duplicates collapse;
+            # conflicting duplicates fail the load.
+            ordered = {}
+            for existing in self.history:
+                previous = ordered.get(existing.timestamp)
+                if previous is not None:
+                    if (
+                        previous.open, previous.high, previous.low,
+                        previous.close, previous.volume,
+                    ) != (
+                        existing.open, existing.high, existing.low,
+                        existing.close, existing.volume,
+                    ):
+                        raise ValueError(
+                            "load_history: conflicting duplicate timestamp {}".format(
+                                existing.timestamp
+                            )
+                        )
+                    continue
+                ordered[existing.timestamp] = existing
+            if len(ordered) != len(self.history) or list(ordered) != [
+                c.timestamp for c in self.history
+            ]:
+                self.history = deque(
+                    (ordered[stamp] for stamp in sorted(ordered)),
+                    maxlen=self.history.maxlen,
+                )
+                self.series.clear()
+                for candle in self.history:
+                    self.series.append(
+                        Bar(
+                            timestamp=candle.timestamp,
+                            open=candle.open,
+                            high=candle.high,
+                            low=candle.low,
+                            close=candle.close,
+                            volume=candle.volume,
+                        )
+                    )
 
     # =====================================================
 

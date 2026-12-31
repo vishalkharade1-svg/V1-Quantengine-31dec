@@ -56,11 +56,22 @@ class TestVersionedEconomics(unittest.TestCase):
     def test_eroded_trade_follows_runtime_policy(self):
         verdict = recheck_rr(entry=100.0, stop=90.0, target=165.0,
                              actual_entry=101.0, direction="BULLISH")
-        # risk 11, reward 64 -> 5.82R.  The authoritative runtime policy
-        # is configurable and defaults to 1R; the legacy hard 6R research
-        # threshold is not a runtime execution rule.
-        self.assertTrue(verdict.allowed)
+        # risk 11, reward 64 -> 5.82R, below the mandatory runtime floor.
+        self.assertFalse(verdict.allowed)
         self.assertAlmostEqual(verdict.rr, 64.0 / 11.0, places=6)
+
+    def test_eroded_trade_at_or_above_six_r_is_admitted(self):
+        verdict = recheck_rr(entry=100.0, stop=90.0, target=166.0,
+                             actual_entry=101.0, direction="BULLISH")
+        # risk 11, reward 65 -> 5.91R; still below six and therefore refused.
+        self.assertFalse(verdict.allowed)
+        self.assertAlmostEqual(verdict.rr, 65.0 / 11.0, places=6)
+
+        admitted = recheck_rr(entry=100.0, stop=90.0, target=167.0,
+                              actual_entry=101.0, direction="BULLISH")
+        # risk 11, reward 66 -> exactly 6R.
+        self.assertTrue(admitted.allowed)
+        self.assertAlmostEqual(admitted.rr, 6.0, places=6)
 
     def test_accepted_trade_keeps_minimum(self):
         verdict = recheck_rr(entry=100.0, stop=90.0, target=170.0,

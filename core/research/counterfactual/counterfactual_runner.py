@@ -23,6 +23,10 @@ from core.research.counterfactual.opportunity_simulator import OpportunitySimula
 from core.research.counterfactual.counterfactual_config import CounterfactualConfig
 
 
+class CounterfactualCancelled(Exception):
+    """Raised when a cooperative cancel check stops a run mid-loop."""
+
+
 class CounterfactualRunner:
     """Run one or many counterfactual configs over opportunities."""
 
@@ -33,17 +37,32 @@ class CounterfactualRunner:
 
     # -------------------------------------------------
 
-    def run_config(self, opportunities, config, experiment_id=None):
+    def run_config(self, opportunities, config, experiment_id=None,
+                   cancel_check=None, progress_callback=None):
         """Evaluate `config` against each opportunity, independently.
         Returns a list of CounterfactualOutcome (one per opportunity,
-        same order)."""
+        same order). Optional cooperative cancel/progress hooks are
+        checked between opportunities; cancelling raises
+        CounterfactualCancelled and discards partial results."""
         experiment_id = experiment_id or config.experiment_id()
-        return [
-            self.simulator.simulate(
-                record, config, self.candles, experiment_id=experiment_id
-            )
-            for record in opportunities
-        ]
+        if cancel_check is None and progress_callback is None:
+            return [
+                self.simulator.simulate(
+                    record, config, self.candles, experiment_id=experiment_id
+                )
+                for record in opportunities
+            ]
+        results = []
+        total = len(opportunities)
+        for index, record in enumerate(opportunities):
+            if cancel_check is not None and cancel_check():
+                raise CounterfactualCancelled(
+                    "counterfactual simulation cancelled between opportunities")
+            results.append(self.simulator.simulate(
+                record, config, self.candles, experiment_id=experiment_id))
+            if progress_callback is not None:
+                progress_callback(index + 1, total)
+        return results
 
     def run_configs(self, opportunities, configs):
         """Evaluate many configs independently. Returns a dict

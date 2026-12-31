@@ -1,0 +1,21 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "core", "monitoring", "dashboard.html"), "utf8");
+const start = html.indexOf("function chartContinuousValues(");
+const end = html.indexOf("function renderProcessedCandlestickCharts(", start);
+assert.ok(start >= 0 && end > start);
+const context = vm.createContext({});
+vm.runInContext(html.slice(start, end), context);
+const bars = [60, 120, 180, 300, 360].map(timestamp => ({timestamp, timeframe: "1m"}));
+const values = context.chartContinuousValues(bars, part => part.map((_, i) => i ? i : null));
+assert.deepEqual(Array.from(values), [null, 1, 2, null, 1]);
+const unknown = context.chartContinuousValues([{timestamp: 60}], () => [42]);
+assert.deepEqual(Array.from(unknown), [null]);
+const segments = [];
+context.chartPolylineSegments([[1, 1], [2, 2], null, [4, 4], [5, 5]], s => segments.push(s));
+assert.deepEqual(JSON.parse(JSON.stringify(segments)), [[[1, 1], [2, 2]], [[4, 4], [5, 5]]]);
+console.log("Dashboard chart continuity checks passed");

@@ -1,0 +1,62 @@
+{
+  "scope": "public historical reader only; no application UI or execution",
+  "endpoint": "https://api.delta.exchange",
+  "symbols": [
+    "BTCUSDT",
+    "DOGEUSDT",
+    "ETHUSDT",
+    "PAXGUSDT",
+    "SOLUSDT",
+    "XRPUSDT"
+  ],
+  "started_utc": "2026-12-25T16:04:20.592452+00:00",
+  "ended_utc": "2026-12-25T16:34:28.936827+00:00",
+  "elapsed_seconds": 1808.34,
+  "samples": 29,
+  "max_sample_gap_seconds": 68,
+  "longest_contiguous_sample_span_seconds": 1800,
+  "symbols_summary": {
+    "BTCUSDT": {
+      "successful_samples": 29,
+      "error_samples": 0,
+      "empty_samples": 0,
+      "first_latest": 1798214580,
+      "last_latest": 1798216380
+    },
+    "DOGEUSDT": {
+      "successful_samples": 29,
+      "error_samples": 0,
+      "empty_samples": 0,
+      "first_latest": 1798214580,
+      "last_latest": 1798216380
+    },
+    "ETHUSDT": {
+      "successful_samples": 29,
+      "error_samples": 0,
+      "empty_samples": 0,
+      "first_latest": 1798214580,
+      "last_latest": 1798216380
+    },
+    "PAXGUSDT": {
+      "successful_samples": 29,
+      "error_samples": 0,
+      "empty_samples": 0,
+      "first_latest": 1798214580,
+      "last_latest": 1798216380
+    },
+    "SOLUSDT": {
+      "successful_samples": 29,
+      "error_samples": 0,
+      "empty_samples": 0,
+      "first_latest": 1798214580,
+      "last_latest": 1798216380
+    },
+    "XRPUSDT": {
+      "successful_samples": 29,
+      "error_samples": 0,
+      "empty_samples": 0,
+      "first_latest": 1798214580,
+      "last_latest": 1798216380
+    }
+  }
+}

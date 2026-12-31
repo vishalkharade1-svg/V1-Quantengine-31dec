@@ -1,0 +1,152 @@
+{
+  "capture_complete": true,
+  "content_identity": "c8749626b20db34e75fa5abfb1987e197f2efa0cb32e7e011c894ac12ddd9790",
+  "control_frames": 1,
+  "endpoint": "wss://public-socket.delta.exchange",
+  "frames": [
+    {
+      "classification": "control_or_unrequested",
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "PAXGUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "PAXGUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798188933452237300
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 3611.0,
+        "cst": 1798188900000000,
+        "h": 3611.0,
+        "l": 3611.0,
+        "o": 3611.0,
+        "res": "1m",
+        "sy": "PAXGUSDT",
+        "ts": 1798188900002044,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798188959739638900
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 3611.0,
+        "cst": 1798188960000000,
+        "h": 3611.0,
+        "l": 3611.0,
+        "o": 3611.0,
+        "res": "1m",
+        "sy": "PAXGUSDT",
+        "ts": 1798188960001006,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798189019765275300
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 3611.0,
+        "cst": 1798189020000000,
+        "h": 3611.0,
+        "l": 3611.0,
+        "o": 3611.0,
+        "res": "1m",
+        "sy": "PAXGUSDT",
+        "ts": 1798189020001006,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798189079765995000
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 3611.0,
+        "cst": 1798189080000000,
+        "h": 3611.0,
+        "l": 3611.0,
+        "o": 3611.0,
+        "res": "1m",
+        "sy": "PAXGUSDT",
+        "ts": 1798189080001174,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798189139778730000
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 3611.0,
+        "cst": 1798189140000000,
+        "h": 3611.0,
+        "l": 3611.0,
+        "o": 3611.0,
+        "res": "1m",
+        "sy": "PAXGUSDT",
+        "ts": 1798189140001099,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798189200526707000
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 3611.0,
+        "cst": 1798189200000000,
+        "h": 3611.0,
+        "l": 3611.0,
+        "o": 3611.0,
+        "res": "1m",
+        "sy": "PAXGUSDT",
+        "ts": 1798189200763654,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798189259741663500
+    }
+  ],
+  "include_control_frames": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "malformed_frames": 0,
+  "max_frames": 1000,
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "schema": "quantengine.delta-public-capture.v1",
+  "started_unix": 1798188932.1772783,
+  "symbol": "PAXGUSDT",
+  "timeout_seconds": 360
+}

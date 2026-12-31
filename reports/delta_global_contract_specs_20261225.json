@@ -1,0 +1,137 @@
+{
+  "http_status": 200,
+  "products": [
+    {
+      "contract_unit_currency": "BTC",
+      "contract_value": "0.001",
+      "expiry": null,
+      "minimum_order_size_contracts": null,
+      "minimum_order_size_status": "NOT_PUBLISHED_ON_OFFICIAL_PRODUCT_OR_CONTRACT_SPEC_PAGE",
+      "product_id": 139,
+      "product_type": "perpetual_futures",
+      "quantity_step_contracts": 1,
+      "quote_currency": "USDT",
+      "settlement_currency": "USDT",
+      "state": "live",
+      "symbol": "BTCUSDT",
+      "tick_size": "0.5",
+      "trading_status": "operational",
+      "underlying": "BTC"
+    },
+    {
+      "contract_unit_currency": "DOGE",
+      "contract_value": "100",
+      "expiry": null,
+      "minimum_order_size_contracts": null,
+      "minimum_order_size_status": "NOT_PUBLISHED_ON_OFFICIAL_PRODUCT_OR_CONTRACT_SPEC_PAGE",
+      "product_id": 3316,
+      "product_type": "perpetual_futures",
+      "quantity_step_contracts": 1,
+      "quote_currency": "USDT",
+      "settlement_currency": "USDT",
+      "state": "live",
+      "symbol": "DOGEUSDT",
+      "tick_size": "0.000001",
+      "trading_status": "operational",
+      "underlying": "DOGE"
+    },
+    {
+      "contract_unit_currency": "ETH",
+      "contract_value": "0.01",
+      "expiry": null,
+      "minimum_order_size_contracts": null,
+      "minimum_order_size_status": "NOT_PUBLISHED_ON_OFFICIAL_PRODUCT_OR_CONTRACT_SPEC_PAGE",
+      "product_id": 176,
+      "product_type": "perpetual_futures",
+      "quantity_step_contracts": 1,
+      "quote_currency": "USDT",
+      "settlement_currency": "USDT",
+      "state": "live",
+      "symbol": "ETHUSDT",
+      "tick_size": "0.05",
+      "trading_status": "operational",
+      "underlying": "ETH"
+    },
+    {
+      "contract_unit_currency": "PAXG",
+      "contract_value": "0.001",
+      "expiry": null,
+      "minimum_order_size_contracts": null,
+      "minimum_order_size_status": "NOT_PUBLISHED_ON_OFFICIAL_PRODUCT_OR_CONTRACT_SPEC_PAGE",
+      "product_id": 277715,
+      "product_type": "perpetual_futures",
+      "quantity_step_contracts": 1,
+      "quote_currency": "USDT",
+      "settlement_currency": "USDT",
+      "state": "live",
+      "symbol": "PAXGUSDT",
+      "tick_size": "0.01",
+      "trading_status": "operational",
+      "underlying": "PAXG"
+    },
+    {
+      "contract_unit_currency": "SOL",
+      "contract_value": "1",
+      "expiry": null,
+      "minimum_order_size_contracts": null,
+      "minimum_order_size_status": "NOT_PUBLISHED_ON_OFFICIAL_PRODUCT_OR_CONTRACT_SPEC_PAGE",
+      "product_id": 5401,
+      "product_type": "perpetual_futures",
+      "quantity_step_contracts": 1,
+      "quote_currency": "USDT",
+      "settlement_currency": "USDT",
+      "state": "live",
+      "symbol": "SOLUSDT",
+      "tick_size": "0.0001",
+      "trading_status": "operational",
+      "underlying": "SOL"
+    },
+    {
+      "contract_unit_currency": "XRP",
+      "contract_value": "1",
+      "expiry": null,
+      "minimum_order_size_contracts": null,
+      "minimum_order_size_status": "NOT_PUBLISHED_ON_OFFICIAL_PRODUCT_OR_CONTRACT_SPEC_PAGE",
+      "product_id": 187,
+      "product_type": "perpetual_futures",
+      "quantity_step_contracts": 1,
+      "quote_currency": "USDT",
+      "settlement_currency": "USDT",
+      "state": "live",
+      "symbol": "XRPUSDT",
+      "tick_size": "0.0001",
+      "trading_status": "operational",
+      "underlying": "XRP"
+    }
+  ],
+  "quantity_step_evidence": "The official Global API schema defines order size as an integer, and defines derivative order-book size in contracts. This supports a one-contract quantity increment. It does not publish the minimum accepted order size.",
+  "read_only": true,
+  "retrieved_at_utc": "2026-12-25T08:38:44.229395+00:00",
+  "schema": "quantengine.delta-global-contract-specs.v1",
+  "sources": [
+    {
+      "fields": [
+        "product_id",
+        "symbol",
+        "contract_type",
+        "state",
+        "trading_status",
+        "underlying",
+        "contract_value",
+        "contract_unit_currency",
+        "quoting_asset",
+        "settling_asset",
+        "tick_size",
+        "settlement_time"
+      ],
+      "url": "https://global.delta.exchange/contracts"
+    },
+    {
+      "fields": [
+        "order size is integer",
+        "derivative order-book size is number of contracts"
+      ],
+      "url": "https://docs-global.delta.exchange/"
+    }
+  ]
+}

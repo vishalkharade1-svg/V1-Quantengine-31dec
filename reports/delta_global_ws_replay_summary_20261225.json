@@ -1,0 +1,74 @@
+{
+  "schema": "quantengine.delta-global-ws-replay-summary.v1",
+  "source": "CAPTURED_PUBLIC_WS",
+  "runtime_ingestion": false,
+  "transport_changed": false,
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "input_frames": 7,
+      "closed_delivered": 5,
+      "processed_candles": 5,
+      "route_errors": 0,
+      "gaps": 0,
+      "setups": 0,
+      "orders": 0,
+      "closed_trades": 0
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "input_frames": 7,
+      "closed_delivered": 5,
+      "processed_candles": 5,
+      "route_errors": 0,
+      "gaps": 0,
+      "setups": 0,
+      "orders": 0,
+      "closed_trades": 0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "input_frames": 7,
+      "closed_delivered": 5,
+      "processed_candles": 5,
+      "route_errors": 0,
+      "gaps": 0,
+      "setups": 0,
+      "orders": 0,
+      "closed_trades": 0
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "input_frames": 7,
+      "closed_delivered": 5,
+      "processed_candles": 5,
+      "route_errors": 0,
+      "gaps": 0,
+      "setups": 0,
+      "orders": 0,
+      "closed_trades": 0
+    },
+    {
+      "symbol": "SOLUSDT",
+      "input_frames": 7,
+      "closed_delivered": 5,
+      "processed_candles": 5,
+      "route_errors": 0,
+      "gaps": 0,
+      "setups": 0,
+      "orders": 0,
+      "closed_trades": 0
+    },
+    {
+      "symbol": "XRPUSDT",
+      "input_frames": 7,
+      "closed_delivered": 5,
+      "processed_candles": 5,
+      "route_errors": 0,
+      "gaps": 0,
+      "setups": 0,
+      "orders": 0,
+      "closed_trades": 0
+    }
+  ]
+}

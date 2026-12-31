@@ -1,0 +1,18 @@
+"use strict";
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const html = fs.readFileSync(path.join(__dirname, "..", "core", "monitoring", "dashboard.html"), "utf8");
+const start = html.indexOf("function capabilityWorkspace(row){");
+const end = html.indexOf("\nfunction renderCapabilities()", start);
+assert.ok(start >= 0 && end > start, "capability workspace mapper exists");
+const map = new Function(html.slice(start, end) + "; return capabilityWorkspace;")();
+assert.equal(map({name: "PAPER order intents"}), "terminal");
+assert.equal(map({name: "Local diagnostic backtests"}), "research");
+assert.equal(map({name: "Broker connectivity and live execution"}), "exchange_connections");
+assert.equal(map({name: "Shared portfolio ledger"}), null);
+const renderer = html.slice(end, html.indexOf("\nfunction renderFilteredAuditTimeline", end));
+assert.match(renderer, /textContent="Open "/);
+assert.match(renderer, /select\(destinationId\)/);
+assert.match(renderer, /Unavailable here:/);
+console.log("dashboard capability destination smoke passed");

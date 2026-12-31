@@ -44,6 +44,16 @@ from data.realtime.subscription_state import SubscriptionStatus
 from data.realtime.subscription_state import SubscriptionState
 from data.realtime.subscription_state import assert_valid_transition
 import time
+import threading
+from functools import wraps
+
+
+def _serialize_connection_changes(method):
+    @wraps(method)
+    def wrapped(self, *args, **kwargs):
+        with self._connection_lock:
+            return method(self, *args, **kwargs)
+    return wrapped
 
 
 class SubscriptionWorker:
@@ -60,6 +70,7 @@ class SubscriptionWorker:
         on_closed_candle=None,
 
     ):
+        self._connection_lock = threading.RLock()
 
         self.symbol = symbol
         self.transport = transport
@@ -105,6 +116,7 @@ class SubscriptionWorker:
 
     # --------------------------------------------------
 
+    @_serialize_connection_changes
     def start(self):
         """STOPPED/FAILED -> CONNECTING -> LIVE. Safe to call
         again from LIVE/STALE/RECONNECTING (no-op: the
@@ -163,6 +175,7 @@ class SubscriptionWorker:
 
     # --------------------------------------------------
 
+    @_serialize_connection_changes
     def _on_down(self):
         """Transport signal: this symbol's stream dropped or the
         underlying connection died. Only a live/current
@@ -186,7 +199,7 @@ class SubscriptionWorker:
 
         if not self.symbol_matches(candle):
 
-            return
+            return False
 
         self.health.touch(now=self._now())
         self.state.last_seen_at = self._now()
@@ -217,7 +230,7 @@ class SubscriptionWorker:
 
             try:
 
-                self.on_closed_candle(routed)
+                return self.on_closed_candle(routed)
 
             except Exception as error:
 
@@ -226,6 +239,9 @@ class SubscriptionWorker:
                 self.state.last_error = (
                     "downstream error: {}".format(error)[:200]
                 )
+                return False
+
+        return None
 
 
     def symbol_matches(self, candle):
@@ -244,6 +260,7 @@ class SubscriptionWorker:
 
     # --------------------------------------------------
 
+    @_serialize_connection_changes
     def _attempt_reconnect(self):
 
         if self.policy.should_give_up(attempt=self.state.reconnect_attempts):

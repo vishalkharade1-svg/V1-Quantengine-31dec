@@ -141,7 +141,10 @@ class FundingSchedule:
         return total, count
 
 
-TRADING_MIN_RISK_REWARD = 1.0
+# Legacy compatibility declarations only. Active RR admission is owned by
+# core.risk.trading_policy and is strategy-specific; do not use these values
+# as active gates. Retained unchanged for callers/evidence compatibility.
+TRADING_MIN_RISK_REWARD = 6.0
 TRADING_MAX_RISK_REWARD = 20.0
 
 

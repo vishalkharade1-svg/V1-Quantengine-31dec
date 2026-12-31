@@ -53,6 +53,17 @@ class FeatureAnalyzer:
     def __init__(self, lookback=20):
         self.lookback = lookback
 
+    def technical_snapshot(self, candles, decision_bar, periods=None, *,
+                           utc_day_interval_seconds=None):
+        """Opt-in technical values from closed bars before a research decision.
+
+        This does not change the existing feature evidence or strategy inputs.
+        The same function is available to chronological backtests.
+        """
+        from core.indicators.technical_series import technical_at
+        return technical_at(candles, decision_bar, periods,
+                            utc_day_interval_seconds=utc_day_interval_seconds)
+
     # -------------------------------------------------
 
     def snapshot(self, record, candles):

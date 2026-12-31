@@ -66,6 +66,13 @@ class SetupRecord:
     bar: int = 0
     timestamp: object = None
 
+    # Point-in-time HTF feature snapshot (schema
+    # "htf-feature-snapshot/1") copied from the candidate at
+    # reconcile time; None for single-timeframe/legacy runs. Only
+    # serialized into to_dict() when present, preserving the
+    # historical record shape for older evidence.
+    htf_snapshot: object = None
+
     @property
     def rejected(self):
         return self.lifecycle == SetupLifecycle.REJECTED.value
@@ -81,6 +88,12 @@ class SetupRecord:
         )
 
     def to_dict(self):
+        payload = self._to_dict_base()
+        if self.htf_snapshot is not None:
+            payload["htf_snapshot"] = self.htf_snapshot
+        return payload
+
+    def _to_dict_base(self):
         return {
             "provenance": str(self.provenance),
             "exchange": self.exchange,

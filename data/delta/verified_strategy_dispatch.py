@@ -54,6 +54,17 @@ class VerifiedStrategyDispatcher:
             self._rejected[decision.reason] += 1
             self._record(decision, candle, state)
             return decision
+        candle_symbol = getattr(candle, "symbol", None)
+        state_instrument = getattr(state, "instrument", None)
+        if (not isinstance(candle_symbol, str) or not candle_symbol.strip()
+                or not isinstance(state_instrument, str)
+                or not state_instrument.strip()
+                or candle_symbol != state_instrument):
+            decision = MarketDataGateDecision(
+                False, "MARKET_DATA_INSTRUMENT_MISMATCH")
+            self._rejected[decision.reason] += 1
+            self._record(decision, candle, state)
+            return decision
         try:
             self.callback(candle)
         except Exception:

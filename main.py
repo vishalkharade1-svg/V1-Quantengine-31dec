@@ -1,4 +1,5 @@
 import asyncio
+import os
 
 from config.settings import settings
 
@@ -10,6 +11,22 @@ from core.pipeline.institutional_pipeline import InstitutionalPipeline
 from core.events.event_bus import EventBus
 
 from data.websocket_client import start
+
+
+def _paper_candle_startup_status(environ=None):
+    """Describe the selected PAPER candle transport without implying a feed is active."""
+    env = os.environ if environ is None else environ
+    truthy = {"1", "true", "yes", "on"}
+    socket_enabled = str(env.get("QE_PAPER_VERIFIED_TRANSPORT", "")).strip().lower() in truthy
+    rest_enabled = str(env.get("QE_PAPER_VERIFIED_REST_TRANSPORT", "")).strip().lower() in truthy
+    if socket_enabled and rest_enabled:
+        return "PAPER strategy candle transport: INVALID (select only one transport)."
+    if rest_enabled:
+        return "PAPER strategy candle transport: Delta public REST enabled; waiting for admitted closed candles."
+    if socket_enabled:
+        return "PAPER strategy candle transport: verified public WebSocket enabled; waiting for admitted closed candles."
+    return "PAPER strategy candles: DISABLED (select a verified local transport to receive candles)."
+
 
 async def main():
 
@@ -119,7 +136,16 @@ async def main():
 
         from core.monitoring.service import run_paper_with_monitoring
 
-        engine, _manager = build_paper_engine()
+        from pathlib import Path
+        local_lifecycle_dir = os.environ.get("PAPER_LIFECYCLE_DIR", "").strip()
+        engine, _manager = build_paper_engine(
+            lifecycle_store_dir=(
+                Path(local_lifecycle_dir).expanduser()
+                if local_lifecycle_dir
+                else Path(__file__).resolve().parent
+                / "data" / "runtime" / "paper-lifecycle"
+            )
+        )
 
         print("\n" + "=" * 60)
         print("QuantEngine Started")
@@ -140,8 +166,18 @@ async def main():
                 else "disabled (default)"
             )
         )
+        monitor_enabled = bool(
+            getattr(settings, "PAPER_MONITORING_ENABLED", False)
+            and getattr(settings, "PAPER_MONITORING_TOKEN", "")
+        )
+        print(
+            "Read-only workstation: "
+            + ("ENABLED at http://127.0.0.1:%s/dashboard" %
+               int(getattr(settings, "PAPER_MONITORING_PORT", 8788))
+               if monitor_enabled else "disabled (set PAPER_MONITORING_TOKEN to enable)")
+        )
         print("=" * 60)
-        print("Waiting for live candles...\n")
+        print(_paper_candle_startup_status() + "\n")
 
         # Phase 9P-g: the PAPER entrypoint drives the engine through
         # an authoritative EngineLifecycle (which owns the poll loop)
@@ -216,7 +252,7 @@ async def main():
     print("Strategy candles: DISABLED (legacy ticker-mark path removed;")
     print("  verified Global traded-candle transport evidence required)")
     print("Mark-price feed : reference-only (never authoritative OHLCV)")
-    print("Waiting for live candles...\n")
+    print("Waiting for reference-price updates; strategy candle processing remains disabled.\n")
 
     # -------------------------------------------------
     # Start Live Feed (reference-only)

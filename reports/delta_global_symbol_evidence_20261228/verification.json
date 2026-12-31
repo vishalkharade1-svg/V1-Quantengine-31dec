@@ -1,0 +1,99 @@
+{
+  "endpoint": "wss://public-socket.delta.exchange",
+  "requested_seconds": 1800.0,
+  "scope": "independent public sessions; no PAPER delivery",
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "file": "btcusdt.json",
+      "passed": true,
+      "failed_checks": [],
+      "frames": 52,
+      "observed_channels": [
+        "candlestick_1m",
+        "subscriptions",
+        "trades"
+      ]
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "file": "dogeusdt.json",
+      "passed": false,
+      "failed_checks": [
+        {
+          "name": "trades_present",
+          "detail": "0 trades frame(s) observed"
+        }
+      ],
+      "frames": 31,
+      "observed_channels": [
+        "candlestick_1m",
+        "subscriptions"
+      ]
+    },
+    {
+      "symbol": "ETHUSDT",
+      "file": "ethusdt.json",
+      "passed": false,
+      "failed_checks": [
+        {
+          "name": "trades_present",
+          "detail": "0 trades frame(s) observed"
+        }
+      ],
+      "frames": 31,
+      "observed_channels": [
+        "candlestick_1m",
+        "subscriptions"
+      ]
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "file": "paxgusdt.json",
+      "passed": false,
+      "failed_checks": [
+        {
+          "name": "trades_present",
+          "detail": "0 trades frame(s) observed"
+        }
+      ],
+      "frames": 31,
+      "observed_channels": [
+        "candlestick_1m",
+        "subscriptions"
+      ]
+    },
+    {
+      "symbol": "SOLUSDT",
+      "file": "solusdt.json",
+      "passed": false,
+      "failed_checks": [
+        {
+          "name": "trades_present",
+          "detail": "0 trades frame(s) observed"
+        }
+      ],
+      "frames": 31,
+      "observed_channels": [
+        "candlestick_1m",
+        "subscriptions"
+      ]
+    },
+    {
+      "symbol": "XRPUSDT",
+      "file": "xrpusdt.json",
+      "passed": false,
+      "failed_checks": [
+        {
+          "name": "trades_present",
+          "detail": "0 trades frame(s) observed"
+        }
+      ],
+      "frames": 31,
+      "observed_channels": [
+        "candlestick_1m",
+        "subscriptions"
+      ]
+    }
+  ]
+}

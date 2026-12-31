@@ -91,6 +91,7 @@ class Sn:
         self.opportunity_id = oid
         self.decision_bar = bar
         self.window_size = 20
+        self.feature_available_through = bar - 1
         self.direction = direction
         self.instrument_id = "BTCUSDT"
         self.timeframe = "1m"
@@ -121,6 +122,7 @@ class Oc:
         self.category = cat
         self.instrument_id = "BTCUSDT"
         self.direction = "BULLISH"
+        self.complete = True
 
 
 def _snaps_and_outcomes(n=60, win_even=True):
@@ -128,9 +130,12 @@ def _snaps_and_outcomes(n=60, win_even=True):
     outs = {}
     for i, s in enumerate(snaps):
         if win_even and i % 2 == 0:
-            outs[s.opportunity_id] = Oc(s.opportunity_id, "WIN", 2.0, True)
+            outcome = Oc(s.opportunity_id, "WIN", 2.0, True)
         else:
-            outs[s.opportunity_id] = Oc(s.opportunity_id, "LOSS", -1.0, True)
+            outcome = Oc(s.opportunity_id, "LOSS", -1.0, True)
+        # Synthetic fixture supplies an actual completed outcome boundary.
+        outcome.exit_bar = i + 1
+        outs[s.opportunity_id] = outcome
     return snaps, outs
 
 
@@ -149,7 +154,9 @@ class SplitTest(unittest.TestCase):
         snaps, _ = _snaps_and_outcomes(60)
         t = temporal_split(snaps, validation_fraction=0.2, oos_fraction=0.2)
         self.assertEqual(t.to_dict()["no_shuffle"], True)
-        self.assertEqual(t.to_dict()["no_temporal_leakage"], True)
+        self.assertFalse(t.to_dict()["no_temporal_leakage"])
+        self.assertEqual(t.independence_status,
+                         "UNVERIFIED_OUTCOME_BOUNDARIES")
         # train bars strictly < validation < oos (time order preserved)
         def maxbar(fold):
             vals = [snaps[i].decision_bar for i in fold.indices]
@@ -471,7 +478,10 @@ class AnalyzerTest(unittest.TestCase):
         self.assertIsInstance(report, MlResearchReport)
         d = report.to_dict()
         self.assertEqual(d["phase"], "9G")
-        self.assertEqual(d["split"]["no_temporal_leakage"], True)
+        self.assertEqual(
+            d["split"]["no_temporal_leakage"],
+            d["split"].get("outcome_independence") == "CERTIFIED",
+        )
         self.assertEqual(d["split"]["no_shuffle"], True)
         self.assertIn("ml_results", d)
         self.assertTrue(d["walk_forward"]["walk_forward"])

@@ -1,0 +1,74 @@
+{
+  "start_inclusive": 1798194516,
+  "end_exclusive": 1798196316,
+  "scope": "retrospective journal outcomes; no new market observation",
+  "malformed_lines_in_journal": 0,
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "outcomes": 30,
+      "accepted": 30,
+      "unique_starts": 30,
+      "duplicate_starts": 0,
+      "missing_minutes_between_starts": 0,
+      "first_start": 1798194480,
+      "last_start": 1798196220,
+      "last_observed_at": 1798196296
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "outcomes": 30,
+      "accepted": 30,
+      "unique_starts": 30,
+      "duplicate_starts": 0,
+      "missing_minutes_between_starts": 0,
+      "first_start": 1798194480,
+      "last_start": 1798196220,
+      "last_observed_at": 1798196298
+    },
+    {
+      "symbol": "ETHUSDT",
+      "outcomes": 30,
+      "accepted": 30,
+      "unique_starts": 30,
+      "duplicate_starts": 0,
+      "missing_minutes_between_starts": 0,
+      "first_start": 1798194480,
+      "last_start": 1798196220,
+      "last_observed_at": 1798196290
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "outcomes": 30,
+      "accepted": 30,
+      "unique_starts": 30,
+      "duplicate_starts": 0,
+      "missing_minutes_between_starts": 0,
+      "first_start": 1798194480,
+      "last_start": 1798196220,
+      "last_observed_at": 1798196293
+    },
+    {
+      "symbol": "SOLUSDT",
+      "outcomes": 0,
+      "accepted": 0,
+      "unique_starts": 0,
+      "duplicate_starts": 0,
+      "missing_minutes_between_starts": 0,
+      "first_start": null,
+      "last_start": null,
+      "last_observed_at": null
+    },
+    {
+      "symbol": "XRPUSDT",
+      "outcomes": 30,
+      "accepted": 30,
+      "unique_starts": 30,
+      "duplicate_starts": 0,
+      "missing_minutes_between_starts": 0,
+      "first_start": 1798194480,
+      "last_start": 1798196220,
+      "last_observed_at": 1798196286
+    }
+  ]
+}

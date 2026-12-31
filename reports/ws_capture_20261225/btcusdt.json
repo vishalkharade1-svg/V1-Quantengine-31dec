@@ -1,0 +1,84 @@
+{
+  "capture_complete": true,
+  "content_identity": "4bcafc8c4a0f34365dfc14e6d33dda45aaa90d0cf22e7dce1760644514a32417",
+  "control_frames": 1,
+  "endpoint": "wss://public-socket.delta.exchange",
+  "frames": [
+    {
+      "classification": "control_or_unrequested",
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "BTCUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "BTCUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798188766319842000
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798188720000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798188720000944,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798188779741586300
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798188780000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798188780001935,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798188839804398100
+    }
+  ],
+  "include_control_frames": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "malformed_frames": 0,
+  "max_frames": 500,
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "schema": "quantengine.delta-public-capture.v1",
+  "started_unix": 1798188764.3109314,
+  "symbol": "BTCUSDT",
+  "timeout_seconds": 130
+}

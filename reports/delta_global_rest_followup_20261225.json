@@ -1,0 +1,101 @@
+{
+  "direct_public_history_24h": [
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798188000,
+      "provider_success": true,
+      "resolution": "1m",
+      "rows": 1438,
+      "symbol": "BTCUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798188000,
+      "provider_success": true,
+      "resolution": "1m",
+      "rows": 1423,
+      "symbol": "DOGEUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798188000,
+      "provider_success": true,
+      "resolution": "1m",
+      "rows": 1429,
+      "symbol": "ETHUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798188000,
+      "provider_success": true,
+      "resolution": "1m",
+      "rows": 594,
+      "symbol": "PAXGUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": null,
+      "provider_success": true,
+      "resolution": "1m",
+      "rows": 0,
+      "symbol": "SOLUSDT",
+      "window": "24h"
+    },
+    {
+      "http_status": 200,
+      "latest_candle_epoch": 1798188000,
+      "provider_success": true,
+      "resolution": "1m",
+      "rows": 1211,
+      "symbol": "XRPUSDT",
+      "window": "24h"
+    }
+  ],
+  "endpoint": "https://api.delta.exchange/v2/history/candles",
+  "post_observation_runtime_deliveries": [
+    {
+      "accepted_deliveries": 42,
+      "gaps": 0,
+      "last_candle_epoch": 1798187940,
+      "symbol": "BTCUSDT"
+    },
+    {
+      "accepted_deliveries": 42,
+      "gaps": 0,
+      "last_candle_epoch": 1798187940,
+      "symbol": "DOGEUSDT"
+    },
+    {
+      "accepted_deliveries": 42,
+      "gaps": 0,
+      "last_candle_epoch": 1798187940,
+      "symbol": "ETHUSDT"
+    },
+    {
+      "accepted_deliveries": 42,
+      "gaps": 0,
+      "last_candle_epoch": 1798187940,
+      "symbol": "PAXGUSDT"
+    },
+    {
+      "accepted_deliveries": 0,
+      "gaps": 0,
+      "last_candle_epoch": null,
+      "symbol": "SOLUSDT"
+    },
+    {
+      "accepted_deliveries": 42,
+      "gaps": 0,
+      "last_candle_epoch": 1798187940,
+      "symbol": "XRPUSDT"
+    }
+  ],
+  "read_only": true,
+  "retrieved_at_utc": "2026-12-25T08:40:33.756077+00:00",
+  "runtime_observation_started_epoch": 1798185541,
+  "schema": "quantengine.delta-global-rest-followup.v1"
+}

@@ -1,0 +1,152 @@
+{
+  "capture_complete": true,
+  "content_identity": "15298ba833f56be9d7ce7bf517680104665895af602a09ddf34661f3c62c955d",
+  "control_frames": 1,
+  "endpoint": "wss://public-socket.delta.exchange",
+  "frames": [
+    {
+      "classification": "control_or_unrequested",
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "SOLUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "SOLUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798188933455139700
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798188900000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798188900051980,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798188959739638900
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798188960000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798188960001454,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798189019804649800
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798189020000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798189020054045,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798189079765836800
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798189080000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798189080001102,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798189139773289500
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798189140000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798189140002162,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798189199847254100
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798189200000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798189200109602,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798189259738558700
+    }
+  ],
+  "include_control_frames": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "malformed_frames": 0,
+  "max_frames": 1000,
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "schema": "quantengine.delta-public-capture.v1",
+  "started_unix": 1798188932.1772783,
+  "symbol": "SOLUSDT",
+  "timeout_seconds": 360
+}

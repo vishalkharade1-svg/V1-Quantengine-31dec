@@ -115,6 +115,34 @@ class Settings:
     CONTROL_API_POLL_SECONDS = float(
         os.getenv("CONTROL_API_POLL_SECONDS", "10")
     )
+    # Separate read-only local workstation surface. It has its own token,
+    # loopback-only server, and GET-only route allowlist; it does not enable
+    # the PAPER control API.
+    PAPER_MONITORING_ENABLED = os.getenv(
+        "PAPER_MONITORING_ENABLED", "False"
+    ).lower() == "true"
+    PAPER_MONITORING_TOKEN = os.getenv("PAPER_MONITORING_TOKEN", "")
+    PAPER_MONITORING_PORT = int(os.getenv("PAPER_MONITORING_PORT", "8788"))
+    # Local PAPER operator accounts are distinct from exchange or broker
+    # authentication. Non-development deployments retain explicit SID ACLs;
+    # the local development launcher may provision a current-user-only store.
+    PAPER_OPERATOR_AUTH_DB = os.getenv("PAPER_OPERATOR_AUTH_DB", "")
+    PAPER_OPERATOR_AUTH_OWNER_SID = os.getenv("PAPER_OPERATOR_AUTH_OWNER_SID", "")
+    PAPER_OPERATOR_AUTH_ALLOWED_SIDS = os.getenv("PAPER_OPERATOR_AUTH_ALLOWED_SIDS", "")
+    # Local-first development may provision an auth store for the current
+    # Windows identity automatically. Production keeps the strict explicit
+    # owner/allowed-SID policy unless this separate local mode is enabled.
+    PAPER_LOCAL_DEVELOPMENT_AUTH = os.getenv(
+        "PAPER_LOCAL_DEVELOPMENT_AUTH", "False"
+    ).strip().lower() == "true"
+    # Separate read-only workstation application API. It is opt-in and uses
+    # the operator-auth store above; no economic mutation routes are enabled.
+    PAPER_WORKSTATION_APP_API_ENABLED = os.getenv(
+        "PAPER_WORKSTATION_APP_API_ENABLED", "False"
+    ).lower() == "true"
+    PAPER_WORKSTATION_APP_API_PORT = int(
+        os.getenv("PAPER_WORKSTATION_APP_API_PORT", "8789")
+    )
 
     # Phase 9P-k: Secure Remote / Mobile Control. The remote gateway
     # is a separate stdlib HTTPS server that sits in FRONT of the

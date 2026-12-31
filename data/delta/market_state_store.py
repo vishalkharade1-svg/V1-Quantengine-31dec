@@ -112,6 +112,25 @@ class MarketStateStore:
         self._touch(state, event.provenance.receipt_timestamp)
         return True
 
+    def apply_rest_candle(self, event: NormalizedCandle) -> bool:
+        """Accept a newer observed revision of the same forming REST bucket."""
+        if event.provenance.source_channel != "history_rest":
+            return False
+        state = self._state(event)
+        previous = state.candles.get(event.resolution)
+        if (previous is not None
+                and event.candle_start_timestamp is not None
+                and event.candle_start_timestamp == previous.candle_start_timestamp):
+            if (previous.provenance.source_channel != "history_rest"
+                    or event.provenance.receipt_timestamp <= previous.provenance.receipt_timestamp
+                    or (event.open, event.high, event.low, event.close, event.volume)
+                    == (previous.open, previous.high, previous.low, previous.close, previous.volume)):
+                return False
+            state.candles[event.resolution] = event
+            self._touch(state, event.provenance.receipt_timestamp)
+            return True
+        return self.apply_candle(event)
+
     def apply_order_book(self, event: BookEvent) -> bool:
         state = self._state(event)
         previous = state.order_book

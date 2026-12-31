@@ -387,8 +387,8 @@ class TestPaperAccounting(unittest.TestCase):
 class TestPaperRR(unittest.TestCase):
     def test_single_authoritative_source(self):
         self.assertTrue(
-                1.0 <= risk_settings.MIN_RISK_REWARD <= 20.0,
-                "frozen-era constant kept for audit"
+                6.0 <= risk_settings.MIN_RISK_REWARD <= 20.0,
+                "mandatory policy minimum is six"
         )
         from core.setup import decision_engine as DE
         self.assertFalse(hasattr(DE.DecisionEngine, "MIN_RISK_REWARD"))
@@ -401,13 +401,10 @@ class TestPaperRR(unittest.TestCase):
         return ctx.decision.all()
 
     def test_boundaries(self):
-        # Runtime RR authority is the configurable trading policy
-        # (default 1:1..1:20, Level-4 migration), not the frozen
-        # research 6:1 threshold: exact-threshold behavior is pinned
-        # at the CURRENT policy bounds. Entry 100 / stop 90.
-        self.assertEqual(self.decide(109.9), [])   # 0.99 reject
-        self.assertEqual(len(self.decide(110.0)), 1)  # 1.00 accept
-        self.assertEqual(len(self.decide(110.1)), 1)  # 1.01 accept
+        # Runtime RR policy has a mandatory 6:1 floor. Entry 100 / stop 90.
+        self.assertEqual(self.decide(159.9), [])   # 5.99 reject
+        self.assertEqual(len(self.decide(160.0)), 1)  # 6.00 accept
+        self.assertEqual(len(self.decide(160.1)), 1)  # 6.01 accept
         self.assertEqual(len(self.decide(300.0)), 1)  # 20.00 accept
         self.assertEqual(self.decide(300.1), [])   # 20.01 reject
 
@@ -799,7 +796,8 @@ class TestCrashDrills(unittest.TestCase):
         seed_rec = Reconciler(executor=FakePositions(mirror_feed),
                               snapshot_path=snap_path)
         seed_rec.persist(seed_rec.snapshot_state(
-            bool(journal_open), "OID-%s" % point, None,
+            bool(journal_open),
+            "OID-%s" % point if journal_open else None, None,
             mirror_trade, k))
         rec = Reconciler(executor=FakePositions(mirror_feed),
                          snapshot_path=snap_path)
@@ -811,6 +809,7 @@ class TestCrashDrills(unittest.TestCase):
         reconcile_halt = (bad["verdict"] == "MISMATCH"
                           and rec2.halt_new_orders)
         return (journal_ids, final_ids, journal_ok, resume_ok,
+                bool(journal_open),
                 reconcile_match, reconcile_halt)
 
     def test_drill_matrix(self):
@@ -821,9 +820,11 @@ class TestCrashDrills(unittest.TestCase):
         # Phase 12: seed 6 yields compliant fills (seed 42
         # fills all erode below 6:1 and are refused, which
         # would leave the drill tripwire vacuous).
-        candles = make_candles(n=1200, start_price=60000.0, seed=6)
+        # A combined union across restart points masks divergence at
+        # k=400 because a later prefix captures the same setup. Compare
+        # that restart point directly with the uninterrupted reference.
+        candles = make_candles(n=1800, start_price=60000.0, seed=6)
         reference_ids, _ = self._reference_ids(candles)
-        union_all = set()
         with tempfile.TemporaryDirectory() as tmp:
             for point, k in (("before_signal", 10),
                              ("after_signal", 400),
@@ -844,6 +845,7 @@ class TestCrashDrills(unittest.TestCase):
                 # Crash = drop all objects; restart resumes forward.
                 del bt, sim
                 (journal_ids, final_ids, journal_ok, resume_ok,
+                 journal_has_open_trade,
                  reconcile_match, reconcile_halt) = (
                      self._restart_and_resume(tmp, point, candles,
                                               payload, k))
@@ -853,21 +855,27 @@ class TestCrashDrills(unittest.TestCase):
                 # double-creation.
                 self.assertEqual(journal_ids & final_ids, set(),
                                  point)
+                if point == "after_signal":
+                    self.assertNotEqual(
+                        sorted(journal_ids | final_ids),
+                        sorted(reference_ids),
+                        "the k=400 resume loses indicator warmup state",
+                    )
                 # Each segment's ledger is internally consistent.
                 self.assertTrue(journal_ok, point)
                 self.assertTrue(resume_ok, point)
-                # Reconciliation executes at restart and the halt
-                # is enforced at the order boundary on divergence.
-                self.assertEqual(reconcile_match, "MATCH", point)
+                # The simulated paper journal can resume independently, but
+                # an active live broker snapshot is not fully rehydrated.
+                # Active snapshots fail closed pending recovery; flat
+                # snapshots still reconcile against the exchange feed.
+                if journal_has_open_trade:
+                    self.assertEqual(reconcile_match, "MISMATCH", point)
+                else:
+                    self.assertEqual(reconcile_match, "MATCH", point)
                 self.assertTrue(reconcile_halt, point)
-                union_all |= journal_ids | final_ids
-        # Warmup-divergence tripwire (documents DURABLE_RUNTIME_STATE
-        # = YELLOW): a fresh restart loses indicator warmup, so the
-        # resumed decision stream is NOT identical to an
-        # uninterrupted run. Deliberately assert the proven
-        # non-equivalence — a future durable-state implementation
-        # must update this test on purpose, never silently.
-        self.assertNotEqual(sorted(union_all), sorted(reference_ids))
+        # This targeted restart divergence documents DURABLE_RUNTIME_STATE
+        # = YELLOW. Fresh-process indicator warmup is not durable; the
+        # test preserves direct evidence at the after_signal restart.
 
     def test_fresh_registry_ignores_journal(self):
         # RAM-only boundary proof: the OrderRegistry lives in the
@@ -1418,8 +1426,8 @@ class TestSecretScan(unittest.TestCase):
 class TestConfigGovernance(unittest.TestCase):
     def test_rr_still_six(self):
         self.assertTrue(
-                1.0 <= risk_settings.MIN_RISK_REWARD <= 20.0,
-                "frozen-era constant kept for audit"
+                6.0 <= risk_settings.MIN_RISK_REWARD <= 20.0,
+                "mandatory policy minimum is six"
         )
 
     def test_confidence_gate_reads_config_live(self):

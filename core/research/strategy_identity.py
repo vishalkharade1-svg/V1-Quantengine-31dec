@@ -88,6 +88,11 @@ LEGACY_9_FILES = [
     "config/risk_settings.py",
 ]
 
+# Shared ordered source set used by the historical Phase17-19 artifact builders
+# and the read-only recertification tools. Keep this alias tied to the legacy
+# identity so the list cannot drift between producers.
+STRATEGY_FILES = LEGACY_9_FILES
+
 
 def canonical_file_bytes(path: Path) -> bytes:
     """Normalize CRLF to LF to produce deterministic, checkout-independent digests."""
@@ -130,6 +135,18 @@ def compute_composite_digest(root: Path, file_list: list[str], normalize_lf: boo
     joined = "".join(item["sha256"] for item in details)
     composite = hashlib.sha256(joined.encode("utf-8")).hexdigest()
     return composite, details
+
+
+def canonical_strategy_bytes(path: Path) -> bytes:
+    """Return bytes using the established CRLF-to-LF canonical form."""
+    return canonical_file_bytes(path)
+
+
+def canonical_strategy_digest(root: Path) -> tuple[str, list[dict[str, str]]]:
+    """Compute the frozen ordered nine-file digest with line endings normalized."""
+    return compute_composite_digest(
+        Path(root), STRATEGY_FILES, normalize_lf=True,
+    )
 
 
 def get_versioned_identities(root: Path) -> dict:

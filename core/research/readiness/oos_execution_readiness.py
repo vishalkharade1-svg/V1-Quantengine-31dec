@@ -187,7 +187,7 @@ def observe_dataset(rows, discovery_boundary, discovery_timestamps=None):
     try:
         freshness = _periods.validate_freshness(
             [{"time": ts} for ts in unique], discovery_boundary)
-        strictly_after = bool(freshness.get("strictly_after", False))
+        strictly_after = bool(freshness.get("valid", False))
     except Exception:  # noqa: BLE001 (boundary check is best-effort)
         strictly_after = len(unique) > 0 and min(unique) > (
             discovery_boundary)

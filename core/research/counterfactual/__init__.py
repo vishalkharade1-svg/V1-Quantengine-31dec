@@ -46,6 +46,7 @@ from core.research.counterfactual.opportunity_simulator import (
     OpportunitySimulator,
 )
 from core.research.counterfactual.counterfactual_runner import (
+    CounterfactualCancelled,
     CounterfactualRunner,
 )
 from core.research.counterfactual.simulated_trade import (
@@ -70,6 +71,7 @@ __all__ = [
     "NON_EVALUABLE",
     "OpportunitySimulator",
     "CounterfactualRunner",
+    "CounterfactualCancelled",
     "SimulatedTrade",
     "CounterfactualOutcome",
     "COUNTERFACTUAL",

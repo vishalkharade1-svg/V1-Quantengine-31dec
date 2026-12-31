@@ -1,0 +1,152 @@
+{
+  "capture_complete": true,
+  "content_identity": "5088534bc984b28e094d1c272a344c12965980f29c69fda202317ea26b704ddf",
+  "control_frames": 1,
+  "endpoint": "wss://public-socket.delta.exchange",
+  "frames": [
+    {
+      "classification": "control_or_unrequested",
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "BTCUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "BTCUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798188933530276500
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798188900000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798188900051949,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798188959764801400
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798188960000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798188960001392,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798189019807753100
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798189020000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798189020054022,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798189079768349900
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798189080000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798189080001079,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798189139816790000
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798189140000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798189140002120,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798189199887188200
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 49948.5,
+        "cst": 1798189200000000,
+        "h": 49948.5,
+        "l": 49948.5,
+        "o": 49948.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798189200109579,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798189259765215000
+    }
+  ],
+  "include_control_frames": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "malformed_frames": 0,
+  "max_frames": 1000,
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "schema": "quantengine.delta-public-capture.v1",
+  "started_unix": 1798188932.175694,
+  "symbol": "BTCUSDT",
+  "timeout_seconds": 360
+}

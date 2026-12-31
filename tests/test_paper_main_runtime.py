@@ -36,6 +36,7 @@ No network, no threads, no caches.
 """
 
 import unittest
+import tempfile
 
 from config import risk_settings
 
@@ -134,6 +135,7 @@ def build(
     symbols,
     worlds=None,
     refresh_interval_seconds=0,
+    testcase=None,
 ):
     """Assemble the paper-main engine over a fake snapshot
     universe + fake transport + scripted worlds (the offline
@@ -141,12 +143,46 @@ def build(
 
     clock = FakeClock(now=1000.0)
 
+    # The PAPER lifecycle now requires an explicit registered strategy and
+    # captured policy before it admits a candle. Keep that policy state in a
+    # disposable test directory; never load or mutate the operator's policy.
+    import core.risk.trading_policy as policy_module
+    policy_data = tempfile.TemporaryDirectory(prefix="qe-paper-policy-test-")
+    manager_before = policy_module._manager
+    policy_manager = policy_module.TradingPolicyManager(
+        path=f"{policy_data.name}/risk-policy.json"
+    )
+    policy_module._manager = policy_manager
+    if testcase is not None:
+        testcase.addCleanup(setattr, policy_module, "_manager", manager_before)
+        testcase.addCleanup(policy_data.cleanup)
+    from core.setup.strategy_key import INSTITUTIONAL_PIPELINE_STRATEGY_ID
+    strategy_id = INSTITUTIONAL_PIPELINE_STRATEGY_ID
+    policy_manager.register_definition(
+        strategy_id=strategy_id,
+        name="Paper main runtime test",
+        strategy_version="test-v1",
+        symbols=tuple(symbols),
+        timeframes=("1m",),
+        status="REGISTERED",
+        denominator=20,
+        source="isolated-test-fixture",
+    )
+    definition = policy_manager._definitions[strategy_id]
+    policy_manager.transition_status(
+        strategy_id,
+        "PAPER_READY",
+        expected_metadata_version=definition.metadata_version,
+        source="isolated-test-fixture",
+    )
+
     manager = ExplicitSymbolUniverseManager(
         symbols=symbols,
         timeframe="1m",
     )
 
     transport = FakeTransport()
+    lifecycle_data = tempfile.TemporaryDirectory(prefix="qe-paper-runtime-test-")
 
     worlds = worlds or {}
 
@@ -163,9 +199,19 @@ def build(
         clock=clock,
         timeframe="1m",
         refresh_interval_seconds=refresh_interval_seconds,
+        lifecycle_store_dir=lifecycle_data.name,
+        strategy_id=strategy_id,
     )
 
-    engine.start()
+    try:
+        engine.start()
+    except BaseException:
+        lifecycle_data.cleanup()
+        raise
+
+    if testcase is not None:
+        testcase.addCleanup(lifecycle_data.cleanup)
+        testcase.addCleanup(engine.stop)
 
     return {
         "engine": engine,
@@ -205,8 +251,28 @@ class TestExplicitSymbolUniverseManager(unittest.TestCase):
 
 class TestPaperMainBuild(unittest.TestCase):
 
+    def test_startup_status_reports_disabled_and_enabled_candle_transports(self):
+        from main import _paper_candle_startup_status
+
+        self.assertIn("DISABLED", _paper_candle_startup_status({}))
+        self.assertIn(
+            "Delta public REST enabled",
+            _paper_candle_startup_status({"QE_PAPER_VERIFIED_REST_TRANSPORT": "True"}),
+        )
+        self.assertIn(
+            "verified public WebSocket enabled",
+            _paper_candle_startup_status({"QE_PAPER_VERIFIED_TRANSPORT": "1"}),
+        )
+        self.assertIn(
+            "INVALID",
+            _paper_candle_startup_status({
+                "QE_PAPER_VERIFIED_TRANSPORT": "yes",
+                "QE_PAPER_VERIFIED_REST_TRANSPORT": "on",
+            }),
+        )
+
     def test_assembles_multi_symbol_engine(self):
-        hub = build(["BTC", "ETH"])
+        hub = build(["BTC", "ETH"], testcase=self)
 
         engine = hub["engine"]
         transport = hub["transport"]
@@ -224,15 +290,15 @@ class TestPaperMainBuild(unittest.TestCase):
         self.assertEqual(transport.subscribe_calls.get("ETH"), 1)
 
         # paper-only: dry run through the PaperExecutionAdapter
-        runtime_btc = engine.runtimes[key_btc]
-        self.assertTrue(runtime_btc.engine.dry_run)
+        runtime_btc = engine._runtimes[key_btc]
+        self.assertTrue(runtime_btc._engine.dry_run)
         self.assertEqual(runtime_btc.port.mode, "paper")
 
         engine.stop()
         self.assertTrue(transport.closed)
 
     def test_identity_routing_isolates_symbols(self):
-        hub = build(["BTC", "ETH"])
+        hub = build(["BTC", "ETH"], testcase=self)
 
         engine = hub["engine"]
         transport = hub["transport"]
@@ -240,8 +306,8 @@ class TestPaperMainBuild(unittest.TestCase):
         key_btc = instrument_identity_key("DELTA", "BTC")
         key_eth = instrument_identity_key("DELTA", "ETH")
 
-        btc_world = engine.runtimes[key_btc].pipeline.world
-        eth_world = engine.runtimes[key_eth].pipeline.world
+        btc_world = engine._runtimes[key_btc]._pipeline.world
+        eth_world = engine._runtimes[key_eth]._pipeline.world
 
         transport.push("BTC", make_candle(10, 100.0, symbol="BTC"))
 
@@ -262,14 +328,14 @@ class TestPaperMainBuild(unittest.TestCase):
         engine.stop()
 
     def test_forming_candle_never_reaches_pipeline(self):
-        hub = build(["BTC"])
+        hub = build(["BTC"], testcase=self)
 
         engine = hub["engine"]
         transport = hub["transport"]
 
         key_btc = instrument_identity_key("DELTA", "BTC")
-        runtime = engine.runtimes[key_btc]
-        world = runtime.pipeline.world
+        runtime = engine._runtimes[key_btc]
+        world = runtime._pipeline.world
 
         transport.push("BTC", make_candle(10, 100.0, symbol="BTC"))
         transport.push(
@@ -283,14 +349,32 @@ class TestPaperMainBuild(unittest.TestCase):
         engine.stop()
 
     def test_unknown_symbol_unrouted_never_crashes(self):
-        hub = build(["BTC"])
+        hub = build(["BTC"], testcase=self)
 
         engine = hub["engine"]
 
-        engine._on_closed_candle(make_candle(12, 1.0, symbol="DOGE"))
+        processed = engine._on_closed_candle(
+            make_candle(12, 1.0, symbol="DOGE")
+        )
 
+        self.assertFalse(processed)
         self.assertEqual(engine.unrouted, 1)
 
+        engine.stop()
+
+    def test_closed_candle_route_reports_runtime_processing_result(self):
+        hub = build(["BTC"], testcase=self)
+        engine = hub["engine"]
+        runtime = engine._runtimes[instrument_identity_key("DELTA", "BTC")]
+        runtime.starting_balance_explicit = True
+        runtime.local_starting_capital_required = False
+
+        processed = engine._on_closed_candle(
+            make_candle(12, 1.0, symbol="BTC")
+        )
+
+        self.assertTrue(processed)
+        self.assertEqual(runtime.processed_bars, 1)
         engine.stop()
 
     def test_tick_drives_one_poll_step(self):
@@ -299,6 +383,7 @@ class TestPaperMainBuild(unittest.TestCase):
         manager = ExplicitSymbolUniverseManager(symbols=["BTC"])
 
         transport = FakeTransport()
+        lifecycle_data = tempfile.TemporaryDirectory(prefix="qe-paper-runtime-test-")
 
         engine, _ = build_paper_engine(
             universe_manager=manager,
@@ -307,7 +392,10 @@ class TestPaperMainBuild(unittest.TestCase):
             clock=clock,
             timeframe="1m",
             refresh_interval_seconds=0,
+            lifecycle_store_dir=lifecycle_data.name,
         )
+        self.addCleanup(lifecycle_data.cleanup)
+        self.addCleanup(engine.stop)
 
         tick(engine)
 
@@ -320,12 +408,12 @@ class TestPaperMainBuild(unittest.TestCase):
 class TestPaperMainPaperOnlyBoundary(unittest.TestCase):
 
     def test_live_port_ops_refused(self):
-        hub = build(["BTC"])
+        hub = build(["BTC"], testcase=self)
 
         engine = hub["engine"]
 
         key_btc = instrument_identity_key("DELTA", "BTC")
-        port = engine.runtimes[key_btc].port
+        port = engine._runtimes[key_btc].port
 
         from core.runtime import PaperOnlyError
 

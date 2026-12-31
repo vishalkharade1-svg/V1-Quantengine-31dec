@@ -1,0 +1,153 @@
+{
+ "arms": {
+  "g3_gate_only": {
+   "config_fingerprint": "35f574861556a4c5d06db840fbce614a6dd54f50b63f84d24eb71c65501d1e8f",
+   "counter_trend_mentions": 6,
+   "failure_code": null,
+   "feature_override": null,
+   "htf_feature_override": {},
+   "job_id": "483b9be7-1288-4841-8dc1-1dc8fb630102",
+   "ledger_outcomes": {
+    "EXPIRED": 21,
+    "FILLED_CLOSED": 6,
+    "INVALIDATED": 10,
+    "ORDER_NOT_CREATED": 2868,
+    "REJECTED": 15881
+   },
+   "ledger_records": 18786,
+   "metrics": {
+    "expectancy": -0.21367127963791666,
+    "max_drawdown": 1.2820276778275002,
+    "net_profit": -1.2820276778275,
+    "processed_bars": 11461,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.2557328278275,
+    "total_trades": 6,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "94339d0ac4a1ca0894e169050a600fc701ae38cb6fcbec0601474dd94ce86de5",
+   "override_mentions": 0,
+   "records_with_snapshot": 9975,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788629400,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788760560,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788879600,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.3884008230515
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788912960,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.026535045238000002
+    },
+    {
+     "direction": "BEARISH",
+     "entry_time": 1788971520,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1281863051955
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1789137900,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1206340501365
+    }
+   ],
+   "wait_seconds": 184.1
+  },
+  "g3_trend_override": {
+   "config_fingerprint": "22636f8d1fb90a31a9c3eb81b7f642470fe34f285edea6752ab41427169c268b",
+   "counter_trend_mentions": 6,
+   "failure_code": null,
+   "feature_override": {
+    "allow_trend_override": true
+   },
+   "htf_feature_override": {
+    "allow_trend_override": true
+   },
+   "job_id": "07a66d2b-e6e5-4c9f-be31-b565020f2607",
+   "ledger_outcomes": {
+    "EXPIRED": 31,
+    "FILLED_CLOSED": 6,
+    "INVALIDATED": 17,
+    "ORDER_NOT_CREATED": 2868,
+    "REJECTED": 15881
+   },
+   "ledger_records": 18803,
+   "metrics": {
+    "expectancy": -0.17259617057166665,
+    "max_drawdown": 1.0355770234298234,
+    "net_profit": -1.03557702343,
+    "processed_bars": 11461,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.22599597843000002,
+    "total_trades": 6,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "0ae6402eedc90175e6d27ef71fa7c132e444ad6f86339e02598a4b320999d042",
+   "override_mentions": 116,
+   "records_with_snapshot": 9962,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "direction": "BEARISH",
+     "entry_time": 1788701760,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.027971386558500004
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788760560,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788879600,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.3884008230515
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788912960,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.026535045238000002
+    },
+    {
+     "direction": "BEARISH",
+     "entry_time": 1788971520,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1281863051955
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1789137900,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1206340501365
+    }
+   ],
+   "wait_seconds": 226.4
+  }
+ },
+ "bars": 11461,
+ "dataset_sha256": "986fdae1189f5695c710a3315a44fe3c649bed66687a0a18ea73247c338ef2ef",
+ "htf_dataset_sha256": "b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+ "window": [
+  1788601500,
+  1789289160
+ ]
+}

@@ -1,0 +1,1048 @@
+{
+ "bars": 3000,
+ "configs": {
+  "abl_minus_bos_choch": {
+   "config_fingerprint": "80f9d3fb7610cd14b29ebe7eb444fe9008f283a7796d29a9939c63bb12233bd1",
+   "failure_code": null,
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "5a336501-6c47-4b71-9d33-f139d21a03e4",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "MarketStructureEngine",
+    "OrderBlockLifecycleEngine",
+    "BreakerEngine",
+    "MitigationEngine"
+   ],
+   "ledger_outcomes": {
+    "FILLED_CLOSED": 1,
+    "ORDER_NOT_CREATED": 137,
+    "REJECTED": 616
+   },
+   "ledger_records": 754,
+   "metrics": {
+    "expectancy": -0.34384941325,
+    "max_drawdown": 0.34384941324992724,
+    "max_drawdown_percent": 0.01719247066249636,
+    "net_profit": -0.34384941325,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.11626329825000001,
+    "total_trades": 1,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "d65f0a5b43a25cc09890d704136ffad5f75504d114ce7ab9d3feed03861f5edd",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 17.6
+  },
+  "abl_minus_breaker_mitigation": {
+   "config_fingerprint": "4028d8cf738af2a60a7076977d6b368858c5cab7dc64f90bbe87f1a6adb86984",
+   "failure_code": null,
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "a8370ddc-d1d1-43e6-8483-a019643b942f",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine",
+    "OrderBlockLifecycleEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "ORDER_NOT_CREATED": 137,
+    "REJECTED": 616
+   },
+   "ledger_records": 756,
+   "metrics": {
+    "expectancy": -0.18591039990425,
+    "max_drawdown": 0.37182079980834715,
+    "max_drawdown_percent": 0.018591039990417356,
+    "net_profit": -0.3718207998085,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.12239709980850001,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "f04af5d2822a6dce9202e85bc6bd53ea0c587d54750768496029ab6a24030054",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 461,
+     "direction": "BEARISH",
+     "entry": 79739.5,
+     "entry_time": 1788701760,
+     "exit_price": 79995.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.027971386558500004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 17.5
+  },
+  "abl_minus_lifecycle": {
+   "config_fingerprint": "6a83c23546b9c02f7ed7c8cb3f90c0a82673a2b1fb64f0622a1fb593e8ae96c8",
+   "failure_code": null,
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "03c03b59-5689-4f93-b645-7e56b5d727dc",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine",
+    "BreakerEngine",
+    "MitigationEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "9421f18fe8bd0d25c477321cfb04f25d8c872d5bc28701ded201f8dd37697dda",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 18.6
+  },
+  "base_breakout": {
+   "config_fingerprint": "ad4081903b9638ff4bd2e359dd63fca4e20b043b7e5255a1fc9ddf74d80869df",
+   "failure_code": null,
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "c11db01f-44bb-4574-ba7f-5e56f36468c5",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine",
+    "OrderBlockLifecycleEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "ORDER_NOT_CREATED": 137,
+    "REJECTED": 616
+   },
+   "ledger_records": 756,
+   "metrics": {
+    "expectancy": -0.18591039990425,
+    "max_drawdown": 0.37182079980834715,
+    "max_drawdown_percent": 0.018591039990417356,
+    "net_profit": -0.3718207998085,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.12239709980850001,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "f04af5d2822a6dce9202e85bc6bd53ea0c587d54750768496029ab6a24030054",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 461,
+     "direction": "BEARISH",
+     "entry": 79739.5,
+     "entry_time": 1788701760,
+     "exit_price": 79995.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.027971386558500004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 20.8
+  },
+  "base_full": {
+   "config_fingerprint": "5ab5a6556c0fdc0fed45817ba1631c66e3f0e0d283c818f489e87b1681fea9d9",
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "01d5ae62-9a44-4fbc-9b3f-b81c0e5a7835",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine",
+    "OrderBlockLifecycleEngine",
+    "BreakerEngine",
+    "MitigationEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "ORDER_NOT_CREATED": 137,
+    "REJECTED": 616
+   },
+   "ledger_records": 756,
+   "metrics": {
+    "expectancy": -0.17063263740425,
+    "max_drawdown": 0.34384941324992724,
+    "max_drawdown_percent": 0.01719244844866289,
+    "net_profit": -0.3412652748085,
+    "processed_bars": 3000,
+    "profit_factor": 0.007515320201000808,
+    "total_modeled_costs": 0.12239709980850001,
+    "total_trades": 2,
+    "win_rate": 50.0
+   },
+   "output_fingerprint": "a853108ac852283bff11ad17f1d22b6ee0926e8d620f37fa65dc99b8b59add06",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 64,
+     "direction": "BEARISH",
+     "entry": 79739.5,
+     "entry_time": 1788701760,
+     "exit_price": 79637.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.0025841384415
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 28.8
+  },
+  "base_liquidity": {
+   "config_fingerprint": "2ab75a77611320a7671cc803775e1cf0b99f14df3c26ce0540939ffbc774a2a4",
+   "failure_code": null,
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "1cbc528c-63a0-4a12-a0d0-a23fa3d8d082",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "MitigationEngine",
+    "BreakerEngine"
+   ],
+   "ledger_outcomes": {
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1838,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "6fc04e18f4215737146b20f9580f07f0f8d0a86bc736da98488322187cc49b39",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 18.7
+  },
+  "base_mean_reversion": {
+   "config_fingerprint": "f4c872f8d47b93a2ddc6ed9db8c00bbde611181cc7ddb9ea8ed5cbff95dd9cc6",
+   "failure_code": null,
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "b7093aaf-5d5a-460b-8eae-7139c8c6392c",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "OrderBlockLifecycleEngine"
+   ],
+   "ledger_outcomes": {
+    "FILLED_CLOSED": 1,
+    "ORDER_NOT_CREATED": 137,
+    "REJECTED": 616
+   },
+   "ledger_records": 754,
+   "metrics": {
+    "expectancy": -0.34384941325,
+    "max_drawdown": 0.34384941324992724,
+    "max_drawdown_percent": 0.01719247066249636,
+    "net_profit": -0.34384941325,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.11626329825000001,
+    "total_trades": 1,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "d65f0a5b43a25cc09890d704136ffad5f75504d114ce7ab9d3feed03861f5edd",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 17.5
+  },
+  "base_order_block": {
+   "config_fingerprint": "6810cb9cd60c43f3e094b2dd6a3ef6cfe37cb93fb3066cb2935346fbc78c4671",
+   "failure_code": null,
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "c1684b57-bed6-4a81-9e6a-8b9448074b83",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "OrderBlockLifecycleEngine",
+    "MitigationEngine",
+    "BreakerEngine"
+   ],
+   "ledger_outcomes": {
+    "FILLED_CLOSED": 1,
+    "ORDER_NOT_CREATED": 137,
+    "REJECTED": 616
+   },
+   "ledger_records": 754,
+   "metrics": {
+    "expectancy": -0.34384941325,
+    "max_drawdown": 0.34384941324992724,
+    "max_drawdown_percent": 0.01719247066249636,
+    "net_profit": -0.34384941325,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.11626329825000001,
+    "total_trades": 1,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "d65f0a5b43a25cc09890d704136ffad5f75504d114ce7ab9d3feed03861f5edd",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 17.5
+  },
+  "base_trend": {
+   "config_fingerprint": "579fb4e6f8eb307b00aa0f6dc57cb2c9bb6ab4ef65573b828182fb5af0434204",
+   "feature_weights": null,
+   "htf": false,
+   "htf_feature_snapshot": null,
+   "htf_gate_version": null,
+   "htf_timeframe": null,
+   "job_id": "88be4180-3632-4627-9915-19c1efb3b31f",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "9421f18fe8bd0d25c477321cfb04f25d8c872d5bc28701ded201f8dd37697dda",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 0,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 2.2
+  },
+  "fact_gate_trail": {
+   "config_fingerprint": "ba9d0205d735d0cb036522b62cf76930d6bfc84f719492d450db298f063fc1dc",
+   "feature_weights": {},
+   "htf": true,
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_gate_version": "direction_aware_v2",
+   "htf_timeframe": "5m",
+   "job_id": "9d84c04b-017e-4817-957d-dc19fe825b6a",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "c1260580270d19fd78cc02560e0c1ea14338cd8b172644f7caaa50bd0076ca19",
+   "policy_version": 3,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 1835,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": true,
+   "wait_seconds": 41.7
+  },
+  "fact_scored_trail": {
+   "config_fingerprint": "f483fbdd9316119e58549c476296adcb9e54714f527d3c03703dc7c482af5818",
+   "feature_weights": {
+    "momentum": 5.0,
+    "range": 3.0,
+    "trend": 5.0,
+    "volatility": 3.0,
+    "volume": 3.0
+   },
+   "htf": true,
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_gate_version": "direction_aware_v2",
+   "htf_timeframe": "5m",
+   "job_id": "30ee507a-55f6-4f47-aea6-0eaaaf8796d1",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "90c2415813eb58284b5e6bc3c214cb610e47c0fe7c670da6764810488e9d3ab4",
+   "policy_version": 3,
+   "records_with_contributions": 1835,
+   "records_with_snapshot": 1835,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": true,
+   "wait_seconds": 1.0
+  },
+  "htf_all": {
+   "config_fingerprint": "4551790d2e249aebe485b1417c7af8cea3f13f0c4336ca773c1afae9251feea9",
+   "failure_code": null,
+   "feature_weights": {
+    "momentum": 5.0,
+    "range": 3.0,
+    "trend": 5.0,
+    "volatility": 3.0,
+    "volume": 3.0
+   },
+   "htf": true,
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_gate_version": "direction_aware_v2",
+   "htf_timeframe": "5m",
+   "job_id": "abb11d81-4a66-4704-9918-54f9908846c1",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "90c2415813eb58284b5e6bc3c214cb610e47c0fe7c670da6764810488e9d3ab4",
+   "policy_version": 2,
+   "records_with_contributions": 1835,
+   "records_with_snapshot": 1835,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 19.6
+  },
+  "htf_gate_only": {
+   "config_fingerprint": "69a56ec658e37678f6d77b9b2d897ebb9ed29c779dd0e77ecdff0836519b17da",
+   "failure_code": null,
+   "feature_weights": {},
+   "htf": true,
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_gate_version": "direction_aware_v2",
+   "htf_timeframe": "5m",
+   "job_id": "a5007489-945d-475a-bb68-c0d5163c1cd8",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "c1260580270d19fd78cc02560e0c1ea14338cd8b172644f7caaa50bd0076ca19",
+   "policy_version": 2,
+   "records_with_contributions": 0,
+   "records_with_snapshot": 1835,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 21.6
+  },
+  "htf_trend": {
+   "config_fingerprint": "611b8fa637442f8784dc05850b95583a3abc144d63739821fd73d7779e90aedd",
+   "failure_code": null,
+   "feature_weights": {
+    "trend": 5.0
+   },
+   "htf": true,
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_gate_version": "direction_aware_v2",
+   "htf_timeframe": "5m",
+   "job_id": "250e07c2-f92d-4ec8-8e82-4d9f46e74583",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "9189836d06ff02c433d57ced5303feda2b15f6370d6fb6335b2f5702ab91448e",
+   "policy_version": 2,
+   "records_with_contributions": 1835,
+   "records_with_snapshot": 1835,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 19.6
+  },
+  "htf_trend_momentum": {
+   "config_fingerprint": "1b22f1a27764b138ef0dfae22cfb6c7a5cff3ef521dc638cc0314c177cc0bc21",
+   "failure_code": null,
+   "feature_weights": {
+    "momentum": 5.0,
+    "trend": 5.0
+   },
+   "htf": true,
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_gate_version": "direction_aware_v2",
+   "htf_timeframe": "5m",
+   "job_id": "aa8541b6-27fd-417f-9072-451c0c87e0c9",
+   "keep_engines": [
+    "TrendEngine",
+    "SwingEngine",
+    "RegimeEngine",
+    "LiquidityPoolEngine",
+    "LiquidityTargetEngine",
+    "DisplacementScanner",
+    "FVGScanner",
+    "OrderBlockScanner",
+    "StructureEngine",
+    "BOSEngine",
+    "CHoCHEngine",
+    "MarketStructureEngine"
+   ],
+   "ledger_outcomes": {
+    "EXPIRED": 1,
+    "FILLED_CLOSED": 2,
+    "INVALIDATED": 1,
+    "ORDER_NOT_CREATED": 182,
+    "REJECTED": 1653
+   },
+   "ledger_records": 1839,
+   "metrics": {
+    "expectancy": -0.309135727103,
+    "max_drawdown": 0.6182714542060239,
+    "max_drawdown_percent": 0.030913572710301197,
+    "net_profit": -0.618271454206,
+    "processed_bars": 3000,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.152133949206,
+    "total_trades": 2,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "814f94af21e518f306e7f576a3a0e0f838194145dbc384d03ce1a6bc0ad1e0d9",
+   "policy_version": 2,
+   "records_with_contributions": 1835,
+   "records_with_snapshot": 1835,
+   "rerun_sequential": true,
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 1263,
+     "direction": "BULLISH",
+     "entry": 79946.0,
+     "entry_time": 1788629400,
+     "exit_price": 79467.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "bars_held": 65,
+     "direction": "BULLISH",
+     "entry": 79750.0,
+     "entry_time": 1788760560,
+     "exit_price": 79609.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    }
+   ],
+   "trailing_on": false,
+   "wait_seconds": 19.5
+  }
+ },
+ "dataset_sha256": "986fdae1189f5695c710a3315a44fe3c649bed66687a0a18ea73247c338ef2ef",
+ "window": [
+  1788601500,
+  1788781500
+ ]
+}

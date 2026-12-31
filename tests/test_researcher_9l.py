@@ -512,7 +512,7 @@ class TestEngineE2E(unittest.TestCase):
     def test_engine_end_to_end_overview(self):
         rep = e2e_run()
         ov = rep.overview()
-        self.assertEqual(ov["report_id"], "Leb8e4313e7")
+        self.assertEqual(ov["report_id"], "Ld940003b13")
         self.assertEqual(ov["opportunities"], 54)
         self.assertEqual(ov["recovery_findings"], 6)
         self.assertEqual(ov["entry_selection_cells"], 2)
@@ -559,8 +559,9 @@ class TestEngineE2E(unittest.TestCase):
         self.assertEqual(by_alt["LIMIT_RETEST"].expected_r_oos, 2.0)
         self.assertEqual(by_alt["LIMIT_RETEST"].delta_expectancy_oos, 0.0)
         self.assertIsNone(by_alt["LIMIT_RETEST"].p_two_sided)
-        self.assertEqual(by_alt["MARKET_CONFIRMATION"].expected_r_oos, 0.0)
-        self.assertEqual(by_alt["MARKET_CONFIRMATION"].delta_expectancy_oos, -2.0)
+        self.assertEqual(by_alt["MARKET_CONFIRMATION"].n_oos, 0)
+        self.assertIsNone(by_alt["MARKET_CONFIRMATION"].expected_r_oos)
+        self.assertIsNone(by_alt["MARKET_CONFIRMATION"].delta_expectancy_oos)
         trend_cell = cells[1]
         for a in trend_cell.alternatives:
             self.assertEqual(a.n_train, 10)
@@ -593,9 +594,10 @@ class TestEngineE2E(unittest.TestCase):
                     "BREAKOUT_CONTINUATION"):
             c = by_surf["WIN:" + alt]
             self.assertEqual(c.status, CALIBRATION_GAP)
-            self.assertEqual(c.oos_n, 9)
-            self.assertEqual(c.ece, 0.02)
-            self.assertEqual(c.brier, 0.0004)
+            expected_oos = 0 if alt == "MARKET_CONFIRMATION" else 9
+            self.assertEqual(c.oos_n, expected_oos)
+            self.assertEqual(c.ece, None if expected_oos == 0 else 0.02)
+            self.assertEqual(c.brier, None if expected_oos == 0 else 0.0004)
             self.assertIsNone(c.slope)
             self.assertEqual(c.min_n_gate, 10)
 
@@ -623,7 +625,11 @@ class TestEngineE2E(unittest.TestCase):
         self.assertEqual((split["train_size"], split["validation_size"],
                           split["oos_size"]), (32, 11, 11))
         self.assertTrue(split["no_shuffle"])
-        self.assertTrue(split["no_temporal_leakage"])
+        self.assertFalse(split["no_temporal_leakage"])
+        self.assertEqual(split["outcome_independence"],
+                         "UNVERIFIED_OUTCOME_BOUNDARIES")
+        self.assertFalse(split["outcome_boundary_evidence_supplied"])
+        self.assertFalse(split["confirmatory_independence"])
 
     def test_engine_limitations_never_hidden(self):
         limitations = e2e_run().limitations

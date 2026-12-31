@@ -36,6 +36,7 @@ import unittest
 from core.research.counterfactual import (
     CounterfactualConfig,
     OpportunitySimulator,
+    CounterfactualCancelled,
     CounterfactualRunner,
     classify_opportunity,
     FILLED,
@@ -55,14 +56,15 @@ from core.research.journal import OpportunityRecord
 
 
 class Candle:
-    __slots__ = ("open", "high", "low", "close", "timestamp")
+    __slots__ = ("open", "high", "low", "close", "timestamp", "volume")
 
-    def __init__(self, o, h, l, c, ts):
+    def __init__(self, o, h, l, c, ts, volume=10.0):
         self.open = o
         self.high = h
         self.low = l
         self.close = c
         self.timestamp = ts
+        self.volume = volume
 
 
 def record(canonical, bar=0, direction="BULLISH", terminal="ORDER_NOT_CREATED",
@@ -185,6 +187,218 @@ def simulate(rec, config, candles=None):
 
 
 class TestCounterfactualConfig(unittest.TestCase):
+    def test_volume_filter_uses_only_decision_and_prior_bars(self):
+        candles = [Candle(100, 101, 99, 100, i, volume=10) for i in range(23)]
+        candles[20].volume = 5
+        rec = record("volume-low", bar=20)
+        rejected = simulate(rec, cfg(volume_filter_min_ratio=0.75,
+                                     volume_filter_lookback=5), candles)
+        self.assertEqual(rejected.category, REJECTED)
+        self.assertEqual(rejected.decision_volume_ratio, 0.5)
+
+        candles[20].volume = 20
+        admitted = simulate(rec, cfg(volume_filter_min_ratio=1.5,
+                                     volume_filter_lookback=5), candles)
+        self.assertEqual(admitted.decision_volume_ratio, 2.0)
+
+    def test_volume_filter_marks_short_history_non_evaluable(self):
+        result = simulate(record("volume-short", bar=0),
+                          cfg(volume_filter_min_ratio=1.0,
+                              volume_filter_lookback=5), BREAKOUT_WIN)
+        self.assertEqual(result.category, NON_EVALUABLE)
+        self.assertIn("insufficient", result.warnings[0])
+
+    def test_causal_volatility_regime_filter_rejects_mismatch_and_fails_closed(self):
+        from core.research.regime.detector import detect_regime
+        closes = [100.0 + (0.2 if i % 2 else -0.2) for i in range(20)]
+        closes += [100.0 + (4.0 if i % 2 else -4.0) for i in range(20)]
+        candles = []
+        previous = closes[0]
+        for i, close in enumerate(closes):
+            candles.append(Candle(previous, max(previous, close) + 0.2,
+                                  min(previous, close) - 0.2, close, i))
+            previous = close
+        candles.append(Candle(previous, previous + 1, previous - 1,
+                              previous, len(candles)))
+        self.assertEqual(detect_regime(candles, 39).volatility_regime, "HIGH")
+        rec = record("regime-high", bar=39)
+        mismatch = simulate(rec, cfg(volatility_regime_filter="LOW"), candles)
+        self.assertEqual(mismatch.category, REJECTED)
+        self.assertIn("does not match", mismatch.warnings[0])
+        accepted = simulate(rec, cfg(volatility_regime_filter="HIGH"), candles)
+        self.assertNotEqual(accepted.category, REJECTED)
+        self.assertEqual(accepted.decision_volatility_regime, "HIGH")
+        generic = simulate(rec, cfg(regime_filter={
+            "dimension": "volatility_regime", "label": "HIGH",
+        }), candles)
+        self.assertNotEqual(generic.category, REJECTED)
+        self.assertEqual(generic.decision_regime_label, {
+            "dimension": "volatility_regime", "label": "HIGH",
+        })
+        from core.research.regime.detector import detect_regime
+        actual_trend = detect_regime(candles, 39).trend_vs_range
+        self.assertIn(actual_trend, ("TREND", "RANGE"))
+        rejected_generic = simulate(rec, cfg(regime_filter={
+            "dimension": "trend_vs_range",
+            "label": "RANGE" if actual_trend == "TREND" else "TREND",
+        }), candles)
+        self.assertEqual(rejected_generic.category, REJECTED)
+        short = simulate(record("regime-short", bar=0),
+                         cfg(volatility_regime_filter="HIGH"), BREAKOUT_WIN)
+        self.assertEqual(short.category, NON_EVALUABLE)
+        self.assertIn("unavailable", short.warnings[0])
+        for invalid in ({"dimension": "invented", "label": "TREND"},
+                        {"dimension": "trend_vs_range", "label": "UNKNOWN"},
+                        {"dimension": "trend_vs_range"}):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                cfg(regime_filter=invalid)
+
+    def test_volume_filter_config_identity_and_validation(self):
+        self.assertEqual(cfg().experiment_id(), cfg(volume_filter_min_ratio=None).experiment_id())
+        self.assertNotEqual(cfg().experiment_id(), cfg(volume_filter_min_ratio=1.0).experiment_id())
+        for value in (0, -1, True, float("nan"), 1001):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                cfg(volume_filter_min_ratio=value)
+        with self.assertRaises(ValueError):
+            cfg(volume_filter_lookback=10)
+        for value in (1, 501, True):
+            with self.subTest(lookback=value), self.assertRaises(ValueError):
+                cfg(volume_filter_min_ratio=1.0, volume_filter_lookback=value)
+
+    def test_explicit_execution_costs_keep_gross_and_assumed_net_separate(self):
+        result = simulate(record("costs"), cfg(commission_bps_per_side=10,
+                            slippage_bps_per_side=5, spread_bps_full=4), BREAKOUT_WIN)
+        expected_cost = (result.entry_price + result.exit_price) * 17 / 10000
+        self.assertAlmostEqual(result.estimated_cost_per_unit, expected_cost)
+        self.assertAlmostEqual(result.pnl, result.gross_pnl - expected_cost)
+        self.assertAlmostEqual(result.r, result.gross_r - expected_cost / result.fill_risk)
+        self.assertEqual(result.cost_assumptions_status, "USER_ASSUMED_NOT_VENUE_VERIFIED")
+        self.assertEqual(result.to_trade().to_dict()["gross_pnl"], result.gross_pnl)
+        self.assertEqual(cfg().experiment_id(), cfg(commission_bps_per_side=0).experiment_id())
+        self.assertNotEqual(cfg().experiment_id(), cfg(commission_bps_per_side=2).experiment_id())
+        for key, value in (("commission_bps_per_side", -1),
+                           ("slippage_bps_per_side", 1001),
+                           ("spread_bps_full", True)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                cfg(**{key: value})
+
+    def test_sma_filter_period_and_distance_are_causal_and_validated(self):
+        candles = []
+        for index in range(23):
+            close = 100.0 + index * 0.1
+            candles.append(Candle(close - 0.05, close + 0.5, close - 0.5,
+                                  close, index, volume=10))
+        rec = record("sma-filter", bar=20)
+        above = simulate(rec, cfg(sma_filter_relation="ABOVE",
+                                  sma_filter_period=5,
+                                  sma_filter_min_distance_atr=0.1), candles)
+        self.assertNotEqual(above.category, REJECTED)
+        self.assertIsNotNone(above.decision_sma_value)
+        self.assertGreaterEqual(above.decision_sma_distance_atr, 0.1)
+        below = simulate(rec, cfg(sma_filter_relation="BELOW",
+                                  sma_filter_period=5), candles)
+        self.assertEqual(below.category, REJECTED)
+        short = simulate(record("sma-short", bar=0),
+                         cfg(sma_filter_relation="ABOVE", sma_filter_period=5),
+                         BREAKOUT_WIN)
+        self.assertEqual(short.category, NON_EVALUABLE)
+        self.assertEqual(cfg().experiment_id(), cfg(sma_filter_period=20).experiment_id())
+        for params in (
+            {"sma_filter_relation": "SIDEWAYS"},
+            {"sma_filter_period": 5},
+            {"sma_filter_relation": "ABOVE", "sma_filter_period": 1},
+            {"sma_filter_relation": "ABOVE", "sma_filter_min_distance_atr": 21},
+        ):
+            with self.subTest(params=params), self.assertRaises(ValueError):
+                cfg(**params)
+
+    def test_sma_mean_reversion_entry_is_decision_time_only_and_fills_next_open(self):
+        closes = [100.0 + (0.2 if index % 2 else -0.2) for index in range(10)]
+        closes += [100.0] * 9 + [90.0]
+        candles = []
+        previous = closes[0]
+        for index, close in enumerate(closes):
+            candles.append(Candle(previous, max(previous, close) + 0.5,
+                                  min(previous, close) - 0.5, close, index))
+            previous = close
+        candles.append(Candle(90.0, 92.0, 89.0, 91.0, 20))
+        candles.append(Candle(50.0, 200.0, 1.0, 75.0, 21))
+        config = cfg(entry_model="SMA_MEAN_REVERSION", mean_reversion_period=10,
+                     mean_reversion_z_threshold=2.0)
+        outcome = simulate(record("sma-revert", bar=19, entry=100, stop=80,
+                                  target=120), config, candles)
+        self.assertTrue(outcome.filled)
+        self.assertEqual(outcome.fill_bar, 20)
+        self.assertEqual(outcome.entry_price, 90.0)
+        self.assertEqual(outcome.fill_price, 90.0)
+        self.assertEqual(outcome.to_trade().fill_price, 90.0)
+        self.assertLessEqual(outcome.decision_mean_reversion_z, -2.0)
+        altered_future = list(candles[:21]) + [Candle(400, 500, 300, 450, 21)]
+        again = simulate(record("sma-revert-future", bar=19, entry=100, stop=80,
+                                target=120), config, altered_future)
+        self.assertEqual(again.decision_mean_reversion_z,
+                         outcome.decision_mean_reversion_z)
+
+        neutral = [Candle(100.0 + (0.2 if i % 2 else -0.2),
+                          101.0, 99.0, 100.0 + (0.2 if i % 2 else -0.2), i)
+                   for i in range(21)]
+        no_signal = simulate(record("sma-no-signal", bar=19, entry=100,
+                                    stop=80, target=120), config, neutral)
+        self.assertFalse(no_signal.filled)
+        self.assertEqual(no_signal.category, ENTRY_NOT_REACHED)
+        short = simulate(record("sma-revert-short", bar=0), config, BREAKOUT_WIN)
+        self.assertEqual(short.category, NON_EVALUABLE)
+
+    def test_sma_band_reversal_requires_reentry_confirmation_and_next_open(self):
+        base = [100.0 + (0.2 if index % 2 else -0.2) for index in range(9)]
+        long_closes = base + [90.0, 100.0, 101.0]
+        long_candles = [Candle(value, max(value, close) + 0.5,
+                               min(value, close) - 0.5, close, index)
+                        for index, (value, close) in enumerate(zip(
+                            [long_closes[0]] + long_closes[:-1], long_closes))]
+        config = cfg(entry_model="SMA_BAND_REVERSAL", mean_reversion_period=5,
+                     mean_reversion_z_threshold=1.5)
+        long_result = simulate(record("band-reversal-long", bar=8, entry=100,
+                                      stop=80, target=120), config, long_candles)
+        self.assertTrue(long_result.filled)
+        self.assertEqual(long_result.bars_to_entry, 3)
+        self.assertEqual(long_result.fill_price, 100.0)
+        self.assertLessEqual(long_result.entry_signal_prior_z, -1.5)
+        self.assertGreater(long_result.entry_confirmation_z, -1.5)
+
+        short_closes = base + [110.0, 100.0, 99.0]
+        short_candles = [Candle(value, max(value, close) + 0.5,
+                                min(value, close) - 0.5, close, index)
+                         for index, (value, close) in enumerate(zip(
+                             [short_closes[0]] + short_closes[:-1], short_closes))]
+        short_result = simulate(record("band-reversal-short", bar=8,
+                                       direction="BEARISH", entry=100,
+                                       stop=120, target=80), config, short_candles)
+        self.assertTrue(short_result.filled)
+        self.assertEqual(short_result.bars_to_entry, 3)
+        self.assertEqual(short_result.fill_price, 100.0)
+        self.assertGreaterEqual(short_result.entry_signal_prior_z, 1.5)
+        self.assertLess(short_result.entry_confirmation_z, 1.5)
+
+        changed_after_fill = list(long_candles[:12]) + [Candle(500, 600, 400, 550, 12)]
+        unchanged = simulate(record("band-reversal-no-lookahead", bar=8,
+                                    entry=100, stop=80, target=120), config,
+                             changed_after_fill)
+        self.assertEqual(unchanged.fill_price, long_result.fill_price)
+        self.assertEqual(unchanged.entry_signal_prior_z,
+                         long_result.entry_signal_prior_z)
+        self.assertEqual(unchanged.entry_confirmation_z,
+                         long_result.entry_confirmation_z)
+
+    def test_atr_period_variations_preserve_legacy_default_identity(self):
+        self.assertEqual(cfg().experiment_id(), "exp-9c0ef2871727")
+        explicit_default = cfg(atr_period=14)
+        self.assertEqual(explicit_default.experiment_id(), cfg().experiment_id())
+        self.assertNotEqual(cfg(atr_period=21).experiment_id(), cfg().experiment_id())
+        for value in (0, -1, 501, True, 2.5):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                cfg(atr_period=value)
+
 
     def test_unknown_param_fails_loudly(self):
         with self.assertRaises(ValueError):
@@ -299,6 +513,40 @@ class TestCanonicalEntryRouting(unittest.TestCase):
         self.assertFalse(out.entry_reached)
         self.assertEqual(out.exit_reason, "NO_EXECUTABLE_BAR")
 
+    def test_breakout_buffer_changes_research_trigger_threshold(self):
+        self.assertTrue(simulate(record("buffer-zero"),
+                                 cfg(entry_model="BREAKOUT_CONTINUATION"),
+                                 BREAKOUT_WIN).filled)
+        buffered = simulate(record("buffered"),
+                            cfg(entry_model="BREAKOUT_CONTINUATION",
+                                breakout_buffer=2.0, expiry=1), BREAKOUT_WIN)
+        self.assertFalse(buffered.filled)
+        self.assertEqual(buffered.exit_reason, "ENTRY_NOT_REACHED")
+
+    def test_confirmation_distance_changes_research_trigger_threshold(self):
+        self.assertTrue(simulate(record("confirm-zero"),
+                                 cfg(entry_model="MARKET_CONFIRMATION"),
+                                 MARKET_WIN).filled)
+        buffered = simulate(record("confirm-distance"),
+                            cfg(entry_model="MARKET_CONFIRMATION",
+                                confirmation_distance=2.0, expiry=1), MARKET_WIN)
+        self.assertFalse(buffered.filled)
+
+    def test_retest_tolerance_changes_research_touch_band(self):
+        near_touch = [
+            Candle(100.5, 101.0, 100.2, 100.5, 0),
+            Candle(100.3, 101.0, 100.2, 100.8, 1),
+            Candle(100.8, 105.0, 100.1, 104.0, 2),
+        ]
+        exact = simulate(record("retest-exact"),
+                         cfg(entry_model="LIMIT_RETEST"), near_touch)
+        tolerant = simulate(record("retest-tolerant"),
+                            cfg(entry_model="LIMIT_RETEST",
+                                retest_tolerance=0.25), near_touch)
+        self.assertFalse(exact.filled)
+        self.assertTrue(tolerant.filled)
+        self.assertEqual(tolerant.entry_price, 100.0)
+
     def test_no_entry_is_entry_not_reached(self):
         rec = OpportunityRecord(
             canonical_id="x", direction="BULLISH",
@@ -337,6 +585,32 @@ class TestCanonicalEntryRouting(unittest.TestCase):
 
 
 class TestNoLookahead(unittest.TestCase):
+
+    def test_atr_period_variation_uses_completed_decision_bars(self):
+        source = record("atr-period", bar=2, entry=100.0, stop=90.0,
+                        target=120.0)
+        candles = [
+            Candle(100.0, 102.0, 100.0, 100.0, 0),
+            Candle(100.0, 104.0, 100.0, 101.0, 1),
+            Candle(101.0, 105.0, 101.0, 102.0, 2),
+        ]
+        period_two = simulate(
+            source, cfg(entry_model="LIMIT_RETEST", entry_offset_atr=1.0,
+                        atr_period=2), candles,
+        )
+        default_period = simulate(
+            source, cfg(entry_model="LIMIT_RETEST", entry_offset_atr=1.0),
+            candles,
+        )
+        self.assertAlmostEqual(period_two.experimental_entry, 103.5)
+        self.assertAlmostEqual(default_period.experimental_entry, 104.0)
+        insufficient = simulate(
+            source, cfg(entry_model="LIMIT_RETEST", entry_offset_atr=1.0,
+                        atr_period=4), candles,
+        )
+        self.assertEqual(insufficient.category, NON_EVALUABLE)
+        self.assertTrue(any("insufficient completed decision-time bars" in warning
+                            for warning in insufficient.warnings))
 
     def test_entry_decision_uses_only_decision_candle_chain(self):
         # Sweeping the FUTURE candles after the fill bar must NOT change
@@ -602,6 +876,30 @@ class TestRunner(unittest.TestCase):
         self.assertEqual(o.experiment_id, cfg(rr=2.0, expiry=10).experiment_id())
         self.assertTrue(o.filled)
         self.assertEqual(o.result, "WIN")
+
+    def test_run_config_cancel_check_stops_between_opportunities(self):
+        records = [record("r%d" % index) for index in range(5)]
+        seen = []
+
+        def cancel_after_two():
+            return len(seen) >= 2
+
+        with self.assertRaises(CounterfactualCancelled):
+            self.runner.run_config(
+                records, cfg(rr=2.0, expiry=10),
+                cancel_check=cancel_after_two,
+                progress_callback=lambda done, total: seen.append((done, total)),
+            )
+        self.assertEqual(seen, [(1, 5), (2, 5)])
+
+    def test_run_config_progress_callback_reports_completion(self):
+        records = [self.rec, record("r2")]
+        seen = []
+        outs = self.runner.run_config(
+            records, cfg(rr=2.0, expiry=10),
+            progress_callback=lambda done, total: seen.append((done, total)))
+        self.assertEqual(len(outs), 2)
+        self.assertEqual(seen, [(1, 2), (2, 2)])
 
     def test_run_configs_dict_keyed_by_id_no_overwrite(self):
         configs = [cfg(rr=2.0, expiry=10), cfg(rr=2.0, expiry=20),

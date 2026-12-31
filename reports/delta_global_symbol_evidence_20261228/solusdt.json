@@ -1,0 +1,560 @@
+{
+  "schema": "quantengine.delta-public-capture.v1",
+  "endpoint": "wss://public-socket.delta.exchange",
+  "symbol": "SOLUSDT",
+  "started_unix": 1798203876.864916,
+  "timeout_seconds": 1800.0,
+  "max_frames": 100000,
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "include_control_frames": true,
+  "frames": [
+    {
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798203878208908900,
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "SOLUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "SOLUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "classification": "control_or_unrequested"
+    },
+    {
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798203899812032500,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798203840000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798203840001022,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798203959856429500,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798203900000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798203900000992,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798204019787290800,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798203960000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798203960054954,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798204079811215800,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204020000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204020002028,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798204139807016800,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204080000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204080001129,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798204199792750700,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204140000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204140001168,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 8,
+      "receipt_unix_ns": 1798204259809193900,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204200000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204200000938,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 9,
+      "receipt_unix_ns": 1798204319848634900,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204260000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204260001153,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 10,
+      "receipt_unix_ns": 1798204379815857500,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204320000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204320049955,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 11,
+      "receipt_unix_ns": 1798204439812140100,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204380000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204380002593,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 12,
+      "receipt_unix_ns": 1798204500448580700,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204440000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204440001288,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 13,
+      "receipt_unix_ns": 1798204559792876800,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204500000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204500608854,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 14,
+      "receipt_unix_ns": 1798204619816483100,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204560000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204560001064,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 15,
+      "receipt_unix_ns": 1798204679844821000,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204620000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204620001004,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 16,
+      "receipt_unix_ns": 1798204739823492100,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204680000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204680050203,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 17,
+      "receipt_unix_ns": 1798204800441486400,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204740000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204740001261,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 18,
+      "receipt_unix_ns": 1798204859799175500,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204800000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204800646325,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 19,
+      "receipt_unix_ns": 1798204919891649900,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204860000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204860001903,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 20,
+      "receipt_unix_ns": 1798204980067095100,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204920000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204920001071,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 21,
+      "receipt_unix_ns": 1798205039861757500,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798204980000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798204980001101,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 22,
+      "receipt_unix_ns": 1798205100457418800,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205040000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205040048913,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 23,
+      "receipt_unix_ns": 1798205159808305500,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205100000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205100662990,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 24,
+      "receipt_unix_ns": 1798205219808178200,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205160000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205160001156,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 25,
+      "receipt_unix_ns": 1798205279829237600,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205220000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205220001916,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 26,
+      "receipt_unix_ns": 1798205340081515500,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205280000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205280001091,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 27,
+      "receipt_unix_ns": 1798205400858220000,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205340000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205340001185,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 28,
+      "receipt_unix_ns": 1798205459804781600,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205400000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205400697999,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 29,
+      "receipt_unix_ns": 1798205519835362100,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205460000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205460001611,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 30,
+      "receipt_unix_ns": 1798205579853398000,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205520000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205520003284,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 31,
+      "receipt_unix_ns": 1798205639844758200,
+      "frame": {
+        "c": 59.32,
+        "cst": 1798205580000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798205580051757,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    }
+  ],
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "control_frames": 1,
+  "malformed_frames": 0,
+  "capture_complete": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "content_identity": "712ad7a9bcf8c64e17090acb7375a9af6cdc4485186b936b2cdc7c47c55a247a"
+}

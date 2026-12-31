@@ -51,7 +51,7 @@ class DecisionEngine(BaseEngine):
     # No MIN_RISK_REWARD shadow here (Stage 1-3 hardening): no
     # class-level threshold. Level-3 research remains frozen at 1:6
     # (research artifact only; runtime trading uses the central
-    # risk_reward_allowed() policy (1:1..1:20 or
+            # active strategy-selected 0.5:N target policy or
     # explicitly enabled trailing stop).
 
     def __init__(self):
@@ -193,10 +193,12 @@ class DecisionEngine(BaseEngine):
             # -------------------------------------------------
 
             rr = getattr(candidate, "risk_reward", 0)
+            strategy_id = ""
             symbol = getattr(getattr(context, "market", None), "symbol", "")
             exit_mode = getattr(candidate, "exit_mode", risk_settings.EXIT_MODE_FIXED_TARGET)
 
-            if frozen_runtime_requested():
+            policy_capture = getattr(context, "policy_capture", None)
+            if frozen_runtime_requested() and policy_capture is None:
                 # Frozen OOS replay semantics (Phase-14 era artifacts):
                 # the runtime policy layer does not apply; the era RR
                 # gate is enforced verbatim. See
@@ -206,17 +208,27 @@ class DecisionEngine(BaseEngine):
 
                     quality -= 20
             else:
-                from core.risk.trading_policy import trading_policy
-                policy = trading_policy(symbol)
-
-                if exit_mode == risk_settings.EXIT_MODE_TRAILING_STOP:
+                from core.setup.strategy_key import resolve_strategy_id
+                from core.risk.trading_policy import policy_for_context
+                try:
+                    strategy_id = resolve_strategy_id(
+                        getattr(candidate, "strategy_id", None),
+                        getattr(context, "strategy_id", None),
+                    )
+                    policy = policy_for_context(strategy_id, context)
+                except (TypeError, ValueError):
+                    policy = None
+                if policy is None:
+                    reject.add("Strategy R:R Policy Unavailable")
+                    quality -= 20
+                elif exit_mode == risk_settings.EXIT_MODE_TRAILING_STOP:
                     if not policy.trailing_enabled:
                         reject.add("Trailing Stop Disabled")
                         quality -= 20
-                    elif not risk_reward_allowed(rr, exit_mode=exit_mode, symbol=symbol) and not (getattr(candidate, "stop_loss", 0.0) and getattr(candidate, "entry", 0.0)):
+                    elif not risk_reward_allowed(rr, exit_mode=exit_mode, symbol=symbol, policy=policy, strategy_id=strategy_id) and not (getattr(candidate, "stop_loss", 0.0) and getattr(candidate, "entry", 0.0)):
                         reject.add("Trailing Stop Geometry")
                         quality -= 20
-                elif not risk_reward_allowed(rr, exit_mode=exit_mode, symbol=symbol):
+                elif not risk_reward_allowed(rr, exit_mode=exit_mode, symbol=symbol, policy=policy, strategy_id=strategy_id):
                     reject.add("Risk Reward")
 
                     quality -= 20

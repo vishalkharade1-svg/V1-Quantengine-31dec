@@ -23,7 +23,7 @@ def test_gated_orchestrator_rejects_non_callable_clock_provider():
         )
 
 
-def test_gated_orchestrator_passes_gate_config_to_each_new_paper_runtime(monkeypatch):
+def test_gated_orchestrator_passes_gate_config_to_each_new_paper_runtime(monkeypatch, tmp_path):
     captured = []
 
     class RuntimeSpy:
@@ -52,10 +52,19 @@ def test_gated_orchestrator_passes_gate_config_to_each_new_paper_runtime(monkeyp
 
     monkeypatch.setattr(realtime_module, "PaperRuntime", RuntimeSpy)
     engine = GatedRealTimeEngine.__new__(GatedRealTimeEngine)
+    engine.lifecycle_store_dir = tmp_path
+    engine.timeframe = "1m"
     engine.market_data_max_age_seconds = 12.5
     engine.market_data_now_provider = lambda: NOW
-    engine.registry = RegistrySpy()
-    engine.runtimes = {}
+    engine._registry = RegistrySpy()
+    engine._runtimes = {}
+    engine._retired_runtimes = {}
+    engine._lifecycle_store_owners = {}
+    engine._instruments = {}
+    engine.local_account_seed_profile_enabled = False
+    engine.starting_balances_by_instrument_id = {}
+    engine.paper_entry_gate = object()
+    engine.paper_evaluation_gate = object()
     engine.starting_balance = 1234
     engine.journal = None
     engine.subscriptions = SubscriptionSpy()
@@ -72,7 +81,8 @@ def test_gated_orchestrator_passes_gate_config_to_each_new_paper_runtime(monkeyp
     assert captured[0]["market_data_max_age_seconds"] == 12.5
     assert captured[0]["market_data_now_provider"]() == NOW
     assert captured[0]["instrument"] is instrument
-    assert key in engine.runtimes
+    assert key in engine._runtimes
+    assert captured[0]["paper_evaluation_gate"] is engine.paper_evaluation_gate
 
 
 def test_canonical_orchestrator_supports_optional_gate_and_legacy_default():

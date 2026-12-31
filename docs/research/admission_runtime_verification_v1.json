@@ -1,0 +1,150 @@
+{
+ "schema": "quantengine.admission_runtime_verification.v1",
+ "source": "canonical persisted journals (closed-candle-deliveries + raw-rest-candles) via preview_live_accumulation_admission",
+ "symbols": {
+  "BTCUSDT": {
+   "duplicate_deliveries": 0,
+   "expected_bars": 2078,
+   "freshness_age_seconds": 1597,
+   "freshness_ok": false,
+   "incomplete_completed_candles": 0,
+   "invalid_ohlc": 0,
+   "misaligned_timestamps": 0,
+   "missing_pct": 78.34,
+   "out_of_order_deliveries": 0,
+   "persisted_admission_id": "3c76a967-3c7c-4951-bf94-7144288077b0",
+   "persisted_existing": false,
+   "persisted_status": "BLOCKED",
+   "readiness": "USAGE_GOVERNANCE_BLOCKED",
+   "reasons": [
+    "usage classification is COLLECTED_UNASSESSED, not verified/candidate"
+   ],
+   "status": "BLOCKED",
+   "subject_sha256": "9c70d84f84aabccb93e18a7d72048ebb9bfbd74fb4c119f3f67fa026d04e4262",
+   "unique_candles": 450,
+   "window_classification": "NEW_UNTOUCHED",
+   "window_id": "ACCUM-E2E-2:BTCUSDT:1m:1798561980:1798686660",
+   "zero_volume_pct": 98.67
+  },
+  "DOGEUSDT": {
+   "duplicate_deliveries": 0,
+   "expected_bars": 2078,
+   "freshness_age_seconds": 1605,
+   "freshness_ok": false,
+   "incomplete_completed_candles": 0,
+   "invalid_ohlc": 0,
+   "misaligned_timestamps": 0,
+   "missing_pct": 78.87,
+   "out_of_order_deliveries": 0,
+   "persisted_admission_id": "cfab169a-6d00-445a-a44b-50c11c7c9d2f",
+   "persisted_existing": false,
+   "persisted_status": "BLOCKED",
+   "readiness": "USAGE_GOVERNANCE_BLOCKED",
+   "reasons": [
+    "usage classification is COLLECTED_UNASSESSED, not verified/candidate"
+   ],
+   "status": "BLOCKED",
+   "subject_sha256": "2797403a3a247df96f31cdcdfeac31b9ea094db1ed80432746d42bd198c0ed98",
+   "unique_candles": 439,
+   "window_classification": "NEW_UNTOUCHED",
+   "window_id": "ACCUM-E2E-2:DOGEUSDT:1m:1798561980:1798686660",
+   "zero_volume_pct": 100.0
+  },
+  "ETHUSDT": {
+   "duplicate_deliveries": 0,
+   "expected_bars": 2078,
+   "freshness_age_seconds": 1599,
+   "freshness_ok": false,
+   "incomplete_completed_candles": 0,
+   "invalid_ohlc": 0,
+   "misaligned_timestamps": 0,
+   "missing_pct": 78.92,
+   "out_of_order_deliveries": 0,
+   "persisted_admission_id": "03743c70-11ac-4c87-8b9f-d1d4812ccbdf",
+   "persisted_existing": false,
+   "persisted_status": "BLOCKED",
+   "readiness": "USAGE_GOVERNANCE_BLOCKED",
+   "reasons": [
+    "usage classification is COLLECTED_UNASSESSED, not verified/candidate"
+   ],
+   "status": "BLOCKED",
+   "subject_sha256": "0283e4d12e5621a5444cba474a100fe9cf8e878ca92fcab9f4c19b5fdb342be4",
+   "unique_candles": 438,
+   "window_classification": "NEW_UNTOUCHED",
+   "window_id": "ACCUM-E2E-2:ETHUSDT:1m:1798561980:1798686660",
+   "zero_volume_pct": 99.09
+  },
+  "PAXGUSDT": {
+   "duplicate_deliveries": 0,
+   "expected_bars": 2078,
+   "freshness_age_seconds": 1610,
+   "freshness_ok": false,
+   "incomplete_completed_candles": 0,
+   "invalid_ohlc": 0,
+   "misaligned_timestamps": 0,
+   "missing_pct": 78.73,
+   "out_of_order_deliveries": 0,
+   "persisted_admission_id": "04044c85-6fba-4a82-9cae-b5bf7fd1e451",
+   "persisted_existing": false,
+   "persisted_status": "BLOCKED",
+   "readiness": "USAGE_GOVERNANCE_BLOCKED",
+   "reasons": [
+    "usage classification is COLLECTED_UNASSESSED, not verified/candidate"
+   ],
+   "status": "BLOCKED",
+   "subject_sha256": "406720716f73f45e1395ccc46405f0a515559070ae83d462ace23cc3ce6e846b",
+   "unique_candles": 442,
+   "window_classification": "NEW_UNTOUCHED",
+   "window_id": "ACCUM-E2E-2:PAXGUSDT:1m:1798561980:1798686660",
+   "zero_volume_pct": 100.0
+  },
+  "SOLUSDT": {
+   "duplicate_deliveries": 0,
+   "expected_bars": 2078,
+   "freshness_age_seconds": 1602,
+   "freshness_ok": false,
+   "incomplete_completed_candles": 0,
+   "invalid_ohlc": 0,
+   "misaligned_timestamps": 0,
+   "missing_pct": 78.83,
+   "out_of_order_deliveries": 0,
+   "persisted_admission_id": "52db164c-7e25-4784-be98-0754698f1038",
+   "persisted_existing": false,
+   "persisted_status": "BLOCKED",
+   "readiness": "USAGE_GOVERNANCE_BLOCKED",
+   "reasons": [
+    "usage classification is COLLECTED_UNASSESSED, not verified/candidate"
+   ],
+   "status": "BLOCKED",
+   "subject_sha256": "3acbb347946dca02d2e270ba208468b859ae7ec346dc551f0bcc315770f63acb",
+   "unique_candles": 440,
+   "window_classification": "NEW_UNTOUCHED",
+   "window_id": "ACCUM-E2E-2:SOLUSDT:1m:1798561980:1798686660",
+   "zero_volume_pct": 99.77
+  },
+  "XRPUSDT": {
+   "duplicate_deliveries": 0,
+   "expected_bars": 2078,
+   "freshness_age_seconds": 1608,
+   "freshness_ok": false,
+   "incomplete_completed_candles": 0,
+   "invalid_ohlc": 0,
+   "misaligned_timestamps": 0,
+   "missing_pct": 79.02,
+   "out_of_order_deliveries": 0,
+   "persisted_admission_id": "b273f7ea-9aa2-4677-8b2e-38d6ebb13bae",
+   "persisted_existing": false,
+   "persisted_status": "BLOCKED",
+   "readiness": "USAGE_GOVERNANCE_BLOCKED",
+   "reasons": [
+    "usage classification is COLLECTED_UNASSESSED, not verified/candidate"
+   ],
+   "status": "BLOCKED",
+   "subject_sha256": "0c5b1c654f0c38f1249802c71538fb57a00ac303f6c9368aeda90ca5a7cd30d6",
+   "unique_candles": 436,
+   "window_classification": "NEW_UNTOUCHED",
+   "window_id": "ACCUM-E2E-2:XRPUSDT:1m:1798561980:1798686660",
+   "zero_volume_pct": 100.0
+  }
+ }
+}

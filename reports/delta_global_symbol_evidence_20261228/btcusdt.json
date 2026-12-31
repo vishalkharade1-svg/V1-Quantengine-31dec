@@ -1,0 +1,885 @@
+{
+  "schema": "quantengine.delta-public-capture.v1",
+  "endpoint": "wss://public-socket.delta.exchange",
+  "symbol": "BTCUSDT",
+  "started_unix": 1798203876.864916,
+  "timeout_seconds": 1800.0,
+  "max_frames": 100000,
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "include_control_frames": true,
+  "frames": [
+    {
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798203878302651900,
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "BTCUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "BTCUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "classification": "control_or_unrequested"
+    },
+    {
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798203899812032500,
+      "frame": {
+        "c": 49927.0,
+        "cst": 1798203840000000,
+        "h": 49927.0,
+        "l": 49927.0,
+        "o": 49927.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798203840001001,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798203959885785000,
+      "frame": {
+        "c": 49927.0,
+        "cst": 1798203900000000,
+        "h": 49927.0,
+        "l": 49927.0,
+        "o": 49927.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798203900000964,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798204019802917400,
+      "frame": {
+        "c": 49927.0,
+        "cst": 1798203960000000,
+        "h": 49927.0,
+        "l": 49927.0,
+        "o": 49927.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798203960054933,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798204039886749800,
+      "frame": {
+        "p": "49797.5",
+        "r": "m",
+        "s": 4.0,
+        "sy": "BTCUSDT",
+        "t": 1798204039804036,
+        "ts": 1798204040003115,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798204039886749800,
+      "frame": {
+        "c": 49797.5,
+        "cst": 1798204020000000,
+        "h": 49797.5,
+        "l": 49797.5,
+        "o": 49797.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204039804036,
+        "type": "candlestick_1m",
+        "v": 4.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798204079811215800,
+      "frame": {
+        "c": 49797.5,
+        "cst": 1798204020000000,
+        "h": 49797.5,
+        "l": 49797.5,
+        "o": 49797.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204039804036,
+        "type": "candlestick_1m",
+        "v": 4.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 8,
+      "receipt_unix_ns": 1798204139807016800,
+      "frame": {
+        "c": 49797.5,
+        "cst": 1798204080000000,
+        "h": 49797.5,
+        "l": 49797.5,
+        "o": 49797.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204080001109,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 9,
+      "receipt_unix_ns": 1798204159806085800,
+      "frame": {
+        "p": "49671.0",
+        "r": "t",
+        "s": 64.0,
+        "sy": "BTCUSDT",
+        "t": 1798204159889660,
+        "ts": 1798204160002966,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 10,
+      "receipt_unix_ns": 1798204159806085800,
+      "frame": {
+        "c": 49671.0,
+        "cst": 1798204140000000,
+        "h": 49671.0,
+        "l": 49671.0,
+        "o": 49671.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204159889660,
+        "type": "candlestick_1m",
+        "v": 64.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 11,
+      "receipt_unix_ns": 1798204193328637100,
+      "frame": {
+        "p": "49625.5",
+        "r": "m",
+        "s": 32.0,
+        "sy": "BTCUSDT",
+        "t": 1798204193012641,
+        "ts": 1798204193502136,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 12,
+      "receipt_unix_ns": 1798204193328637100,
+      "frame": {
+        "p": "49626.0",
+        "r": "m",
+        "s": 37.0,
+        "sy": "BTCUSDT",
+        "t": 1798204193012514,
+        "ts": 1798204193502203,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 13,
+      "receipt_unix_ns": 1798204193328637100,
+      "frame": {
+        "c": 49625.5,
+        "cst": 1798204140000000,
+        "h": 49671.0,
+        "l": 49625.5,
+        "o": 49671.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204193012641,
+        "type": "candlestick_1m",
+        "v": 133.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 14,
+      "receipt_unix_ns": 1798204199808328900,
+      "frame": {
+        "c": 49625.5,
+        "cst": 1798204140000000,
+        "h": 49671.0,
+        "l": 49625.5,
+        "o": 49671.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204193012641,
+        "type": "candlestick_1m",
+        "v": 133.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 15,
+      "receipt_unix_ns": 1798204259809193900,
+      "frame": {
+        "c": 49625.5,
+        "cst": 1798204200000000,
+        "h": 49625.5,
+        "l": 49625.5,
+        "o": 49625.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204200000917,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 16,
+      "receipt_unix_ns": 1798204320457257000,
+      "frame": {
+        "c": 49625.5,
+        "cst": 1798204260000000,
+        "h": 49625.5,
+        "l": 49625.5,
+        "o": 49625.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204260001132,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 17,
+      "receipt_unix_ns": 1798204379815857500,
+      "frame": {
+        "c": 49625.5,
+        "cst": 1798204320000000,
+        "h": 49625.5,
+        "l": 49625.5,
+        "o": 49625.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204320049935,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 18,
+      "receipt_unix_ns": 1798204439827715900,
+      "frame": {
+        "c": 49625.5,
+        "cst": 1798204380000000,
+        "h": 49625.5,
+        "l": 49625.5,
+        "o": 49625.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204380002554,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 19,
+      "receipt_unix_ns": 1798204500448580700,
+      "frame": {
+        "c": 49625.5,
+        "cst": 1798204440000000,
+        "h": 49625.5,
+        "l": 49625.5,
+        "o": 49625.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204440001267,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 20,
+      "receipt_unix_ns": 1798204523341353400,
+      "frame": {
+        "p": "49535.0",
+        "r": "t",
+        "s": 19.0,
+        "sy": "BTCUSDT",
+        "t": 1798204523128447,
+        "ts": 1798204523503062,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 21,
+      "receipt_unix_ns": 1798204523341353400,
+      "frame": {
+        "c": 49535.0,
+        "cst": 1798204500000000,
+        "h": 49535.0,
+        "l": 49535.0,
+        "o": 49535.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204523128447,
+        "type": "candlestick_1m",
+        "v": 19.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 22,
+      "receipt_unix_ns": 1798204559824249500,
+      "frame": {
+        "c": 49535.0,
+        "cst": 1798204500000000,
+        "h": 49535.0,
+        "l": 49535.0,
+        "o": 49535.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204523128447,
+        "type": "candlestick_1m",
+        "v": 19.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 23,
+      "receipt_unix_ns": 1798204619832106000,
+      "frame": {
+        "c": 49535.0,
+        "cst": 1798204560000000,
+        "h": 49535.0,
+        "l": 49535.0,
+        "o": 49535.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204560000999,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 24,
+      "receipt_unix_ns": 1798204679876052700,
+      "frame": {
+        "c": 49535.0,
+        "cst": 1798204620000000,
+        "h": 49535.0,
+        "l": 49535.0,
+        "o": 49535.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204620000983,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 25,
+      "receipt_unix_ns": 1798204699831827300,
+      "frame": {
+        "p": "49452.5",
+        "r": "m",
+        "s": 240.0,
+        "sy": "BTCUSDT",
+        "t": 1798204699727259,
+        "ts": 1798204700003075,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 26,
+      "receipt_unix_ns": 1798204699831827300,
+      "frame": {
+        "c": 49452.5,
+        "cst": 1798204680000000,
+        "h": 49452.5,
+        "l": 49452.5,
+        "o": 49452.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204699727259,
+        "type": "candlestick_1m",
+        "v": 240.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 27,
+      "receipt_unix_ns": 1798204739825307400,
+      "frame": {
+        "c": 49452.5,
+        "cst": 1798204680000000,
+        "h": 49452.5,
+        "l": 49452.5,
+        "o": 49452.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204699727259,
+        "type": "candlestick_1m",
+        "v": 240.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 28,
+      "receipt_unix_ns": 1798204800472759300,
+      "frame": {
+        "c": 49452.5,
+        "cst": 1798204740000000,
+        "h": 49452.5,
+        "l": 49452.5,
+        "o": 49452.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204740001223,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 29,
+      "receipt_unix_ns": 1798204859845928500,
+      "frame": {
+        "c": 49452.5,
+        "cst": 1798204800000000,
+        "h": 49452.5,
+        "l": 49452.5,
+        "o": 49452.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204800646304,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 30,
+      "receipt_unix_ns": 1798204919891649900,
+      "frame": {
+        "c": 49452.5,
+        "cst": 1798204860000000,
+        "h": 49452.5,
+        "l": 49452.5,
+        "o": 49452.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204860001865,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 31,
+      "receipt_unix_ns": 1798204928101639900,
+      "frame": {
+        "p": "49556.0",
+        "r": "m",
+        "s": 35.0,
+        "sy": "BTCUSDT",
+        "t": 1798204927871761,
+        "ts": 1798204928003032,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 32,
+      "receipt_unix_ns": 1798204928101639900,
+      "frame": {
+        "c": 49556.0,
+        "cst": 1798204920000000,
+        "h": 49556.0,
+        "l": 49556.0,
+        "o": 49556.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204927871761,
+        "type": "candlestick_1m",
+        "v": 35.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 33,
+      "receipt_unix_ns": 1798204945823918000,
+      "frame": {
+        "p": "49522.0",
+        "r": "m",
+        "s": 13.0,
+        "sy": "BTCUSDT",
+        "t": 1798204945886091,
+        "ts": 1798204946003420,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 34,
+      "receipt_unix_ns": 1798204945823918000,
+      "frame": {
+        "c": 49522.0,
+        "cst": 1798204920000000,
+        "h": 49556.0,
+        "l": 49522.0,
+        "o": 49556.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204945886091,
+        "type": "candlestick_1m",
+        "v": 48.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 35,
+      "receipt_unix_ns": 1798204980051591900,
+      "frame": {
+        "c": 49522.0,
+        "cst": 1798204920000000,
+        "h": 49556.0,
+        "l": 49522.0,
+        "o": 49556.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204945886091,
+        "type": "candlestick_1m",
+        "v": 48.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 36,
+      "receipt_unix_ns": 1798205039877336200,
+      "frame": {
+        "c": 49522.0,
+        "cst": 1798204980000000,
+        "h": 49522.0,
+        "l": 49522.0,
+        "o": 49522.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798204980001073,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 37,
+      "receipt_unix_ns": 1798205100488619000,
+      "frame": {
+        "c": 49522.0,
+        "cst": 1798205040000000,
+        "h": 49522.0,
+        "l": 49522.0,
+        "o": 49522.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205040048892,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 38,
+      "receipt_unix_ns": 1798205159823931000,
+      "frame": {
+        "c": 49522.0,
+        "cst": 1798205100000000,
+        "h": 49522.0,
+        "l": 49522.0,
+        "o": 49522.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205100662934,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 39,
+      "receipt_unix_ns": 1798205207879044100,
+      "frame": {
+        "p": "49402.0",
+        "r": "m",
+        "s": 42.0,
+        "sy": "BTCUSDT",
+        "t": 1798205207563461,
+        "ts": 1798205208003153,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 40,
+      "receipt_unix_ns": 1798205207879044100,
+      "frame": {
+        "c": 49402.0,
+        "cst": 1798205160000000,
+        "h": 49402.0,
+        "l": 49402.0,
+        "o": 49402.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205207563461,
+        "type": "candlestick_1m",
+        "v": 42.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 41,
+      "receipt_unix_ns": 1798205219839381600,
+      "frame": {
+        "c": 49402.0,
+        "cst": 1798205160000000,
+        "h": 49402.0,
+        "l": 49402.0,
+        "o": 49402.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205207563461,
+        "type": "candlestick_1m",
+        "v": 42.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 42,
+      "receipt_unix_ns": 1798205279829237600,
+      "frame": {
+        "c": 49402.0,
+        "cst": 1798205220000000,
+        "h": 49402.0,
+        "l": 49402.0,
+        "o": 49402.0,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205220001895,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 43,
+      "receipt_unix_ns": 1798205303830121200,
+      "frame": {
+        "p": "49535.5",
+        "r": "m",
+        "s": 43.0,
+        "sy": "BTCUSDT",
+        "t": 1798205303628148,
+        "ts": 1798205304003319,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 44,
+      "receipt_unix_ns": 1798205303830121200,
+      "frame": {
+        "c": 49535.5,
+        "cst": 1798205280000000,
+        "h": 49535.5,
+        "l": 49535.5,
+        "o": 49535.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205303628148,
+        "type": "candlestick_1m",
+        "v": 43.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 45,
+      "receipt_unix_ns": 1798205340081515500,
+      "frame": {
+        "c": 49535.5,
+        "cst": 1798205280000000,
+        "h": 49535.5,
+        "l": 49535.5,
+        "o": 49535.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205303628148,
+        "type": "candlestick_1m",
+        "v": 43.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 46,
+      "receipt_unix_ns": 1798205400858220000,
+      "frame": {
+        "c": 49535.5,
+        "cst": 1798205340000000,
+        "h": 49535.5,
+        "l": 49535.5,
+        "o": 49535.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205340001147,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 47,
+      "receipt_unix_ns": 1798205451835040500,
+      "frame": {
+        "p": "49670.5",
+        "r": "m",
+        "s": 29.0,
+        "sy": "BTCUSDT",
+        "t": 1798205451730585,
+        "ts": 1798205452002478,
+        "type": "trades"
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 48,
+      "receipt_unix_ns": 1798205451835040500,
+      "frame": {
+        "c": 49670.5,
+        "cst": 1798205400000000,
+        "h": 49670.5,
+        "l": 49670.5,
+        "o": 49670.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205451730585,
+        "type": "candlestick_1m",
+        "v": 29.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 49,
+      "receipt_unix_ns": 1798205459835987200,
+      "frame": {
+        "c": 49670.5,
+        "cst": 1798205400000000,
+        "h": 49670.5,
+        "l": 49670.5,
+        "o": 49670.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205451730585,
+        "type": "candlestick_1m",
+        "v": 29.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 50,
+      "receipt_unix_ns": 1798205519835362100,
+      "frame": {
+        "c": 49670.5,
+        "cst": 1798205460000000,
+        "h": 49670.5,
+        "l": 49670.5,
+        "o": 49670.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205460001573,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 51,
+      "receipt_unix_ns": 1798205579884601600,
+      "frame": {
+        "c": 49670.5,
+        "cst": 1798205520000000,
+        "h": 49670.5,
+        "l": 49670.5,
+        "o": 49670.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205520003237,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 52,
+      "receipt_unix_ns": 1798205639844758200,
+      "frame": {
+        "c": 49670.5,
+        "cst": 1798205580000000,
+        "h": 49670.5,
+        "l": 49670.5,
+        "o": 49670.5,
+        "res": "1m",
+        "sy": "BTCUSDT",
+        "ts": 1798205580051737,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    }
+  ],
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions",
+    "trades"
+  ],
+  "control_frames": 1,
+  "malformed_frames": 0,
+  "capture_complete": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "content_identity": "c3df9e2c57ed9a31af4a733fa33720b40cbb5c54e8af3d91cc803b2d79bf3ac4"
+}

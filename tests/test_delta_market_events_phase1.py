@@ -28,6 +28,34 @@ class TestDeltaTradeNormalization(unittest.TestCase):
         self.assertIsNone(event.aggressor_side)
         self.assertEqual(event.provenance.provider_publish_timestamp, MICROSECONDS + 5)
 
+    def test_nanosecond_publish_timestamps_preserve_submicrosecond_order(self):
+        nanoseconds = 1_775_814_834_503_627_120
+        first = normalize_trade_frame({
+            "type": "trades", "p": "72141.5", "r": "m", "s": 1.0,
+            "sy": "BTCUSD", "t": str(nanoseconds),
+            "ts": str(nanoseconds + 1),
+        }, receipt_timestamp=nanoseconds + 2)
+        second = normalize_trade_frame({
+            "type": "trades", "p": "72141.5", "r": "m", "s": 1.0,
+            "sy": "BTCUSD", "t": str(nanoseconds),
+            "ts": str(nanoseconds + 2),
+        }, receipt_timestamp=nanoseconds + 3)
+        self.assertEqual(
+            first.provenance.provider_publish_timestamp, nanoseconds + 1)
+        self.assertEqual(
+            second.provenance.provider_publish_timestamp, nanoseconds + 2)
+        self.assertLess(
+            first.provenance.provider_publish_timestamp,
+            second.provenance.provider_publish_timestamp,
+        )
+
+    def test_fractional_publish_timestamp_is_rejected(self):
+        with self.assertRaisesRegex(InvalidMarketFrame, "publish timestamp is invalid"):
+            normalize_trade_frame({
+                "type": "trades", "p": "72141.5", "r": "m", "s": 1.0,
+                "sy": "BTCUSD", "t": MICROSECONDS, "ts": "1775814834.5",
+            }, receipt_timestamp=MICROSECONDS + 9)
+
     def test_invalid_trade_is_rejected_not_defaulted(self):
         with self.assertRaises(InvalidMarketFrame):
             normalize_trade_frame({
@@ -48,6 +76,20 @@ class TestDeltaCandleNormalization(unittest.TestCase):
         self.assertFalse(event.closed)
         self.assertEqual(event.candle_start_timestamp, 1_775_814_834)
         self.assertEqual(event.provenance.provider_publish_timestamp, MICROSECONDS + 9)
+
+    def test_zero_volume_is_venue_reported_not_missing(self):
+        event = normalize_candlestick_frame({
+            "type": "candlestick_1m", "c": 71748.0, "h": 71751.5,
+            "l": 71737.0, "o": 71737.0, "res": "1m", "sy": "BTCUSD",
+            "ts": MICROSECONDS + 9, "cst": MICROSECONDS, "v": 0,
+        }, receipt_timestamp=MICROSECONDS + 1)
+        self.assertEqual(event.volume, 0.0)
+        with self.assertRaises(InvalidMarketFrame):
+            normalize_candlestick_frame({
+                "type": "candlestick_1m", "c": 71748.0, "h": 71751.5,
+                "l": 71737.0, "o": 71737.0, "res": "1m", "sy": "BTCUSD",
+                "ts": MICROSECONDS + 9, "cst": MICROSECONDS, "v": -1,
+            }, receipt_timestamp=MICROSECONDS + 1)
 
     def test_mark_candle_missing_volume_is_unavailable_not_zero(self):
         event = normalize_candlestick_frame({

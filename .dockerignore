@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+!.env.example
+*.key
+*.secret
+__pycache__
+*.pyc
+.pytest_cache
+dist
+data/history/*.jsonl
+node_modules
+LOCALAPPDATA
+reports/*.json
+logs
+*.log

@@ -67,7 +67,7 @@ class CandleSessionGate:
         if not self.connected:
             self.rejected += 1
             return SessionGateDecision(False, False, "socket is not connected")
-        if not isinstance(start, int) or start <= 0:
+        if isinstance(start, bool) or not isinstance(start, int) or start <= 0:
             self.rejected += 1
             return SessionGateDecision(False, False, "candle start is unavailable")
         baseline = self._baseline_start

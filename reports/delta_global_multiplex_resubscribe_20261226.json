@@ -1,0 +1,75 @@
+{
+  "endpoint": "wss://public-socket.delta.exchange",
+  "started_utc": "2026-12-25T11:14:42.009765+00:00",
+  "requested_seconds": 75,
+  "elapsed_seconds": 75.22,
+  "subscription_echo_observed": true,
+  "frame_types": {
+    "subscriptions": 1,
+    "candlestick_1m": 6
+  },
+  "error_type": null,
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "candle_frames": 1,
+      "unique_starts": 1,
+      "first_start": 1798197240,
+      "last_start": 1798197240,
+      "last_received_at": 1798197299,
+      "consecutive_rollovers": 0,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "candle_frames": 1,
+      "unique_starts": 1,
+      "first_start": 1798197240,
+      "last_start": 1798197240,
+      "last_received_at": 1798197299,
+      "consecutive_rollovers": 0,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "candle_frames": 1,
+      "unique_starts": 1,
+      "first_start": 1798197240,
+      "last_start": 1798197240,
+      "last_received_at": 1798197299,
+      "consecutive_rollovers": 0,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "candle_frames": 1,
+      "unique_starts": 1,
+      "first_start": 1798197240,
+      "last_start": 1798197240,
+      "last_received_at": 1798197300,
+      "consecutive_rollovers": 0,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "SOLUSDT",
+      "candle_frames": 1,
+      "unique_starts": 1,
+      "first_start": 1798197240,
+      "last_start": 1798197240,
+      "last_received_at": 1798197299,
+      "consecutive_rollovers": 0,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "XRPUSDT",
+      "candle_frames": 1,
+      "unique_starts": 1,
+      "first_start": 1798197240,
+      "last_start": 1798197240,
+      "last_received_at": 1798197300,
+      "consecutive_rollovers": 0,
+      "nonminute_steps": 0
+    }
+  ],
+  "scope": "isolated public socket diagnostic; no PAPER delivery"
+}

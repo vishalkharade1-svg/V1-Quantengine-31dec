@@ -1,0 +1,560 @@
+{
+  "schema": "quantengine.delta-public-capture.v1",
+  "endpoint": "wss://public-socket.delta.exchange",
+  "symbol": "DOGEUSDT",
+  "started_unix": 1798203876.864916,
+  "timeout_seconds": 1800.0,
+  "max_frames": 100000,
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "include_control_frames": true,
+  "frames": [
+    {
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798203878240155100,
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "DOGEUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "DOGEUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "classification": "control_or_unrequested"
+    },
+    {
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798203900960154800,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798203840000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798203840001146,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798203959856429500,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798203900000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798203901158540,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798204019802917400,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798203960000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798203960044843,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798204079811215800,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204020000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204020001191,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798204139838264800,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204080000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204080001776,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798204199792750700,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204140000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204140046370,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 8,
+      "receipt_unix_ns": 1798204259809193900,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204200000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204200002598,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 9,
+      "receipt_unix_ns": 1798204319848634900,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204260000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204260001083,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 10,
+      "receipt_unix_ns": 1798204379815857500,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204320000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204320044654,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 11,
+      "receipt_unix_ns": 1798204439812140100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204380000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204380001680,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 12,
+      "receipt_unix_ns": 1798204499885052100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204440000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204440001152,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 13,
+      "receipt_unix_ns": 1798204559808582000,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204500000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204500087136,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 14,
+      "receipt_unix_ns": 1798204619816483100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204560000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204560001091,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 15,
+      "receipt_unix_ns": 1798204679844821000,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204620000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204620001969,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 16,
+      "receipt_unix_ns": 1798204739823492100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204680000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204680045985,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 17,
+      "receipt_unix_ns": 1798204799798698100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204740000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204740001062,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 18,
+      "receipt_unix_ns": 1798204860492827100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204800000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204800001118,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 19,
+      "receipt_unix_ns": 1798204919891649900,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204860000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204860001659,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 20,
+      "receipt_unix_ns": 1798204980067095100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204920000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204920001079,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 21,
+      "receipt_unix_ns": 1798205039814885800,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798204980000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798204980001231,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 22,
+      "receipt_unix_ns": 1798205099850311300,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205040000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205040001972,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 23,
+      "receipt_unix_ns": 1798205159808305500,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205100000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205100047081,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 24,
+      "receipt_unix_ns": 1798205219870672500,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205160000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205160000892,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 25,
+      "receipt_unix_ns": 1798205279829237600,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205220000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205220001432,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 26,
+      "receipt_unix_ns": 1798205340066001900,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205280000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205280000950,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 27,
+      "receipt_unix_ns": 1798205400332232400,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205340000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205340001124,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 28,
+      "receipt_unix_ns": 1798205459804781600,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205400000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205400085463,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 29,
+      "receipt_unix_ns": 1798205519835362100,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205460000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205460001758,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 30,
+      "receipt_unix_ns": 1798205579853398000,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205520000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205520001798,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 31,
+      "receipt_unix_ns": 1798205639844758200,
+      "frame": {
+        "c": 0.05117,
+        "cst": 1798205580000000,
+        "h": 0.05117,
+        "l": 0.05117,
+        "o": 0.05117,
+        "res": "1m",
+        "sy": "DOGEUSDT",
+        "ts": 1798205580045352,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    }
+  ],
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "control_frames": 1,
+  "malformed_frames": 0,
+  "capture_complete": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "content_identity": "7e0553fc605e9ecfa5c5b20c6b3b2edcc735e1b246411878094ef6359cb3852a"
+}

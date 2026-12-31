@@ -1,7 +1,9 @@
 """Phase 462: scale option Greeks to signed lots and contract multipliers."""
+from dataclasses import replace
 import pytest
 
 from core.options import calculate_option_valuation, scale_option_position
+from core.options.black_scholes import OptionValuation
 
 
 def _valuation():
@@ -71,3 +73,29 @@ def test_invalid_contract_exposure_inputs_are_rejected(kwargs):
     values.update(kwargs)
     with pytest.raises(ValueError):
         scale_option_position(_valuation(), **values)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("fair_value", float("nan")),
+        ("delta", float("inf")),
+        ("gamma", float("nan")),
+        ("vega", float("-inf")),
+        ("theta_per_day", True),
+    ],
+)
+def test_non_finite_or_boolean_valuation_fields_are_rejected(field, value):
+    forged = replace(_valuation(), **{field: value})
+    with pytest.raises(ValueError, match="valuation"):
+        scale_option_position(
+            forged, spot=22500, signed_contracts=1, lot_size=25,
+        )
+
+
+def test_scaled_exposure_rejects_overflow_sized_position():
+    with pytest.raises(ValueError, match="finite numeric domain"):
+        scale_option_position(
+            _valuation(), spot=22500, signed_contracts=10**1000,
+            lot_size=25,
+        )

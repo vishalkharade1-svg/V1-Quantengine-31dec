@@ -62,3 +62,49 @@ Candidate IDs are deterministic over session, instrument, and decision time.
 The package imports no execution, broker, risk, or live-order modules. It
 cannot place/cancel orders. The wider QuantEngine release posture remains
 HOLD / NOT_PRODUCTION_READY and strategy edge remains NOT_ESTABLISHED.
+
+### Post-horizon label calculator
+
+`core/research/expiry_squeeze/labels.py` now provides a deterministic offline
+calculator for 1/3/5/10/15/30-minute option premium path labels. It requires an
+explicit `as_of` timestamp past each horizon, matches the full contract
+identity, preserves candidate state, and marks missing minute candles
+INCOMPLETE. It reports forward return, premium multiple, MAE/MFE and
+time-to-extreme, along with hashes for the exact candidate and observed candle
+events; it does not invent an R unit or stop/target touches. The optional
+`persist_elapsed_future_path_labels` operation appends separate hash-chained
+OUTCOME_LABEL events and skips candidate/horizon pairs already present in its
+verified input event set. Labels remain excluded from candidate and decision
+logic. Fixture tests prove horizon gating, incomplete paths, source-event
+linkage, and future-path causality only. No genuine BSE/NSE option session has
+been captured or labeled.
+
+## Current-state review and bounded next implementation (2026-11-23)
+
+This Phase 208 document remains the canonical recorder specification and implementation note; it is extended here rather than duplicated into a parallel `SENSEX_EXPIRY_SQUEEZE_RECORDER_SPEC.md`. Current repository inspection found only the journal foundation in `core/research/expiry_squeeze/recorder.py`. There is no configured BSE/NSE option-data provider, dynamic contract discovery adapter, derived feature/candle pipeline, or outcome-label generator. `python -m pytest tests/test_expiry_squeeze_recorder.py -q` completed with **10 passed** in 7.41 seconds on Windows / CPython 3.12.10. That test result validates only the current journal behavior.
+
+### Provider-neutral collection contract
+
+Any future adapter must supply stable contract identity rather than display-name-only identity. Universe discovery must start from an explicitly supplied SENSEX expiry, then preserve each eligible CE/PE contract's exchange, underlying, expiry, strike, right, provider instrument identifier, lot/tick metadata when available, and source identity. Candidate premium bands and strike count (including the previously suggested 10–20 strikes and ₹0.50–₹15 observation range) are research configuration examples, not hard-coded filters or trade rules. Every include/exclude decision records timestamp, contract identity, reason, and missing metadata.
+
+The event payload should preserve source-supported raw values separately from derived values. Option observations include source and receive timestamps, contract identity, OHLCV, trade count, VWAP, data-quality status, and any available bid/ask/size/trade-side/depth fields. Chain snapshots include expiry, strike, CE/PE, LTP, bid/ask, volume, OI/change, IV/Greeks, moneyness/distance, and time-to-expiry only when supplied. Index events retain the same timestamp/source discipline for SENSEX OHLCV, ATR, VWAP, RSI, volatility, ranges and trend/context fields. Missing or unsupported data is explicitly absent/unknown; never synthesize microstructure fields.
+
+### Time and 4-minute aggregation
+
+Retain exchange time and receive time with timezone provenance, sequence/event IDs when supplied, and explicit duplicate/out-of-order/stale/incomplete quality states. Derived bars must be deterministic from raw completed observations, using an explicit timezone and session anchor; incomplete bars and gaps remain visible. No future fill, interpolation, or label may feed a decision-time feature.
+
+The previously stated volume comparison requires **101 completed 4-minute bars** (the current bar plus the preceding 100, if that is the selected formula): 404 minutes. BSE's published continuous T+1 session is 09:15–15:30 IST (375 minutes) in the [Equity Segment Master Circular](https://www.bseindia.com/markets/MarketInfo/DownloadAttach.aspx?attachedId=8a7fec3a-95bc-4bd2-82de-76e2a84e2915&id=20250429-51). Thus 101 full 4-minute bars cannot be collected wholly inside one regular session. A session-history decision is now recorded in [the versioned decision record](../production/EXPIRY_SQUEEZE_SESSION_BOUNDARY_OWNER_DECISION.md): preserve 101 bars and permit explicitly source-tagged prior-session bars, with a seven-day cap and strict within-session cadence. `select_completed_101_bar_window` implements and fixture-tests only this history-window check. It is not yet integrated into normalized bar aggregation, feature computation, or volume-dryness evaluation. The source must provide trustworthy session IDs; holidays and overnight gaps are not inferred from timestamps.
+
+### Feature and candidate records
+
+After the upstream timestamp/identity/data-quality checks, a causal feature stage may derive 4-minute bars, volume baseline/dryness, compression, squeeze, EMA20/44 relationship, breakout/volume burst, option liquidity/spread, and SENSEX confirmation. The formulas, thresholds, lookbacks, price source, and bar-close timing must be versioned research configuration; none is promoted to an execution rule by this document. Evaluate gates in deterministic order and persist both every eligible candidate and every rejection with reasons and the exact decision-time feature snapshot. The ₹8.90 observation and 71400 PE example are never hard-coded identifiers or fills.
+
+### Future-derived labels and offline replay
+
+Labels for 1/3/5/10/15/30-minute horizons, forward return, MAE/MFE, maximum multiple/R, time-to-extreme, target/stop touches, completeness and validity are separate future-derived records emitted only after each horizon has elapsed. They are unavailable to the original candidate decision logic. Offline replay reads verified stored observations in original arrival order and must not invoke a broker, order registry, risk engine, or execution adapter. Replay output must identify the input journal digest/session, pipeline/config version, and any rejected/incomplete event sequence. It is not a backtest or performance result.
+
+### Bounded implementation status and acceptance
+
+The provider-neutral normalized-event protocol and read-only, integrity-checked offline journal replay path are implemented. A deterministic one-minute-to-four-minute option-candle aggregator requires explicit session-open/session-close anchors, session IDs, source IDs and provenance labels; partial buckets are dropped with reasons, source event hashes are retained, and `JournalReplaySource.prepare_causal_101_bar_window` composes it with the selected cross-session policy after verifying the complete journal. `evaluate_expiry_squeeze_features` now computes descriptive 30-bar high-low range as a percent of mean close, current volume divided by the preceding 100-bar mean, and causal EMA20/44. Premium, compression, volume, spread and underlying-direction gates require a complete caller-supplied research configuration; there are no implicit thresholds. Configured missing spread or same-timestamp index evidence is retained as a rejection. `JournalReplaySource.evaluate_instrument_candidate` exposes the read-only evaluation, and `ExpirySqueezeRecorder.record_feature_evaluation` persists eligible and rejected observations with configuration and source-event hashes and `action_authorized=false`. These are generic configured research observations, not a calibrated strategy rule, and remain based on unverified imported input when that is the input provenance. No authenticated provider, dynamic universe, workstation feature endpoint, or genuine session is present.
+
+Acceptance for this bounded increment: deterministic replay preserves exact sequence and payload; corrupt/truncated/unsupported journals fail before any replay event is delivered; missing paths are not created; repeated replay gives the same event stream; journal inputs are not modified; the replay package imports no broker/execution authority; and the existing 10 recorder assertions remain unchanged and pass. The current hash chain detects accidental or partial modification but is not a signed adversarial-tamper proof. Source/provider authenticity and cross-session hypothesis semantics remain unresolved.

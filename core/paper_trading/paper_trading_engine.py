@@ -39,21 +39,32 @@ Execution" path that Replay, Paper and Live all share.
 """
 
 from config import risk_settings
+from copy import deepcopy
 
 from core.backtesting.trade_simulator import TradeSimulator
 from core.common.logging_config import get_logger
 from core.events.candle_event import CandleEvent
 from core.events.event_types import EventType
-from core.execution.order_registry import PENDING, FILLED
+from core.execution.order_registry import (
+    PENDING, FILLED, NEW, REJECTED, CANCELLED, EXPIRED, INVALIDATED,
+)
+from core.paper_trading.paper_read_views import (
+    PaperLifecycleStoreReadView,
+    PaperPipelineReadView,
+    PaperSimulatorReadView,
+    trade_registry_snapshot,
+)
 from core.backtesting.accounting import (
     directional_geometry_ok,
     order_rr,
     risk_reward_allowed,
 )
 from core.risk.account import Account
+from core.risk.paper_rr_floor import paper_reward_risk_floor_allowed
 from core.risk.account_state import AccountState
 from core.risk.risk_engine import kill_switch_active
-from core.risk.costs import paper_cost_profile
+from core.risk.costs import paper_cost_profile, paper_profile_name
+from core.risk.trading_policy import trading_policy_manager
 
 import json
 import math
@@ -130,11 +141,32 @@ class PaperTradingEngine:
         fill_slippage_bps=0.0,
         mark_to_market=False,
         state_path=None,
+        lifecycle_store_path=None,
     ):
 
-        self.pipeline = pipeline
+        self._pipeline = pipeline
 
         self.event_bus = event_bus
+
+        if lifecycle_store_path is None:
+            raise ValueError(
+                "persistent PAPER execution requires the authoritative fenced lifecycle store"
+            )
+
+        if lifecycle_store_path is not None and (state_path is not None or simulator is not None):
+            raise ValueError(
+                "PAPER lifecycle engine must own its simulator and sole persistence source"
+            )
+        if lifecycle_store_path is None and state_path is not None:
+            raise ValueError(
+                "legacy JSON state is unsupported for persistent PAPER execution"
+            )
+        if (lifecycle_store_path is None and simulator is not None and
+                getattr(simulator, "state_path", None) is not None):
+            raise ValueError(
+                "TradeSimulator JSON persistence cannot establish linked PAPER policy provenance; "
+                "configure lifecycle_store_path"
+            )
 
         if simulator is not None:
             if state_path is not None and getattr(simulator, "state_path", None) is not None:
@@ -142,9 +174,9 @@ class PaperTradingEngine:
                     "PaperTradingEngine state_path and simulator.state_path "
                     "cannot both be configured"
                 )
-            self.simulator = simulator
+            self._simulator = simulator
         else:
-            self.simulator = TradeSimulator(
+            self._simulator = TradeSimulator(
                 tick_size=risk_settings.ECONOMIC_TICK_SIZE,
             )
 
@@ -154,13 +186,8 @@ class PaperTradingEngine:
             else risk_settings.STARTING_BALANCE
         )
 
-        self.account = (
-            account
-            if account is not None
-            else Account(
-                starting_balance=self._starting_balance
-            )
-        )
+        self._account = (deepcopy(account) if account is not None else
+                         Account(starting_balance=self._starting_balance))
 
         self.fill_slippage_bps = float(fill_slippage_bps or 0.0)
 
@@ -170,8 +197,44 @@ class PaperTradingEngine:
 
         self.state_path = Path(state_path) if state_path is not None else None
         self._state_lock = RLock()
-        if self.state_path is not None:
-            self._load_state()
+        self._run_lock = RLock()
+        self._lifecycle_store = None
+        self._active_candle_id = None
+        self._active_decision_id = None
+        self._halted_reason = None
+        self._capture_unavailable = False
+        self._closed = False
+        if lifecycle_store_path is not None:
+            from core.paper_trading.paper_lifecycle_store import PaperLifecycleStore
+            self._lifecycle_store = PaperLifecycleStore(lifecycle_store_path)
+            try:
+                stored = self._lifecycle_store.load_state()
+                if stored is not None:
+                    raw_account = stored["account"]
+                    allowed = {f.name for f in dataclass_fields(AccountState)}
+                    if set(raw_account) - allowed:
+                        raise ValueError("PAPER lifecycle account contains unsupported fields")
+                    restored_account = AccountState(**raw_account)
+                    for field_name in (
+                        "starting_balance", "balance", "equity", "free_margin",
+                        "realized_pnl", "daily_pnl", "weekly_pnl", "monthly_pnl",
+                        "peak_equity", "drawdown", "drawdown_percent", "max_drawdown",
+                    ):
+                        if not math.isfinite(float(getattr(restored_account, field_name))):
+                            raise ValueError("PAPER lifecycle account has a non-finite field")
+                    if restored_account.starting_balance <= 0 or restored_account.balance < 0:
+                        raise ValueError("PAPER lifecycle account balances are invalid")
+                    self._account.state = restored_account
+                    self._starting_balance = self._account.state.starting_balance
+                    self.total_bars = stored["total_bars"]
+                    if stored["trade"] is not None:
+                        self._simulator.restore_trade_state(stored["trade"])
+                if self.state_path is not None:
+                    self._load_state()
+            except BaseException:
+                self._lifecycle_store.close()
+                self._lifecycle_store = None
+                raise
 
     # ==================================================
     # Durable paper state (open trade + account + bars)
@@ -202,17 +265,26 @@ class PaperTradingEngine:
                     raise ValueError("non-finite account state field %s" % field)
             if state.starting_balance <= 0 or state.balance < 0:
                 raise ValueError("invalid account balances in paper state")
-            self.account.state = state
+            self._account.state = state
             self._starting_balance = state.starting_balance
             raw_trade = payload.get("trade")
             if raw_trade is not None:
-                self.simulator.restore_trade_state(raw_trade)
-            elif self.simulator.current_trade is not None:
-                self.simulator.current_trade = None
+                if not isinstance(raw_trade, dict):
+                    raise ValueError(
+                        "persisted Trade is malformed; operator resolution required"
+                    )
+                raise ValueError(
+                    "JSON PAPER state cannot establish linked policy provenance; "
+                    "operator resolution required"
+                )
+            elif self._simulator.current_trade is not None:
+                self._simulator.current_trade = None
         except Exception as exc:  # noqa: BLE001 (fail closed)
             raise ValueError("invalid paper state: %s" % exc) from exc
 
     def _persist_state(self):
+        if self._lifecycle_store is not None:
+            return
         if self.state_path is None:
             return
         with self._state_lock:
@@ -220,8 +292,8 @@ class PaperTradingEngine:
             payload = {
                 "schema": _PAPER_STATE_SCHEMA,
                 "total_bars": int(self.total_bars),
-                "account": asdict(self.account.state),
-                "trade": self.simulator.export_trade_state(),
+                "account": asdict(self._account.state),
+                "trade": self._simulator.export_trade_state(),
             }
             data = json.dumps(payload, sort_keys=True, indent=2) + "\n"
             fd, name = mkstemp(prefix="paper_state.", suffix=".tmp",
@@ -243,15 +315,21 @@ class PaperTradingEngine:
 
     def reset(self):
 
+        if self._lifecycle_store is not None:
+            raise RuntimeError(
+                "reset is unavailable with an authoritative PAPER lifecycle store; "
+                "operator reconciliation is required"
+            )
+
         self.total_bars = 0
 
-        self.pipeline.reset()
+        self._pipeline.reset()
 
-        self.simulator.reset()
+        self._simulator.reset()
 
         # Phase 11B: reset IN PLACE (identity preserved --
         # see Backtester.reset).
-        self.account.reset(self._starting_balance)
+        self._account.reset(self._starting_balance)
 
         self._persist_state()
 
@@ -279,14 +357,100 @@ class PaperTradingEngine:
     # --------------------------------------------------
 
     def run_candle(self, candle):
+        # Serialize PAPER candle lifecycles so two callers cannot race
+        # through decisions against different captured policy versions.
+        with self._run_lock:
+            # Recheck after acquiring the lifecycle lock. Otherwise close()
+            # could release the writer between this check and the candle run.
+            if self._closed:
+                raise RuntimeError("PAPER engine is closed and cannot accept more candles")
+            return self._run_candle(candle)
 
-        context = self.pipeline.context
+    def _run_candle(self, candle):
+
+        if self._halted_reason:
+            raise RuntimeError(
+                "PAPER lifecycle is unresolved and requires operator resolution: "
+                + self._halted_reason
+            )
+        if self._lifecycle_store is not None and getattr(self._simulator, "state_path", None) is not None:
+            self._halted_reason = "competing_simulator_persistence_source"
+            raise RuntimeError("PAPER lifecycle has a competing simulator persistence source")
+
+        context = self._pipeline.context
+        current_trade = self._simulator.current_trade
+        if current_trade is not None:
+            try:
+                from core.setup.strategy_key import resolve_strategy_id
+                resolve_strategy_id(
+                    getattr(current_trade, "strategy_id", None),
+                    getattr(context, "strategy_id", None),
+                )
+            except (TypeError, ValueError) as exc:
+                self._halted_reason = "open_trade_strategy_identity_mismatch"
+                raise RuntimeError(
+                    "PAPER open Trade identity differs from pipeline identity"
+                ) from exc
 
         # ---------------------------------------------
         # New pipeline cycle (mirrors Backtester.run)
         # ---------------------------------------------
 
         context.reset_cycle()
+        try:
+            policy_capture = trading_policy_manager().capture(
+                str(getattr(context, "strategy_id", "") or ""),
+                getattr(candle, "symbol", None) or getattr(context.market, "symbol", None),
+                getattr(candle, "timeframe", None) or getattr(context.market, "timeframe", None),
+            )
+        except ValueError:
+            # Entry policy not configured (definition missing, not
+            # PAPER_READY, or out of scope): entries stay fail-closed
+            # (decision policy resolves to None downstream and no
+            # lifecycle persistence begins), but candle processing
+            # continues and recovery is automatic once the operator
+            # configures the strategy. Mirrors PaperRuntimeLifecycle.
+            policy_capture = None
+            self._capture_unavailable = True
+            self._active_candle_id = None
+        else:
+            self._capture_unavailable = False
+        context.policy_capture = policy_capture
+        captured_paper_costs = paper_cost_profile()
+        context.paper_cost_capture = captured_paper_costs
+        if self._lifecycle_store is not None and policy_capture is not None:
+            from dataclasses import asdict as _asdict
+            from core.risk.risk_engine import kill_switch_active
+            symbol = str(getattr(candle, "symbol", None) or context.market.symbol or "")
+            bar_key = str(getattr(candle, "timestamp", ""))
+            self._active_candle_id = self._lifecycle_store.begin_candle(
+                bar_key=bar_key,
+                policy_state={"capture_id": policy_capture.capture_id,
+                          "strategy_id": policy_capture.strategy_id,
+                          "strategy_version": policy_capture.strategy_version,
+                          "policy_version": policy_capture.policy_version,
+                          "metadata_version": policy_capture.metadata_version,
+                          "symbol": policy_capture.symbol,
+                              "values": _asdict(policy_capture.policy)},
+                execution_gate={
+                    "paper_mode": True,
+                    "kill_switch_active": bool(kill_switch_active(self._account.state)),
+                    "trading_enabled": bool(getattr(self._account.state, "trading_enabled", True)),
+                },
+                decision_context={
+                    "symbol": symbol,
+                    "timeframe": str(getattr(candle, "timeframe", "") or ""),
+                    "timestamp": str(getattr(candle, "timestamp", "")),
+                    "fill_slippage_bps": self.fill_slippage_bps,
+                    "mark_to_market": self.mark_to_market,
+                    "paper_cost_profile": {
+                        "name": paper_profile_name(),
+                        "per_trade": float(captured_paper_costs.per_trade),
+                        "rate": float(captured_paper_costs.rate),
+                        "slippage_bps": float(captured_paper_costs.slippage_bps),
+                    },
+                },
+            )
 
         # ---------------------------------------------
         # Update market state
@@ -321,7 +485,7 @@ class PaperTradingEngine:
         # AccountState.
         # ---------------------------------------------
 
-        context.account = self.account.state
+        context.account = self._account.state
 
         # ---------------------------------------------
         # Drive the institutional pipeline EXPLICITLY.
@@ -333,31 +497,68 @@ class PaperTradingEngine:
         # it does not depend on callback subscription order.
         # ---------------------------------------------
 
-        self.pipeline.on_candle(
-            CandleEvent(
-                candle=candle,
-                symbol=context.market.symbol,
-                timeframe=context.market.timeframe,
+        try:
+            self._pipeline.on_candle(
+                CandleEvent(
+                    candle=candle,
+                    symbol=context.market.symbol,
+                    timeframe=context.market.timeframe,
+                )
             )
-        )
 
         # ---------------------------------------------
         # Execute simulated paper fills
         # ---------------------------------------------
 
-        self._execute_signal(candle)
+            self._execute_signal(candle)
+            if self._halted_reason:
+                raise RuntimeError(
+                    "PAPER lifecycle is unresolved and requires operator resolution: "
+                    + self._halted_reason
+                )
 
-        before = self.simulator.registry.count()
+            before = self._simulator.registry.count()
 
-        self.simulator.update(candle)
+            self._simulator.update(candle)
 
-        self._book_closed_trades(before)
+            closed_trades = self._book_closed_trades(before)
 
-        self._mark_to_market(candle)
+            self._mark_to_market(candle)
 
-        self.total_bars += 1
+            self.total_bars += 1
 
-        self._persist_state()
+            if self._lifecycle_store is not None:
+                if self._active_candle_id is not None:
+                    self._lifecycle_store.finish_candle(
+                        candle_id=self._active_candle_id,
+                        total_bars=self.total_bars,
+                        account=__import__("dataclasses").asdict(self._account.state),
+                        open_trade=self._simulator.export_trade_state(),
+                        closed_trades=[__import__("dataclasses").asdict(t) for t in closed_trades],
+                    )
+                    self._active_candle_id = None
+            else:
+                self._persist_state()
+        except BaseException:
+            self._halted_reason = self._halted_reason or "exception_during_candle_lifecycle"
+            if self._lifecycle_store is not None and self._active_decision_id is not None:
+                try:
+                    self._lifecycle_store.finish_order(
+                        decision_id=self._active_decision_id,
+                        status="UNRESOLVED",
+                        reason="exception_during_same_candle_attempt",
+                    )
+                except Exception:
+                    pass
+            if self._lifecycle_store is not None and self._active_candle_id is not None:
+                try:
+                    self._lifecycle_store.mark_candle_unresolved(
+                        candle_id=self._active_candle_id,
+                        reason=self._halted_reason,
+                    )
+                except Exception:
+                    pass
+            raise
 
     # ==================================================
     # Signal -> Fill
@@ -365,10 +566,16 @@ class PaperTradingEngine:
 
     def _execute_signal(self, candle):
 
-        if self.simulator.current_trade is not None:
+        if self._halted_reason:
+            raise RuntimeError(
+                "PAPER lifecycle is unresolved and requires operator resolution: "
+                + self._halted_reason
+            )
+
+        if self._simulator.current_trade is not None:
             return
 
-        context = self.pipeline.context
+        context = self._pipeline.context
 
         # The risk-validated order takes precedence over the
         # raw setup. When no RiskEngine produced an order this
@@ -391,6 +598,78 @@ class PaperTradingEngine:
         if order is None:
             return
 
+        order_registry = getattr(context, "order_registry", None)
+        order_id = str(getattr(order, "order_id", "") or "")
+        if not order_id:
+            # Unregistered execution-signal candidate: RiskEngine ran
+            # this candle and created no registered order (refusal).
+            # Normal outcome -- never fillable, never a lifecycle halt.
+            # (Genuine-replay finding, candle 743 of BTCUSDT 1m
+            # 2026-12-15 window: first RiskEngine-rejected candidate.)
+            return
+        if order_registry is not None and order_id:
+            registered = order_registry.get(order_id)
+            if registered is None:
+                self._mark_paper_unresolved(order, "ORDER_REGISTRY_REFERENCE_MISSING")
+                return
+            # The registry-owned intent is the lifecycle authority. Any
+            # transformed view is only an execution adapter, never a second
+            # mutable source of order state.
+            order = registered
+
+        status = str(getattr(order, "status", "") or "").upper()
+        if status not in (NEW, PENDING):
+            if status in (FILLED, REJECTED, CANCELLED, EXPIRED, INVALIDATED):
+                return
+            self._mark_paper_unresolved(order, "ORDER_STATUS_NOT_FILL_ELIGIBLE")
+            return
+
+        capture = getattr(context, "policy_capture", None)
+        if capture is None and getattr(self, "_capture_unavailable", False):
+            # Entry policy unconfigured this candle: terminalize the
+            # stray intent as a normal refusal without latching a halt;
+            # processing recovers automatically once configured.
+            self._reject_paper_order(order, "PAPER_POLICY_UNAVAILABLE")
+            return
+        capture_id = getattr(capture, "capture_id", "")
+        existing_capture_id = getattr(order, "policy_capture_id", "")
+        if existing_capture_id and existing_capture_id != capture_id:
+            self._mark_paper_unresolved(order, "POLICY_CONTEXT_MISMATCH")
+            return
+        if capture is None:
+            self._mark_paper_unresolved(order, "POLICY_CONTEXT_MISSING")
+            return
+        if (not getattr(capture, "strategy_id", "") or
+                capture.strategy_id != str(getattr(order, "strategy_id", "") or "")):
+            self._mark_paper_unresolved(order, "POLICY_STRATEGY_IDENTITY_MISMATCH")
+            return
+        if (
+            str(getattr(order, "strategy_version", "") or "") !=
+                str(getattr(capture, "strategy_version", "") or "")
+            or int(getattr(order, "policy_version", 0) or 0) !=
+                int(getattr(capture, "policy_version", 0) or 0)
+            or int(getattr(order, "metadata_version", 0) or 0) !=
+                int(getattr(capture, "metadata_version", 0) or 0)
+        ):
+            self._mark_paper_unresolved(order, "STRATEGY_POLICY_VERSION_MISMATCH")
+            return
+        order.policy_capture_id = capture_id
+
+        if self._lifecycle_store is not None:
+            order_id = str(getattr(order, "order_id", "") or "")
+            setup_id = str(getattr(order, "setup_id", "") or "")
+            if not order_id or not setup_id:
+                raise RuntimeError("PAPER lifecycle persistence requires registered setup/order IDs")
+            self._active_decision_id = self._lifecycle_store.begin_order(
+                candle_id=self._active_candle_id, order_id=order_id, setup_id=setup_id
+            )
+
+        created_bar = getattr(order, "created_bar", None)
+        current_bar = getattr(context, "current_index", None)
+        if created_bar is not None and current_bar is not None and created_bar != current_bar:
+            self._reject_paper_order(order, "PAPER_SAME_CANDLE_WINDOW_EXPIRED")
+            return
+
         # Phase 12 kill-switch coverage (existing exposure):
         # an active kill switch blocks paper fills as well as
         # creation -- a parked paper intent must not open
@@ -402,6 +681,7 @@ class PaperTradingEngine:
                 "PAPER_FILL_BLOCKED_KILL_SWITCH setup_id=%s",
                 getattr(order, "setup_id", "") or "",
             )
+            self._reject_paper_order(order, "KILL_SWITCH")
             return
 
         # Phase 13 legacy-path parity (execution-signal
@@ -420,15 +700,15 @@ class PaperTradingEngine:
                 "PAPER_FILL_BLOCKED_GEOMETRY setup_id=%s",
                 getattr(order, "setup_id", "") or "",
             )
+            self._reject_paper_order(order, "INVALID_GEOMETRY")
             return
 
         symbol = str(getattr(order, "symbol", "") or getattr(context.market, "symbol", "") or "")
-        from core.risk.trading_policy import trading_policy
-        policy = trading_policy(symbol)
+        policy = capture.policy
         exit_mode = getattr(order, "exit_mode", risk_settings.EXIT_MODE_FIXED_TARGET)
         if policy.trailing_enabled and exit_mode == risk_settings.EXIT_MODE_FIXED_TARGET:
-            from copy import copy
-            order = copy(order)
+            # Promote the registered intent itself. A copy would allow a
+            # later refusal to terminalize only a transient object.
             exit_mode = risk_settings.EXIT_MODE_TRAILING_STOP
             order.exit_mode = exit_mode
             order.trailing_enabled = True
@@ -444,14 +724,22 @@ class PaperTradingEngine:
 
         # Single authority: qualify the planned target as FIXED even after
         # trailing promotion (mirrors RiskEngine). Threads per-symbol policy.
+        if not paper_reward_risk_floor_allowed(paper_rr):
+            log.error("PAPER_FILL_BLOCKED_CONFIGURED_RR_FLOOR setup_id=%s rr=%s min_rr=%s",
+                      getattr(order, "setup_id", "") or "", paper_rr,
+                      risk_settings.TRADING_MIN_RISK_REWARD)
+            self._reject_paper_order(order, "CONFIGURED_RISK_REWARD_FLOOR")
+            return
         if paper_rr is None or not risk_reward_allowed(
-            paper_rr, exit_mode="FIXED_TARGET", symbol=symbol
+            paper_rr, exit_mode="FIXED_TARGET", symbol=symbol, policy=policy,
+            strategy_id=getattr(order, "strategy_id", ""),
         ):
             log.error(
                 "PAPER_FILL_BLOCKED_RR setup_id=%s rr=%s",
                 getattr(order, "setup_id", "") or "",
                 paper_rr,
             )
+            self._reject_paper_order(order, "RISK_REWARD_GATE")
             return
 
         # Paper fills consume the canonical paper-cost authority rather
@@ -463,7 +751,10 @@ class PaperTradingEngine:
         # round-trip accounting slippage below.
         quantity = float(getattr(order, "quantity", 1.0) or 0.0)
         position_value = abs(float(getattr(order, "entry", 0.0) or 0.0) * quantity)
-        paper_costs = paper_cost_profile()
+        paper_costs = getattr(context, "paper_cost_capture", None)
+        if paper_costs is None:
+            self._mark_paper_unresolved(order, "PAPER_COST_CONTEXT_MISSING")
+            return
         commission, slippage = paper_costs.compute(position_value)
 
         if self.fill_slippage_bps > 0:
@@ -472,18 +763,92 @@ class PaperTradingEngine:
                 self._model_fill_price(order),
             )
 
-        trade = self.simulator.open_trade(
+        trade = self._simulator.open_trade(
             order,
             candle.timestamp,
             quantity=quantity,
             commission=commission,
             slippage=slippage,
+            policy=policy,
         )
 
         if trade is None:
+            self._reject_paper_order(order, "SIMULATOR_REFUSED")
             return
 
-        self._mark_order_filled(order, trade, candle.timestamp)
+        if not self._mark_order_filled(order, trade, candle.timestamp):
+            self._mark_paper_unresolved(order, "ORDER_REGISTRY_FILL_TRANSITION_FAILED")
+            raise RuntimeError("PAPER fill could not be linked to its registry order")
+        if self._lifecycle_store is not None:
+            if not getattr(trade, "trade_id", ""):
+                raise RuntimeError("filled PAPER order has no authoritative trade ID")
+            self._lifecycle_store.finish_order(
+                decision_id=self._active_decision_id,
+                status="FILLED",
+                trade=__import__("dataclasses").asdict(trade),
+            )
+            self._active_decision_id = None
+
+    def _reject_paper_order(self, order, reason):
+        """Record a normal same-candle refusal as terminal and non-retryable."""
+        registry = getattr(self._pipeline.context, "order_registry", None)
+        order_id = str(getattr(order, "order_id", "") or "")
+        registered = registry.get(order_id) if registry is not None and order_id else None
+        if registered is not None:
+            # Refusal must apply to the canonical registry object, even when
+            # the simulator was given an attribute adapter.
+            order = registered
+            transitioned = registry.mark_rejected(order, reason)
+            if not transitioned:
+                self._halted_reason = "order_registry_rejection_transition_failed"
+                # Preserve the ambiguity and make the intent ineligible for
+                # later fill attempts. Never write REJECTED to SQLite if the
+                # registry could not establish that terminal outcome.
+                registry.mark_unresolved(order, reason)
+                raise RuntimeError(
+                    "PAPER refusal could not terminalize the registry-owned order"
+                )
+        else:
+            status = str(getattr(order, "status", "") or "").upper()
+            if status not in (NEW, PENDING):
+                self._halted_reason = "order_registry_rejection_transition_failed"
+                raise RuntimeError("PAPER refusal received a non-pending order")
+            if hasattr(order, "status"):
+                order.status = REJECTED
+            if hasattr(order, "reason"):
+                order.reason = str(reason)
+            setup = getattr(order, "setup", None)
+            if setup is not None and getattr(setup, "lifecycle", "") not in ("FILLED", "CLOSED"):
+                setup.lifecycle = REJECTED
+        if self._lifecycle_store is not None and self._active_decision_id is not None:
+            self._lifecycle_store.finish_order(
+                decision_id=self._active_decision_id,
+                status="REJECTED",
+                reason=reason,
+            )
+            self._active_decision_id = None
+
+    def _mark_paper_unresolved(self, order, reason):
+        """Halt automatic PAPER work after ambiguous lifecycle evidence."""
+        self._halted_reason = str(reason)
+        if hasattr(order, "status"):
+            order.status = "UNRESOLVED"
+        setup = getattr(order, "setup", None)
+        if setup is not None:
+            setup.lifecycle = "UNRESOLVED"
+        if self._lifecycle_store is not None:
+            if self._active_decision_id is not None:
+                self._lifecycle_store.finish_order(
+                    decision_id=self._active_decision_id,
+                    status="UNRESOLVED",
+                    reason=reason,
+                )
+                self._active_decision_id = None
+            elif self._active_candle_id is not None:
+                self._lifecycle_store.mark_candle_unresolved(
+                    candle_id=self._active_candle_id,
+                    reason=reason,
+                )
 
     # --------------------------------------------------
 
@@ -492,19 +857,24 @@ class PaperTradingEngine:
         # Phase 4C: consume the registry entry exactly once and
         # complete the setup -> order -> trade identity chain.
         order_registry = getattr(
-            self.pipeline.context, "order_registry", None
+            self._pipeline.context, "order_registry", None
         )
 
         order_id = getattr(order, "order_id", "") or ""
 
         if order_registry is None or not order_id:
-            return
+            # Legacy unregistered signals may still fill without a registry;
+            # callers with a stable registry identity must transition it.
+            return not order_id or order_registry is None
 
         registered = order_registry.get(order_id)
+        if registered is None:
+            return False
+        order = registered
 
         trade_id = order_registry.mark_filled(registered, trade)
         if trade_id is None:
-            return
+            return False
 
         order.trade_id = trade_id
         if hasattr(order, "status"):
@@ -526,6 +896,7 @@ class PaperTradingEngine:
             trade_id or "",
             timestamp,
         )
+        return True
 
     # --------------------------------------------------
 
@@ -545,10 +916,10 @@ class PaperTradingEngine:
 
     def _book_closed_trades(self, before):
 
-        closed_now = self.simulator.registry.all()[before:]
+        closed_now = self._simulator.registry.all()[before:]
 
         if not closed_now:
-            return
+            return []
 
         # Single-position model: the simulator closes at most
         # one trade per update() pass. Enforce it loudly --
@@ -566,11 +937,12 @@ class PaperTradingEngine:
 
         kind = classify_pnl(closed.pnl)
         if kind == "WIN":
-            self.account.book_profit(closed.pnl)
+            self._account.book_profit(closed.pnl)
         elif kind == "LOSS":
-            self.account.book_loss(-closed.pnl)
+            self._account.book_loss(-closed.pnl)
         else:
-            self.account.book_breakeven()
+            self._account.book_breakeven()
+        return closed_now
 
     # ==================================================
     # Paper-only realism (opt-in)
@@ -581,11 +953,11 @@ class PaperTradingEngine:
         if not self.mark_to_market:
             return
 
-        trade = self.simulator.current_trade
+        trade = self._simulator.current_trade
 
         if trade is None:
 
-            self.account.update_unrealized(0.0)
+            self._account.update_unrealized(0.0)
 
             return
 
@@ -607,30 +979,45 @@ class PaperTradingEngine:
             trade.commission + trade.slippage
         )
 
-        self.account.update_unrealized(floating)
+        self._account.update_unrealized(floating)
 
     # ==================================================
     # Results
     # ==================================================
 
     @property
-    def trades(self):
+    def account(self):
+        return deepcopy(self._account)
 
-        return self.simulator.registry
+    @property
+    def simulator(self):
+        return PaperSimulatorReadView(self._simulator)
+
+    @property
+    def pipeline(self):
+        return PaperPipelineReadView(self._pipeline)
+
+    @property
+    def lifecycle_store(self):
+        store = self._lifecycle_store
+        return PaperLifecycleStoreReadView(store) if store is not None else None
+
+    @property
+    def trades(self):
+        return trade_registry_snapshot(self._simulator.registry)
 
     # --------------------------------------------------
 
     @property
     def completed_trades(self):
-
-        return self.simulator.registry.all()
+        return tuple(deepcopy(self._simulator.registry.all()))
 
     # --------------------------------------------------
 
     @property
     def current_trade(self):
-
-        return self.simulator.current_trade
+        trade = self._simulator.current_trade
+        return deepcopy(trade) if trade is not None else None
 
     # --------------------------------------------------
 
@@ -638,3 +1025,16 @@ class PaperTradingEngine:
     def processed_bars(self):
 
         return self.total_bars
+
+    def close(self):
+        """Release the durable PAPER lifecycle writer during normal shutdown."""
+        # Wait for any active candle transaction to finish before releasing
+        # the writer lease. This keeps shutdown and candle ownership ordered.
+        with self._run_lock:
+            with self._state_lock:
+                self._closed = True
+                store = self._lifecycle_store
+                if store is None:
+                    return
+                store.close()
+                self._lifecycle_store = None

@@ -246,6 +246,57 @@ class ExpirySqueezeRecorder:
             },
         )
 
+    def record_feature_evaluation(self, evaluation: Mapping[str, Any], *,
+                                  received_timestamp: str | None = None) -> dict[str, Any]:
+        """Persist one deterministic feature result and all gate rejections."""
+        if not isinstance(evaluation, Mapping):
+            raise RecorderError("feature evaluation must be an object")
+        allowed = {
+            "feature_version", "research_config_id", "research_config_sha256",
+            "candidate_state", "rejection_reasons", "decision_timestamp",
+            "instrument", "premium_close", "features", "action_authorized",
+            "classification", "journal_session_id", "source_journal_sha256",
+            "source_journal_session_id",
+        }
+        if set(evaluation) - allowed:
+            raise RecorderError("feature evaluation contains unsupported fields")
+        if evaluation.get("action_authorized") is not False:
+            raise RecorderError("research feature evaluation cannot authorize action")
+        if evaluation.get("candidate_state") not in {"ELIGIBLE", "REJECTED", "OBSERVED"}:
+            raise RecorderError("feature evaluation candidate state is invalid")
+        if evaluation.get("classification") != "CONFIGURED_RESEARCH_OBSERVATION_NOT_A_SIGNAL_OR_ORDER":
+            raise RecorderError("feature evaluation classification is invalid")
+        config_hash = evaluation.get("research_config_sha256")
+        if (not isinstance(config_hash, str) or len(config_hash) != 64
+                or any(char not in "0123456789abcdef" for char in config_hash)):
+            raise RecorderError("research configuration fingerprint is invalid")
+        instrument = evaluation.get("instrument")
+        if not isinstance(instrument, Mapping) or not instrument:
+            raise RecorderError("feature evaluation instrument is unavailable")
+        features = evaluation.get("features")
+        reasons = evaluation.get("rejection_reasons")
+        if not isinstance(features, Mapping) or not isinstance(reasons, list):
+            raise RecorderError("feature values or rejection reasons are invalid")
+        return self.record_candidate(
+            decision_timestamp=evaluation.get("decision_timestamp"),
+            instrument=instrument,
+            instrument_id=str(instrument.get("provider_instrument_id") or ""),
+            state=evaluation["candidate_state"],
+            premium=evaluation.get("premium_close"),
+            reasons=tuple(reasons),
+            features={
+                "feature_version": evaluation.get("feature_version"),
+                "research_config_id": evaluation.get("research_config_id"),
+                "research_config_sha256": config_hash,
+                "journal_session_id": evaluation.get("journal_session_id"),
+                "source_journal_sha256": evaluation.get("source_journal_sha256"),
+                "source_journal_session_id": evaluation.get("source_journal_session_id"),
+                "classification": evaluation.get("classification"),
+                "values": dict(features),
+            },
+            received_timestamp=received_timestamp,
+        )
+
     def close(self) -> None:
         """Prevent further writes. Existing journal remains immutable."""
         with self._lock:

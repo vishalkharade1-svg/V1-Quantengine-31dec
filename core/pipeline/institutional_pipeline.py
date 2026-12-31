@@ -10,6 +10,7 @@ Canonical Event-Driven Institutional Pipeline
 
 from core.events.event_types import EventType
 from core.pipeline.pipeline_statistics import PipelineStatistics
+from core.pipeline.stage_observations import StageObservations
 
 from core.indicators.indicator_engine import IndicatorEngine
 from core.indicators.ema import EMA
@@ -76,6 +77,7 @@ class InstitutionalPipeline:
         )
 
         self.engines = []
+        self.stage_observations = StageObservations()
 
         self.debugger = PipelineDebugger()
 
@@ -279,15 +281,42 @@ class InstitutionalPipeline:
 
         for engine in self.engines:
 
+            observed_stage = isinstance(engine, (TradeSetupBuilder, DecisionEngine,
+                                                  ExecutionEngine, RiskEngine))
+            stamp = (getattr(getattr(self.context, "latest_candle", None), "timestamp", None)
+                     if observed_stage else None)
+
             if not engine.enabled:
+                if observed_stage:
+                    self.stage_observations.record(engine.name, "disabled", stamp)
+                continue
+
+            # PAPER may pause strategy evaluation without pausing the
+            # candle/indicator/market-structure path. Keep setup admission,
+            # decisions, execution-intent creation and risk sizing together
+            # behind one runtime-only gate. Other runtimes default enabled.
+            if (not getattr(self.context, "strategy_evaluation_enabled", True)
+                    and isinstance(engine, (TradeSetupBuilder, DecisionEngine,
+                                            ExecutionEngine, RiskEngine))):
+                if observed_stage:
+                    self.stage_observations.record(engine.name, "paused", stamp)
                 continue
 
             if not engine.validate(self.context):
+                if observed_stage:
+                    self.stage_observations.record(engine.name, "validation_skipped", stamp)
                 continue
 
             self.statistics.engine()
 
-            engine.process(self.context)
+            try:
+                engine.process(self.context)
+            except Exception:
+                if observed_stage:
+                    self.stage_observations.record(engine.name, "failed", stamp)
+                raise
+            if observed_stage:
+                self._observe_stage_completion(engine, stamp)
 
             self.log(
                 f"{engine.name:25}",
@@ -360,9 +389,33 @@ class InstitutionalPipeline:
 
     # ==========================================================
 
+    def _observe_stage_completion(self, engine, stamp):
+        # These are per-invocation outcomes, not unique trades or fills.
+        accepted = rejected = intents = 0
+        reasons = ()
+        errors = 0
+        try:
+            if isinstance(engine, DecisionEngine):
+                accepted = len(engine.accepted)
+                rejected = len(engine.rejected)
+                reasons = [reason for item in engine.rejected for reason in item.reasons]
+            elif isinstance(engine, RiskEngine):
+                orders = getattr(self.context, "orders", None)
+                intents = len(orders) if isinstance(orders, (list, tuple)) else int(
+                    getattr(self.context, "order", None) is not None)
+                reasons = getattr(engine, "last_rejection_reasons", ())
+        except (TypeError, AttributeError, ValueError):
+            accepted = rejected = intents = 0
+            reasons = ()
+            errors = 1
+        self.stage_observations.record(engine.name, "completed", stamp, accepted=accepted,
+                                       rejected=rejected, intents=intents, reasons=reasons,
+                                       observation_errors=errors)
+
     def reset(self):
 
         self.statistics.reset()
+        self.stage_observations.reset()
 
         self.context.reset()
 

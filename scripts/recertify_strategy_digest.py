@@ -21,40 +21,25 @@ otherwise BLOCKED with explicit reasons).
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-STRATEGY_FILES = [
-    "core/execution/entry_model.py",
-    "core/setup/trade_setup_builder.py",
-    "core/setup/decision_engine.py",
-    "core/execution/execution_engine.py",
-    "core/risk/risk_engine.py",
-    "core/backtesting/accounting.py",
-    "backtesting/backtester.py",
-    "core/paper_trading/paper_trading_engine.py",
-    "config/risk_settings.py",
-]
+from core.research.strategy_identity import (
+    STRATEGY_FILES,
+    canonical_strategy_digest,
+)
 
 RECORDED_DIGEST = "c52e648ca24fb03b9ba818ebb766e32b035b48df201d5a2a1b254d04f7f3d5a6"
 
 
-def canonical_bytes(path: Path) -> bytes:
-    """Raw bytes with CRLF normalized to LF (checkout-independent)."""
-    return path.read_bytes().replace(b"\r\n", b"\n")
-
-
 def canonical_digest(root: Path) -> tuple[str, list[dict]]:
-    per_file = []
-    for name in STRATEGY_FILES:
-        data = canonical_bytes(root / name)
-        per_file.append({"file": name,
-                         "sha256": hashlib.sha256(data).hexdigest()})
-    joined = "".join(entry["sha256"] for entry in per_file)
-    return hashlib.sha256(joined.encode()).hexdigest(), per_file
+    """Compatibility wrapper around the shared canonical strategy identity."""
+    return canonical_strategy_digest(root)
 
 
 def assess(root: Path) -> dict:
@@ -87,8 +72,7 @@ def assess(root: Path) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path,
-                        default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--json", action="store_true",
                         help="emit machine-readable report")
     args = parser.parse_args(argv)

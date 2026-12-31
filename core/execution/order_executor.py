@@ -259,15 +259,14 @@ class DeltaOrderExecutor:
         economics are acceptable. Layering (explicit, identical
         to the TradeSimulator choke): gross geometry + R:R are
         RiskEngine's wired duty upstream (plus the broker-route
-        gates), enforced against the active minimum-R policy;
+        gates), using the preserved live symbol-level bounds;
         THIS layer validates only what costs change.
         Zero costs (commission == 0 and slippage == 0) leave
         behavior byte-identical — the gate is vacuous, so
         test-harness and legacy direct calls are unaffected.
         Nonzero costs shift the entry adversely (symmetric) and
-        post-cost R:R below the active minimum-R policy refuses
-        via the single authority; non-finite costs ALWAYS fail
-        closed.
+        post-cost R:R outside those bounds refuses via the single
+        authority; non-finite costs ALWAYS fail closed.
         Pure read-only check: never mutates the intent, never
         touches transport.
         """
@@ -296,6 +295,12 @@ class DeltaOrderExecutor:
         if commission == 0.0 and slippage == 0.0:
             return None
 
+        try:
+            from core.risk.trading_policy import live_compatibility_policy
+            live_policy = live_compatibility_policy(symbol)
+        except (TypeError, ValueError):
+            return "invalid preserved live symbol policy"
+
         verdict = post_cost_rr(
             direction=direction,
             entry=entry,
@@ -305,6 +310,7 @@ class DeltaOrderExecutor:
             commission=commission,
             slippage=slippage,
             symbol=symbol,
+            rr_bounds=(live_policy.min_rr, live_policy.max_rr),
         )
         if not verdict.allowed:
             return verdict.reason

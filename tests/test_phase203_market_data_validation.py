@@ -44,6 +44,38 @@ def test_stale_future_and_wrong_symbol_are_rejected():
     assert "symbol mismatch" in report.errors
 
 
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
+def test_nonfinite_freshness_tolerances_fail_closed(value):
+    stale = NormalizedQuote("BTCUSD", NOW - timedelta(seconds=10), "fixture", last=100)
+    future = NormalizedQuote("BTCUSD", NOW + timedelta(seconds=5), "fixture", last=100)
+
+    age_report = validate_quote(stale, now=NOW, max_age_seconds=value)
+    assert not age_report.valid
+    assert age_report.errors == ("max_age_seconds must be finite and non-negative",)
+
+    future_report = validate_quote(
+        future, now=NOW, max_age_seconds=10,
+        future_tolerance_seconds=value,
+    )
+    assert not future_report.valid
+    assert future_report.errors == (
+        "future_tolerance_seconds must be finite and non-negative",
+    )
+
+    batch_report = validate_quote_batch([stale], now=NOW, max_age_seconds=value)
+    assert not batch_report.valid
+    assert batch_report.errors == (
+        "max_age_seconds must be finite and non-negative",
+    )
+
+
+def test_boolean_freshness_tolerances_are_not_accepted_as_seconds():
+    quote = NormalizedQuote("BTCUSD", NOW, "fixture", last=100)
+    report = validate_quote(quote, now=NOW, max_age_seconds=True)
+    assert not report.valid
+    assert report.errors == ("max_age_seconds must be finite and non-negative",)
+
+
 def test_batch_rejects_duplicates_and_empty_input():
     quote = NormalizedQuote("eur/usd", NOW, "fixture", last=1.1)
     report = validate_quote_batch([quote, quote], now=NOW, max_age_seconds=1)

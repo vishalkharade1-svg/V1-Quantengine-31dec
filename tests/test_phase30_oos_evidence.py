@@ -48,6 +48,25 @@ class TestPhase30Artifact(unittest.TestCase):
 
 
 class TestPhase30Isolation(unittest.TestCase):
+    def test_period_summary_uses_shared_oos_validation(self):
+        from scripts.build_phase30_oos_evidence import _aggregate_periods
+
+        period = {
+            "fills": 2, "orders": 3, "wins": 1, "losses": 1,
+            "gross_pnl": 4.0, "net_pnl": 2.0, "status": "PROMISING",
+        }
+        summary = _aggregate_periods([period])
+        self.assertEqual(summary["total_completed_trades"], 2)
+        self.assertEqual(summary["gross_pnl"], 4.0)
+        self.assertEqual(summary["net_pnl"], 2.0)
+
+        with self.assertRaises(ValueError):
+            _aggregate_periods([dict(period, wins=2)])
+        with self.assertRaises(ValueError):
+            _aggregate_periods([dict(period, gross_pnl=float("inf"))])
+        with self.assertRaises(ValueError):
+            _aggregate_periods([dict(period, fills=4)])
+
     def test_script_has_no_production_imports_or_order_tokens(self):
         path = ROOT / "scripts" / "build_phase30_oos_evidence.py"
         tree = ast.parse(path.read_text(encoding="utf-8"))

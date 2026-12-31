@@ -1,0 +1,152 @@
+{
+  "capture_complete": true,
+  "content_identity": "d5d406990275f2aa18b40bea0ff60ba5810db1efb196608443c5f7205917ef5b",
+  "control_frames": 1,
+  "endpoint": "wss://public-socket.delta.exchange",
+  "frames": [
+    {
+      "classification": "control_or_unrequested",
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "ETHUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "ETHUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798188933533219500
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798188900000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798188900045406,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798188959764801400
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798188960000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798188960002609,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798189019804649800
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798189020000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798189020039783,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798189079768349900
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798189080000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798189080001027,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798189139823275100
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798189140000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798189140001182,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798189200446066900
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798189200000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798189200677844,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798189259765864500
+    }
+  ],
+  "include_control_frames": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "malformed_frames": 0,
+  "max_frames": 1000,
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "schema": "quantengine.delta-public-capture.v1",
+  "started_unix": 1798188932.1777172,
+  "symbol": "ETHUSDT",
+  "timeout_seconds": 360
+}

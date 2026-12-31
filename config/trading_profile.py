@@ -3,9 +3,10 @@
 
 Trading Profile — DEAD CONFIGURATION (forensic verdict 2026-09-22)
 
-DO NOT USE for gating. The authoritative trading policy is the runtime policy manager
-(``core.risk.trading_policy``): global 1:1..1:20 bounds with exact
-instrument overrides. ``MIN_RISK_REWARD = 6.0`` remains research-only.
+DO NOT USE for gating. The authoritative active trading policy is the runtime policy manager
+(``core.risk.trading_policy``): strategy-specific selected ``0.5:N`` values,
+where ``N`` is 1..20. The legacy profile values below are not executable
+risk settings and remain unchanged for provenance.
 This legacy profile is retained for provenance and is not an executable
 risk source.
 

@@ -13,6 +13,8 @@ from typing import Any
 @dataclass(slots=True)
 class SetupCandidate:
 
+    strategy_id: str = ""
+
     # -------------------------------------------------
     # Identity (Phase 4C)
     # -------------------------------------------------
@@ -222,6 +224,17 @@ class SetupCandidate:
     ict: Any = None
 
     ai_analysis: Any = None
+
+    # -------------------------------------------------
+    # Per-signal HTF context (research HTF gate)
+    # -------------------------------------------------
+
+    # Immutable point-in-time higher-timeframe feature snapshot
+    # (schema "htf-feature-snapshot/1") stamped by the research
+    # service HTF gate at decision time, computed only from HTF
+    # candles with close_time <= decision time. None when no HTF
+    # gate is installed (legacy/single-timeframe runs unchanged).
+    htf_snapshot: Any = None
 
     # -------------------------------------------------
     # Diagnostics

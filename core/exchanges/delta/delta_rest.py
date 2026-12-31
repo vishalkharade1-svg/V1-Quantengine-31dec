@@ -17,7 +17,8 @@ class DeltaREST:
 
     BASE_URL = "https://api.delta.exchange"
 
-    def __init__(self, max_retries=3, backoff_base=1.0, base_url=None):
+    def __init__(self, max_retries=3, backoff_base=1.0, base_url=None,
+                 timeout=20):
 
         # Environment separation: callers must pass an explicit base_url
         # to reach any non-default host (e.g. the India Testnet catalog).
@@ -28,7 +29,7 @@ class DeltaREST:
 
             base_url=self.base_url,
 
-            timeout=20,
+            timeout=timeout,
 
         )
         self.max_retries = max_retries

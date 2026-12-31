@@ -41,6 +41,7 @@ from core.market_state import MarketState
 from core.pipeline.pipeline_context import PipelineContext
 from core.scanning.scan_result import ScanStatus
 from core.scanning.scan_result import SymbolScanResult
+from core.setup.strategy_key import INSTITUTIONAL_PIPELINE_STRATEGY_ID
 
 
 def default_world_factory(context):
@@ -62,6 +63,7 @@ class SymbolPipeline:
         instrument,
         timeframe="1m",
         strategy="",
+        strategy_id=INSTITUTIONAL_PIPELINE_STRATEGY_ID,
         data_source=None,
         world_factory=None,
     ):
@@ -71,6 +73,7 @@ class SymbolPipeline:
         self.timeframe = timeframe
 
         self.strategy = strategy
+        self.strategy_id = str(strategy_id or "")
 
         self.data_source = data_source
 
@@ -108,6 +111,7 @@ class SymbolPipeline:
         Build a fully fresh, isolated world for THIS instrument.
         """
         self.context = PipelineContext()
+        self.context.strategy_id = self.strategy_id
 
         self.context.market = MarketState(
             symbol=self.symbol,

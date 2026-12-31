@@ -13,7 +13,6 @@ its own market_data_max_age_seconds configuration.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-import math
 from typing import Any, Callable, Iterable
 
 from core.exchanges.paper_data_quality_gate import (
@@ -22,6 +21,7 @@ from core.exchanges.paper_data_quality_gate import (
 )
 from core.paper_trading.paper_trading_engine import PaperTradingEngine
 from core.runtime.verified_runtime import VerifiedPaperRuntime
+from core.exchanges.paper_data_gate_policy import validate_paper_data_gate_config
 
 
 def _evaluate(candle: Any, *, now: datetime | Callable[[], datetime], expected_symbol: str | None,
@@ -49,11 +49,8 @@ class GatedPaperTradingEngine(PaperTradingEngine):
                  market_data_expected_symbol: str | None = None,
                  market_data_now_provider: Callable[[], datetime] | None = None,
                  **kwargs):
-        if (market_data_max_age_seconds is None
-                or not math.isfinite(float(market_data_max_age_seconds))
-                or float(market_data_max_age_seconds) < 0):
-            raise ValueError("market_data_max_age_seconds must be finite and non-negative")
-        self.market_data_max_age_seconds = float(market_data_max_age_seconds)
+        self.market_data_max_age_seconds = validate_paper_data_gate_config(
+            market_data_max_age_seconds, required=True)
         self.market_data_expected_symbol = market_data_expected_symbol
         self.market_data_now_provider = market_data_now_provider or (
             lambda: datetime.now(timezone.utc)
@@ -63,13 +60,13 @@ class GatedPaperTradingEngine(PaperTradingEngine):
         super().__init__(*args, **kwargs)
 
     def run_candle(self, candle):
-        context = getattr(self.pipeline, "context", None)
-        market = getattr(context, "market", None)
-        expected_symbol = (
-            self.market_data_expected_symbol
-            or getattr(market, "symbol", None)
-            or getattr(candle, "symbol", None)
-        )
+        # ``pipeline`` is a deliberately restricted read view in the PAPER
+        # engine. Resolve the expected instrument from that public identity
+        # surface instead of reaching through to the private pipeline context.
+        pipeline = self.pipeline
+        expected_symbol = getattr(self, "market_data_expected_symbol", None)
+        if expected_symbol is None:
+            expected_symbol = getattr(pipeline, "symbol", None)
         decision = _evaluate(
             candle,
             now=self.market_data_now_provider,
@@ -92,11 +89,8 @@ class GatedVerifiedPaperRuntime(VerifiedPaperRuntime):
                  market_data_max_age_seconds: float,
                  market_data_now_provider: Callable[[], datetime] | None = None,
                  **kwargs):
-        if (market_data_max_age_seconds is None
-                or not math.isfinite(float(market_data_max_age_seconds))
-                or float(market_data_max_age_seconds) < 0):
-            raise ValueError("market_data_max_age_seconds must be finite and non-negative")
-        self.market_data_max_age_seconds = float(market_data_max_age_seconds)
+        self.market_data_max_age_seconds = validate_paper_data_gate_config(
+            market_data_max_age_seconds, required=True)
         self.market_data_now_provider = market_data_now_provider or (
             lambda: datetime.now(timezone.utc)
         )

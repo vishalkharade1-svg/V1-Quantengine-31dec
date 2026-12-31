@@ -69,12 +69,21 @@ class SimulatedTrade:
     # outcome
     entry_reached: bool = False
     filled: bool = False
+    fill_price: object = None
+    entry_signal_prior_z: object = None
+    entry_confirmation_z: object = None
     exit_reason: str = ""
     exit_bar: int = 0
     exit_price: float = 0.0
     result: str = ""
+    gross_result: str = ""
     pnl: float = 0.0
     r: float = 0.0
+    gross_pnl: float = 0.0
+    gross_r: float = 0.0
+    estimated_cost_per_unit: float = 0.0
+    net_result: str = ""
+    cost_assumptions_status: str = "USER_ASSUMED_NOT_VENUE_VERIFIED"
     mae: float = 0.0
     mfe: float = 0.0
     bars_to_entry: int = 0
@@ -125,12 +134,22 @@ class SimulatedTrade:
             "changed_filters": list(self.changed_filters),
             "entry_reached": self.entry_reached,
             "filled": self.filled,
+            "fill_price": self.fill_price,
+            "entry_signal_prior_z": self.entry_signal_prior_z,
+            "entry_confirmation_z": self.entry_confirmation_z,
             "exit_reason": self.exit_reason,
             "exit_bar": self.exit_bar,
             "exit_price": self.exit_price,
             "result": self.result,
+            "gross_result": self.gross_result,
             "pnl": self.pnl,
             "R": self.r,
+            "gross_pnl": self.gross_pnl,
+            "gross_R": self.gross_r,
+            "gross_R": self.gross_r,
+            "estimated_cost_per_unit": self.estimated_cost_per_unit,
+            "net_result": self.net_result,
+            "cost_assumptions_status": self.cost_assumptions_status,
             "MAE": self.mae,
             "MFE": self.mfe,
             "bars_to_entry": self.bars_to_entry,

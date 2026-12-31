@@ -186,10 +186,10 @@ class TestPaperRuntimeReport(unittest.TestCase):
 
         runtime = self.make_runtime()
 
-        runtime.ledger.add(_closed_trade(10.0, symbol="BTC"))
-        runtime.ledger.add(_closed_trade(-5.0, symbol="BTC"))
-        _book(runtime.account, 10.0)
-        _book(runtime.account, -5.0)
+        runtime.engine.registry.add(_closed_trade(10.0, symbol="BTC"))
+        runtime.engine.registry.add(_closed_trade(-5.0, symbol="BTC"))
+        _book(runtime.engine.account, 10.0)
+        _book(runtime.engine.account, -5.0)
 
         report = runtime.report()
 
@@ -213,7 +213,7 @@ class TestPaperRuntimeReport(unittest.TestCase):
 
         runtime = self.make_runtime()
 
-        runtime.ledger.add(_open_trade(pnl=100.0, symbol="BTC"))
+        runtime.engine.registry.add(_open_trade(pnl=100.0, symbol="BTC"))
 
         report = runtime.report()
 
@@ -231,15 +231,15 @@ class TestPaperRuntimeReport(unittest.TestCase):
         # Only closed trades reach the ledger in the canonical path;
         # rejected/expired/unfilled/cancelled never do. Add nothing
         # and prove the report still reconciles with the ledger.
-        runtime.ledger.add(_closed_trade(7.0, symbol="BTC"))
-        _book(runtime.account, 7.0)
+        runtime.engine.registry.add(_closed_trade(7.0, symbol="BTC"))
+        _book(runtime.engine.account, 7.0)
 
         report = runtime.report()
 
         self.assertEqual(report.total_trades, runtime.ledger.count())
 
         # Open positions / partial entries never counted:
-        runtime.ledger.add(_open_trade(pnl=50.0, symbol="BTC"))
+        runtime.engine.registry.add(_open_trade(pnl=50.0, symbol="BTC"))
 
         report2 = runtime.report()
         self.assertEqual(report2.total_trades, 1)
@@ -249,12 +249,12 @@ class TestPaperRuntimeReport(unittest.TestCase):
 
         runtime = self.make_runtime()
 
-        runtime.ledger.add(_closed_trade(10.0, symbol="BTC"))
-        runtime.ledger.add(_closed_trade(0.0, symbol="BTC"))
-        runtime.ledger.add(_closed_trade(-10.0, symbol="BTC"))
-        _book(runtime.account, 10.0)
-        _book(runtime.account, 0.0)
-        _book(runtime.account, -10.0)
+        runtime.engine.registry.add(_closed_trade(10.0, symbol="BTC"))
+        runtime.engine.registry.add(_closed_trade(0.0, symbol="BTC"))
+        runtime.engine.registry.add(_closed_trade(-10.0, symbol="BTC"))
+        _book(runtime.engine.account, 10.0)
+        _book(runtime.engine.account, 0.0)
+        _book(runtime.engine.account, -10.0)
 
         report = runtime.report()
 
@@ -269,15 +269,15 @@ class TestPaperRuntimeReport(unittest.TestCase):
 
         runtime = self.make_runtime()
 
-        runtime.ledger.add(_closed_trade(10.0, symbol="BTC"))
-        _book(runtime.account, 10.0)
+        runtime.engine.registry.add(_closed_trade(10.0, symbol="BTC"))
+        _book(runtime.engine.account, 10.0)
 
         before = runtime.report()
         self.assertEqual(before.total_trades, 1)
 
         # A later close is reflected on the next access
-        runtime.ledger.add(_closed_trade(-5.0, symbol="BTC"))
-        _book(runtime.account, -5.0)
+        runtime.engine.registry.add(_closed_trade(-5.0, symbol="BTC"))
+        _book(runtime.engine.account, -5.0)
 
         after = runtime.report()
         self.assertEqual(after.total_trades, 2)
@@ -287,12 +287,12 @@ class TestPaperRuntimeReport(unittest.TestCase):
 
         runtime = self.make_runtime()
 
-        runtime.ledger.add(_closed_trade(10.0, symbol="BTC"))
-        runtime.ledger.add(_closed_trade(0.0, symbol="BTC"))
-        runtime.ledger.add(_closed_trade(-5.0, symbol="BTC"))
-        _book(runtime.account, 10.0)
-        _book(runtime.account, 0.0)
-        _book(runtime.account, -5.0)
+        runtime.engine.registry.add(_closed_trade(10.0, symbol="BTC"))
+        runtime.engine.registry.add(_closed_trade(0.0, symbol="BTC"))
+        runtime.engine.registry.add(_closed_trade(-5.0, symbol="BTC"))
+        _book(runtime.engine.account, 10.0)
+        _book(runtime.engine.account, 0.0)
+        _book(runtime.engine.account, -5.0)
 
         r1 = runtime.report()
         r2 = runtime.report()
@@ -308,8 +308,8 @@ class TestPaperRuntimeReport(unittest.TestCase):
 
         runtime = self.make_runtime()
 
-        runtime.ledger.add(_closed_trade(10.0, symbol="BTC"))
-        _book(runtime.account, 10.0)
+        runtime.engine.registry.add(_closed_trade(10.0, symbol="BTC"))
+        _book(runtime.engine.account, 10.0)
 
         # The report hold the profit factor / expectancy.
         report = runtime.report()
@@ -412,13 +412,13 @@ class TestRealTimeEnginePerformance(unittest.TestCase):
         btc = engine.runtimes[key_btc]
         eth = engine.runtimes[key_eth]
 
-        btc.ledger.add(_closed_trade(100.0, symbol="BTC"))
-        btc.ledger.add(_closed_trade(-50.0, symbol="BTC"))
-        _book(btc.account, 100.0)
-        _book(btc.account, -50.0)
+        btc.engine.registry.add(_closed_trade(100.0, symbol="BTC"))
+        btc.engine.registry.add(_closed_trade(-50.0, symbol="BTC"))
+        _book(btc.engine.account, 100.0)
+        _book(btc.engine.account, -50.0)
 
-        eth.ledger.add(_closed_trade(200.0, symbol="ETH"))
-        _book(eth.account, 200.0)
+        eth.engine.registry.add(_closed_trade(200.0, symbol="ETH"))
+        _book(eth.engine.account, 200.0)
 
         btc_report = engine.performance("BTC")
         eth_report = engine.performance("ETH")
@@ -450,13 +450,13 @@ class TestRealTimeEnginePerformance(unittest.TestCase):
         btc = engine.runtimes[key_btc]
         eth = engine.runtimes[key_eth]
 
-        btc.ledger.add(_closed_trade(100.0, symbol="BTC"))
-        btc.ledger.add(_closed_trade(-50.0, symbol="BTC"))
-        _book(btc.account, 100.0)
-        _book(btc.account, -50.0)
+        btc.engine.registry.add(_closed_trade(100.0, symbol="BTC"))
+        btc.engine.registry.add(_closed_trade(-50.0, symbol="BTC"))
+        _book(btc.engine.account, 100.0)
+        _book(btc.engine.account, -50.0)
 
-        eth.ledger.add(_closed_trade(200.0, symbol="ETH"))
-        _book(eth.account, 200.0)
+        eth.engine.registry.add(_closed_trade(200.0, symbol="ETH"))
+        _book(eth.engine.account, 200.0)
 
         agg = engine.performance()
 
@@ -500,10 +500,10 @@ class TestRealTimeEnginePerformance(unittest.TestCase):
         key_btc = instrument_identity_key("DELTA", "BTC")
         btc = engine.runtimes[key_btc]
 
-        btc.ledger.add(_closed_trade(10.0, symbol="BTC"))
-        btc.ledger.add(_closed_trade(0.0, symbol="BTC"))
-        _book(btc.account, 10.0)
-        _book(btc.account, 0.0)
+        btc.engine.registry.add(_closed_trade(10.0, symbol="BTC"))
+        btc.engine.registry.add(_closed_trade(0.0, symbol="BTC"))
+        _book(btc.engine.account, 10.0)
+        _book(btc.engine.account, 0.0)
 
         a1 = engine.performance()
         a2 = engine.performance()

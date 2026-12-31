@@ -75,26 +75,16 @@ class ScriptedPipeline:
 
 
 class TestPaperRuntimeBoundaryCertification(unittest.TestCase):
-    """Certification suite for Phase 4 paper runtime and recovery."""
+    """Legacy direct-engine calls must not bypass lifecycle ownership."""
 
-    def test_01_feed_finality_and_ordering(self):
-        """PaperTradingEngine executes candles sequentially and updates internal clock."""
+    def test_01_unfenced_direct_engine_is_rejected(self):
+        """The supported direct engine contract requires the fenced store."""
         pipe = ScriptedPipeline()
-        engine = PaperTradingEngine(pipeline=pipe, event_bus=None)
+        with self.assertRaisesRegex(ValueError, "authoritative fenced lifecycle store"):
+            PaperTradingEngine(pipeline=pipe, event_bus=None)
 
-        c1 = DummyCandle(high=105.0, low=95.0, close=100.0, timestamp=1000)
-        c2 = DummyCandle(high=110.0, low=99.0, close=108.0, timestamp=1060)
-
-        engine.run_candle(c1)
-        self.assertEqual(engine.processed_bars, 1)
-        self.assertEqual(pipe.context.market.timestamp, 1000)
-
-        engine.run_candle(c2)
-        self.assertEqual(engine.processed_bars, 2)
-        self.assertEqual(pipe.context.market.timestamp, 1060)
-
-    def test_02_rejection_fail_closed_kill_switch_and_rr(self):
-        """Paper execution blocks fills when kill switch is active or R:R is disallowed."""
+    def test_02_unfenced_engine_cannot_run_policy_checks(self):
+        """Legacy no-store policy fixtures are outside the supported host contract."""
         setup = SetupCandidate(direction="BULLISH", entry=100.0, stop_loss=98.5, take_profit=110.0)
         bad_rr_order = OrderIntent(
             direction="BULLISH",
@@ -110,17 +100,11 @@ class TestPaperRuntimeBoundaryCertification(unittest.TestCase):
         )
 
         pipe = ScriptedPipeline(orders_by_bar={0: bad_rr_order})
-        engine = PaperTradingEngine(pipeline=pipe, event_bus=None)
+        with self.assertRaisesRegex(ValueError, "authoritative fenced lifecycle store"):
+            PaperTradingEngine(pipeline=pipe, event_bus=None)
 
-        with self.assertLogs("core.paper_trading.paper_trading_engine", level="ERROR") as cm:
-            engine.run_candle(DummyCandle(high=102.0, low=99.0, close=100.0, timestamp=1000))
-
-        # Must log PAPER_FILL_BLOCKED_RR and refuse fill
-        self.assertTrue(any("PAPER_FILL_BLOCKED_RR" in m for m in cm.output))
-        self.assertIsNone(engine.current_trade)
-
-    def test_03_identity_chain_setup_order_trade(self):
-        """Order execution binds setup_id -> order_id -> trade_id and updates lifecycle."""
+    def test_03_unfenced_identity_chain_fixture_is_rejected(self):
+        """Fills cannot be tested through a host with no durable lifecycle owner."""
         setup = SetupCandidate(direction="BULLISH", entry=100.0, stop_loss=98.5, take_profit=110.0)
         setup.setup_id = "SETUP-CANONICAL-42"
         setup.lifecycle = "ACCEPTED"
@@ -139,32 +123,21 @@ class TestPaperRuntimeBoundaryCertification(unittest.TestCase):
         )
 
         pipe = ScriptedPipeline(orders_by_bar={0: order})
-        engine = PaperTradingEngine(pipeline=pipe, event_bus=None)
+        with self.assertRaisesRegex(ValueError, "authoritative fenced lifecycle store"):
+            PaperTradingEngine(pipeline=pipe, event_bus=None)
 
-        engine.run_candle(DummyCandle(high=102.0, low=99.0, close=100.0, timestamp=1000))
-
-        trade = engine.current_trade
-        self.assertIsNotNone(trade)
-        self.assertEqual(trade.setup_id, "SETUP-CANONICAL-42")
-        self.assertEqual(trade.order_id, "ORD-CANONICAL-42")
-        self.assertTrue(len(trade.trade_id) > 0)
-        registered_order = pipe.context.order_registry.get("ORD-CANONICAL-42")
-        self.assertEqual(registered_order.status, FILLED)
-        self.assertEqual(registered_order.trade_id, trade.trade_id)
-        self.assertEqual(setup.lifecycle, FILLED)
-
-    def test_04_paper_cost_profile_binding(self):
-        """Paper trading engine binds paper_cost_profile() on fills and books net PnL."""
+    def test_04_unfenced_engine_cannot_book_costs(self):
+        """Accounting cannot run through the removed unfenced direct entry point."""
         costs = paper_cost_profile(overrides={"rate": 0.0005, "slippage_bps": 2.5})
         self.assertGreater(costs.rate, 0)
         self.assertGreater(costs.slippage_bps, 0)
 
-        setup = SetupCandidate(direction="BULLISH", entry=100.0, stop_loss=90.0, take_profit=115.0)
+        setup = SetupCandidate(direction="BULLISH", entry=100.0, stop_loss=90.0, take_profit=161.0)
         order = OrderIntent(
             direction="BULLISH",
             entry=100.0,
             stop_loss=90.0,
-            take_profit=115.0,
+            take_profit=161.0,
             quantity=2.0,
             symbol="BTC-USDT",
             valid=True,
@@ -175,27 +148,8 @@ class TestPaperRuntimeBoundaryCertification(unittest.TestCase):
 
         pipe = ScriptedPipeline(orders_by_bar={0: order})
         account = Account(starting_balance=10000.0)
-        engine = PaperTradingEngine(pipeline=pipe, event_bus=None, account=account)
-
-        with patch("core.paper_trading.paper_trading_engine.paper_cost_profile", return_value=costs):
-            # Bar 0: Fill opened
-            engine.run_candle(DummyCandle(high=102.0, low=99.0, close=100.0, timestamp=1000))
-            trade = engine.current_trade
-            self.assertIsNotNone(trade)
-            self.assertGreater(trade.commission, 0.0)
-            self.assertGreater(trade.slippage, 0.0)
-
-            # Bar 1: Hits take profit at 115.0
-            engine.run_candle(DummyCandle(high=116.0, low=101.0, close=115.0, timestamp=1060))
-            self.assertIsNone(engine.current_trade)
-
-            closed = engine.completed_trades
-            self.assertEqual(len(closed), 1)
-            closed_trade = closed[0]
-            # Net PnL must be gross (30.0) minus round-trip commission and slippage
-            expected_net = 30.0 - (closed_trade.commission + closed_trade.slippage)
-            self.assertAlmostEqual(closed_trade.pnl, expected_net)
-            self.assertAlmostEqual(account.balance, 10000.0 + expected_net)
+        with self.assertRaisesRegex(ValueError, "authoritative fenced lifecycle store"):
+            PaperTradingEngine(pipeline=pipe, event_bus=None, account=account)
 
     def test_05_reconciler_startup_and_durability(self):
         """Reconciler creates atomic snapshots and survives process restart without state loss."""

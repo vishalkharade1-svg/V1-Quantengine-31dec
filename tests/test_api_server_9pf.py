@@ -11,6 +11,8 @@ No network/exchange is involved.
 
 import http.client
 import json
+import os
+import tempfile
 import threading
 import time
 import unittest
@@ -20,6 +22,8 @@ from core.monitoring.api_server import ControlApiServer
 from core.runtime.lifecycle import EngineLifecycle
 
 TOKEN = "test-token-1234"
+OPERATOR_SESSION_TOKEN = ""
+OPERATOR_ID = ""
 
 
 class FakePortfolio:
@@ -189,7 +193,11 @@ def _auth_get(port, path, token=TOKEN, headers=None):
 
 def _auth_post(port, path, payload, token=TOKEN):
     conn = _client(port)
-    body = json.dumps(payload)
+    body_payload = dict(payload)
+    if (OPERATOR_SESSION_TOKEN and "session_token" not in body_payload
+            and path not in ("/paper-operator/login", "/paper-operator/logout")):
+        body_payload["session_token"] = OPERATOR_SESSION_TOKEN
+    body = json.dumps(body_payload)
     conn.request("POST", path, body=body, headers={
         "Authorization": "Bearer %s" % token,
         "Content-Type": "application/json",
@@ -207,10 +215,41 @@ class ApiServerTestCase(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        global OPERATOR_SESSION_TOKEN, OPERATOR_ID
+        cls._auth_temp = tempfile.TemporaryDirectory(prefix="qe_api_operator_auth_")
+        auth_dir = os.path.join(cls._auth_temp.name, "operator-auth")
+        if os.name == "nt":
+            from core.paper_trading.operator_acl import (
+                current_process_sid, provision_auth_directory,
+            )
+            test_sid = current_process_sid()
+            provision_auth_directory(auth_dir, owner_sid=test_sid,
+                                     allowed_sids=[test_sid])
+            owner_sid = test_sid
+            allowed_sids = [test_sid]
+        else:
+            os.mkdir(auth_dir)
+            owner_sid = ""
+            allowed_sids = ""
+        from core.paper_trading.operator_auth import PaperOperatorAuth
+        cls._provision_auth = PaperOperatorAuth(
+            os.path.join(auth_dir, "operators.sqlite3"),
+            windows_owner_sid=owner_sid or None,
+            windows_allowed_sids=allowed_sids or None,
+        )
+        OPERATOR_ID = cls._provision_auth.bootstrap_first_admin(
+            "api-test-admin", "api-test-password-only"
+        )
+        OPERATOR_SESSION_TOKEN, _ = cls._provision_auth.authenticate(
+            "api-test-admin", "api-test-password-only"
+        )
         cls.engine = FakeEngine()
         cls.lifecycle = EngineLifecycle(cls.engine, poll_interval_seconds=0.001)
         cls.server = ControlApiServer(
-            cls.engine, cls.lifecycle, token=TOKEN, port=0
+            cls.engine, cls.lifecycle, token=TOKEN, port=0,
+            paper_operator_auth_db=os.path.join(auth_dir, "operators.sqlite3"),
+            paper_operator_auth_owner_sid=owner_sid,
+            paper_operator_auth_allowed_sids=allowed_sids,
         )
         cls.server.construct()
         cls.port = cls.server.addr[1]
@@ -225,6 +264,8 @@ class ApiServerTestCase(unittest.TestCase):
         except Exception:
             pass
         cls.server.shutdown()
+        cls._provision_auth.close()
+        cls._auth_temp.cleanup()
 
 
 class TestAuthentication(ApiServerTestCase):
@@ -360,6 +401,15 @@ class TestControlEndpoints(ApiServerTestCase):
         self.assertEqual(status, 401)
         self.assertEqual(self.lifecycle.state, "STOPPED")
 
+    def test_control_requires_individual_operator_session(self):
+        status, body = _auth_post(
+            self.port, "/control",
+            {"command": "start", "session_token": ""},
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(body["error"], "control_rejected")
+        self.assertEqual(self.lifecycle.state, "STOPPED")
+
 
 class TestPaperGuard(unittest.TestCase):
     """Defensive runtime assertion: control is PAPER-only. Refuses when
@@ -417,47 +467,139 @@ class TestPaperGuard(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 class TestRiskPolicyApi(ApiServerTestCase):
-    def test_risk_policy_get_and_instrument_override(self):
+    def test_risk_policy_get_reports_strategy_scoped_schema(self):
         status, body = _auth_get(self.port, "/risk-policy")
         self.assertEqual(status, 200)
-        self.assertEqual(body["global"]["min_rr"], 1.0)
-        self.assertEqual(body["global"]["max_rr"], 20.0)
-        self.assertIn("instruments", body)
+        self.assertEqual(body["schema_version"], 3)
+        self.assertEqual(body["global_default"]["rr_numerator"], 0.5)
+        self.assertEqual(body["global_default"]["rr_denominator"], 20)
+        self.assertIn("available_strategy_ids", body)
 
     def test_risk_policy_rejects_out_of_bounds(self):
         status, body = _auth_post(self.port, "/risk-policy", {
-            "scope": "global",
-            "policy": {"min_rr": 0.5, "max_rr": 20.0},
+            "strategy_id": "strat_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "policy": {"rr_numerator": 0.5, "rr_denominator": 21},
         })
         self.assertEqual(status, 400)
         self.assertEqual(body["error"], "bad_request")
 
-    def test_risk_policy_instrument_round_trip(self):
-        from core.risk.trading_policy import trading_policy_manager
-        manager = trading_policy_manager()
-        before = manager.snapshot()
-        try:
-            status, body = _auth_post(self.port, "/risk-policy", {
-                "scope": "instrument",
-                "symbol": "TEST-API",
-                "policy": {
-                    "min_rr": 2.0,
-                    "max_rr": 10.0,
-                    "trailing_enabled": True,
-                    "trailing_activation_r": 1.25,
-                    "trailing_distance_r": 0.5,
-                    "auto_exit_on_opposite_signal": True,
-                },
-            })
-            self.assertEqual(status, 200)
-            self.assertEqual(body["instruments"]["TEST-API"]["min_rr"], 2.0)
-            self.assertEqual(body["instruments"]["TEST-API"]["max_rr"], 10.0)
-            status, body = _auth_post(self.port, "/risk-policy/reset", {"symbol": "TEST-API"})
-            self.assertEqual(status, 200)
-            self.assertNotIn("TEST-API", body["instruments"])
-        finally:
-            manager.set_global(before["global"])
-            for key in list(manager.snapshot()["instruments"]):
-                manager.reset_instrument(key)
-            for key, values in before["instruments"].items():
-                manager.set_instrument(key, values)
+    def test_risk_policy_strategy_override_round_trip(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from core.risk.trading_policy import TradingPolicyManager
+        with tempfile.TemporaryDirectory() as td:
+            manager = TradingPolicyManager(Path(td) / "policy.json")
+            strategy_id = "strat_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            manager.register_definition(
+                strategy_id=strategy_id, name="API test strategy",
+                strategy_version="test-v1", symbols=["BTCUSDT"],
+                timeframes=["1m"], status="RESEARCH_ONLY", denominator=3,
+            )
+            with patch("core.monitoring.api_server.trading_policy_manager",
+                       return_value=manager):
+                status, body = _auth_post(self.port, "/risk-policy", {
+                    "strategy_id": strategy_id,
+                    "expected_policy_version": 1,
+                    "policy": {
+                        "rr_numerator": 0.5,
+                        "rr_denominator": 8,
+                        "trailing_enabled": False,
+                        "trailing_activation_r": 1.25,
+                        "trailing_distance_r": 0.5,
+                    },
+                })
+                self.assertEqual(status, 200)
+                self.assertEqual(body["strategies"][strategy_id]["rr_denominator"], 8)
+                self.assertEqual(manager.get(strategy_id).rr_denominator, 8)
+                status, body = _auth_post(self.port, "/risk-policy/reset", {
+                    "strategy_id": strategy_id, "expected_policy_version": 2,
+                })
+                self.assertEqual(status, 200)
+                self.assertNotIn(strategy_id, body["strategies"])
+                events = self.server.paper_operator_auth.audit_events()
+                self.assertTrue(any(
+                    row["event_type"] == "PAPER_RISK_POLICY_UPDATE"
+                    and row["operator_id"] == OPERATOR_ID for row in events
+                ))
+
+    def test_risk_policy_rejects_caller_supplied_identity_without_session(self):
+        status, body = _auth_post(self.port, "/risk-policy", {
+            "strategy_id": "strat_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "operator_id": "forged-operator",
+            "session_token": "",
+            "policy": {"rr_numerator": 0.5, "rr_denominator": 7},
+        })
+        self.assertEqual(status, 400)
+        self.assertEqual(body["error"], "bad_request")
+
+    def test_risk_policy_mutation_refuses_live_process(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import config.settings as _settings
+        from core.risk.trading_policy import TradingPolicyManager
+        with tempfile.TemporaryDirectory() as td:
+            manager = TradingPolicyManager(Path(td) / "policy.json")
+            before = manager.snapshot()
+            saved_live = _settings.settings.LIVE_MODE
+            saved_paper = _settings.settings.PAPER_MODE
+            try:
+                _settings.settings.LIVE_MODE = True
+                _settings.settings.PAPER_MODE = False
+                with patch("core.monitoring.api_server.trading_policy_manager",
+                           return_value=manager):
+                    status, body = _auth_post(self.port, "/risk-policy", {
+                        "strategy_id": "strat_cccccccccccccccccccccccccccccccc",
+                        "policy": {"rr_numerator": 0.5, "rr_denominator": 7},
+                    })
+                    self.assertEqual(status, 400)
+                    self.assertEqual(body["error"], "control_rejected")
+                    self.assertEqual(manager.snapshot(), before)
+                    status, body = _auth_post(self.port, "/risk-policy/reset", {
+                        "strategy_id": "strat_cccccccccccccccccccccccccccccccc",
+                    })
+                    self.assertEqual(status, 400)
+                    self.assertEqual(body["error"], "control_rejected")
+                    self.assertEqual(manager.snapshot(), before)
+            finally:
+                _settings.settings.LIVE_MODE = saved_live
+                _settings.settings.PAPER_MODE = saved_paper
+
+
+class TestStrategyRegistryApi(ApiServerTestCase):
+    def test_registry_read_and_explicit_registration_routes(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from core.risk.trading_policy import TradingPolicyManager
+        with tempfile.TemporaryDirectory() as td:
+            manager = TradingPolicyManager(Path(td) / "policy.json")
+            with patch("core.monitoring.api_server.trading_policy_manager", return_value=manager):
+                status, body = _auth_post(self.port, "/strategy-registry/register", {
+                    "strategy_id": "strat_dddddddddddddddddddddddddddddddd",
+                    "name": "API registered", "strategy_version": "1.0.0",
+                    "strategy_type": "RULE_BASED",
+                    "implementation_ref": "core/setup/trade_setup_builder.py",
+                    "symbols": ["BTCUSDT"], "timeframes": ["1m"],
+                })
+                self.assertEqual(status, 200)
+                self.assertEqual(body["result"], "REGISTERED")
+                self.assertEqual(body["definition"]["status"], "CONFIGURATION_REQUIRED")
+                status, view = _auth_get(self.port, "/strategy-registry")
+                self.assertEqual(status, 200)
+                self.assertIn("strat_dddddddddddddddddddddddddddddddd", view["definitions"])
+                self.assertFalse(view["definitions"]["strat_dddddddddddddddddddddddddddddddd"]["runtime_wired"])
+                self.assertEqual(view["runtime_strategy_ids"], [])
+                self.assertIsNone(view["definitions"]["strat_dddddddddddddddddddddddddddddddd"]["selected_policy"])
+                status, body = _auth_post(self.port, "/risk-policy", {
+                    "strategy_id": "strat_dddddddddddddddddddddddddddddddd",
+                    "expected_policy_version": 1,
+                    "policy": {"rr_numerator": 0.5, "rr_denominator": 8},
+                })
+                self.assertEqual(status, 200)
+                self.assertEqual(body["strategies"]["strat_dddddddddddddddddddddddddddddddd"]["rr_denominator"], 8)
+
+    def test_registry_routes_require_bearer_authorization(self):
+        status, _ = _auth_get(self.port, "/strategy-registry", token="")
+        self.assertEqual(status, 401)

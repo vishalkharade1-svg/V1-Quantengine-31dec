@@ -36,6 +36,26 @@ PROVENANCE = {"venue": "DELTA_GLOBAL", "source": "delta-v2-products",
 
 
 class TestVerifiedContractSpec(unittest.TestCase):
+    def test_delta_normalizer_quantity_value_does_not_certify_contract(self):
+        """A normalized legacy step is not venue evidence for contract math."""
+        from core.risk.contract_spec_factory import contract_spec_from_instrument
+        from data.delta.product_normalizer import DeltaProductNormalizer
+
+        instrument = DeltaProductNormalizer().normalize({
+            "id": 27,
+            "symbol": "BTCUSDT",
+            "contract_type": "perpetual_futures",
+            "tick_size": "0.5",
+            "contract_value": "0.001",
+            "contract_value_precision": 3,
+            "minimum_order_size": "0.001",
+            "state": "live",
+        })
+
+        availability = contract_spec_from_instrument(instrument)
+        self.assertIsNone(availability.spec)
+        self.assertIn("external venue verification evidence", availability.reason)
+
     def test_complete_spec_verifies(self):
         spec = verify_contract_spec(_raw(), **PROVENANCE)
         self.assertEqual(spec.symbol, "BTCUSDT")

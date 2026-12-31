@@ -1,0 +1,58 @@
+{
+  "observed_at_utc": "2026-12-25T10:56:33.827569+00:00",
+  "endpoint": "https://api.delta.exchange/v2/history/candles",
+  "resolution": "1m",
+  "start": 1798109786,
+  "end": 1798196186,
+  "scope": "public historical rows only, not live delivery or PAPER execution",
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "rows": 1437,
+      "first": 1798110000,
+      "last": 1798196160,
+      "internal_missing_intervals": 0,
+      "status": "ROWS_RETURNED"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "rows": 1381,
+      "first": 1798113360,
+      "last": 1798196160,
+      "internal_missing_intervals": 0,
+      "status": "ROWS_RETURNED"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "rows": 1390,
+      "first": 1798112820,
+      "last": 1798196160,
+      "internal_missing_intervals": 0,
+      "status": "ROWS_RETURNED"
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "rows": 730,
+      "first": 1798152420,
+      "last": 1798196160,
+      "internal_missing_intervals": 0,
+      "status": "ROWS_RETURNED"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "rows": 0,
+      "first": null,
+      "last": null,
+      "internal_missing_intervals": 0,
+      "status": "EMPTY"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "rows": 1347,
+      "first": 1798115400,
+      "last": 1798196160,
+      "internal_missing_intervals": 0,
+      "status": "ROWS_RETURNED"
+    }
+  ]
+}

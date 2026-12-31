@@ -20,7 +20,7 @@ Produces:
 
 from config import risk_settings
 
-from core.backtesting.accounting import directional_geometry_ok
+from core.backtesting.accounting import directional_geometry_ok, selected_target_price
 from core.common.base_engine import BaseEngine
 from core.common.logging_config import get_logger
 from core.execution.entry_mode import select_entry_mode
@@ -172,7 +172,19 @@ class TradeSetupBuilder(BaseEngine):
             if risk <= 0:
                 continue
 
-            target = liquidity_target.price
+            strategy_id = str(getattr(context, "strategy_id", "") or "")
+            if not strategy_id:
+                # Strategy identity is an active policy authority input, not
+                # the entry mode or a display symbol.
+                continue
+            from core.risk.trading_policy import policy_for_context
+            try:
+                active_policy = policy_for_context(strategy_id, context)
+                target = selected_target_price(
+                    block.direction, entry, stop, active_policy
+                )
+            except (TypeError, ValueError):
+                continue
 
             if not directional_geometry_ok(
                 block.direction, entry, stop, target
@@ -205,6 +217,8 @@ class TradeSetupBuilder(BaseEngine):
             rr = reward / risk
 
             candidate = SetupCandidate(
+
+                strategy_id=strategy_id,
 
                 direction=block.direction,
 
@@ -375,6 +389,9 @@ class TradeSetupBuilder(BaseEngine):
                     instrument_id=instrument_id,
                     timeframe=context.market.timeframe,
                     direction=candidate.direction,
+                    # Preserve the historical setup fingerprint input. Stable
+                    # active policy identity is carried separately on the
+                    # candidate and is not the frozen strategy identity.
                     strategy=candidate.entry_mode,
                     setup_id=candidate.setup_id,
                 )

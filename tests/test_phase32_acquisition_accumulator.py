@@ -23,7 +23,8 @@ META = dict(
 
 
 def rows(start, count, close=100.5):
-    return [{"time": start + i * 60, "open": 100.0, "high": 101.0,
+    return [{"time": start + i * 60, "open": 100.0,
+             "high": max(101.0, close + 1.0),
              "low": 99.0, "close": close, "volume": 2.5}
             for i in range(count)]
 
@@ -70,6 +71,7 @@ class TestPhase32Accumulator(unittest.TestCase):
         base = rows(BOUNDARY + 60, 5)
         mutated = [dict(r) for r in base]
         mutated[-1]["close"] = 777.0
+        mutated[-1]["high"] = 778.0
         self.assertEqual(batch_identity(base[:-1]),
                          batch_identity(mutated[:-1]))
         self.assertNotEqual(batch_identity(base), batch_identity(mutated))
@@ -81,6 +83,33 @@ class TestPhase32Accumulator(unittest.TestCase):
         b = accumulate(old, new, prov(old), prov(new), **META)
         self.assertEqual(json.dumps(a, sort_keys=True, separators=(",", ":")),
                          json.dumps(b, sort_keys=True, separators=(",", ":")))
+
+    def test_non_finite_and_boolean_ohlcv_values_are_rejected(self):
+        for value in (float("nan"), float("inf"), -float("inf"), True):
+            bad = rows(BOUNDARY + 60, 1)
+            bad[0]["close"] = value
+            with self.assertRaisesRegex(AccumulationError,
+                                       "INVALID_OHLCV_VALUE:close"):
+                batch_identity(bad)
+
+    def test_invalid_volume_price_and_geometry_are_rejected(self):
+        cases = [
+            ({"volume": -1.0}, "INVALID_OHLCV_VALUE:volume"),
+            ({"open": 0.0}, "INVALID_OHLCV_VALUE:price"),
+            ({"high": 99.0}, "INVALID_OHLCV_GEOMETRY"),
+        ]
+        for changes, reason in cases:
+            bad = rows(BOUNDARY + 60, 1)
+            bad[0].update(changes)
+            with self.assertRaisesRegex(AccumulationError, reason):
+                batch_identity(bad)
+
+    def test_invalid_boundary_type_is_rejected(self):
+        rs = rows(BOUNDARY + 60, 1)
+        for boundary in (True, float(BOUNDARY), str(BOUNDARY)):
+            with self.assertRaisesRegex(AccumulationError,
+                                       "INVALID_BOUNDARY"):
+                validate_batch(rs, prov(rs), **dict(META, boundary=boundary))
 
 
 if __name__ == "__main__":

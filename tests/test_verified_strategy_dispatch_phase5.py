@@ -8,7 +8,7 @@ from data.delta.market_events import normalize_candlestick_frame
 from data.delta.verified_strategy_dispatch import VerifiedStrategyDispatcher
 
 
-def state(*, stale=False, gap="CONTINUOUS", volume=True):
+def state(*, stale=False, gap="CONTINUOUS", volume=True, instrument="BTCUSD"):
     candles = {}
     if volume:
         observed = normalize_candlestick_frame({
@@ -18,7 +18,7 @@ def state(*, stale=False, gap="CONTINUOUS", volume=True):
         }, receipt_timestamp=1_700_000_000_000_002, venue="DELTA_INDIA")
         candles = {"1m": observed}
     return AuthoritativeMarketState(
-        venue="DELTA_INDIA", instrument="BTCUSD", last_trade=None, candles=candles,
+        venue="DELTA_INDIA", instrument=instrument, last_trade=None, candles=candles,
         volume_available=volume, order_book=None,
         data_quality=DataQuality(
             latest_receipt_timestamp=1, stale=stale,
@@ -28,8 +28,8 @@ def state(*, stale=False, gap="CONTINUOUS", volume=True):
     )
 
 
-def candle(*, closed=True):
-    return Candle(1, 100, 101, 99, 100, 1, closed=closed, symbol="BTCUSD")
+def candle(*, closed=True, symbol="BTCUSD"):
+    return Candle(1, 100, 101, 99, 100, 1, closed=closed, symbol=symbol)
 
 
 class TestVerifiedStrategyDispatcher(unittest.TestCase):
@@ -57,6 +57,21 @@ class TestVerifiedStrategyDispatcher(unittest.TestCase):
         decision = dispatcher.dispatch(candle(closed=False), state())
         self.assertFalse(decision.allowed)
         self.assertEqual(decision.reason, "MARKET_DATA_CANDLE_NOT_CLOSED")
+
+    def test_candle_must_match_authoritative_state_instrument(self):
+        dispatcher = VerifiedStrategyDispatcher(lambda _: self.fail("must not deliver"))
+        decision = dispatcher.dispatch(candle(symbol="ETHUSD"), state())
+        self.assertFalse(decision.allowed)
+        self.assertEqual(decision.reason, "MARKET_DATA_INSTRUMENT_MISMATCH")
+        self.assertEqual(
+            dispatcher.stats()["rejected"]["MARKET_DATA_INSTRUMENT_MISMATCH"], 1,
+        )
+
+    def test_missing_authoritative_instrument_fails_closed(self):
+        dispatcher = VerifiedStrategyDispatcher(lambda _: self.fail("must not deliver"))
+        decision = dispatcher.dispatch(candle(), state(instrument=""))
+        self.assertFalse(decision.allowed)
+        self.assertEqual(decision.reason, "MARKET_DATA_INSTRUMENT_MISMATCH")
 
     def test_every_decision_emits_structured_nonsecret_observability_record(self):
         records = []

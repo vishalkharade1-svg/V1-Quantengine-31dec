@@ -132,9 +132,11 @@ class MlAnalyzer:
         if outcomes is None:
             outcomes = {}
         # chronological split over snapshots by decision_bar
+        boundary_evidence = outcomes if outcomes else None
         split = temporal_split(snapshots, validation_fraction=0.2,
-                               oos_fraction=0.2)
-        wf = walk_forward(snapshots, train_size=0.5, step=0.25)
+                               oos_fraction=0.2, outcomes=boundary_evidence)
+        wf = walk_forward(snapshots, train_size=0.5, step=0.25,
+                          outcomes=boundary_evidence)
 
         # ---- 9G.1 statistical baseline over all settled outcomes ----
         all_outcomes = [outcomes.get(s.opportunity_id) for s in snapshots

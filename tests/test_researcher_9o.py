@@ -412,7 +412,7 @@ class TestBoundary(unittest.TestCase):
 class TestE2E(unittest.TestCase):
     def test_canonical_report_id_stable(self):
         o = explain_report(n_report())
-        self.assertEqual(o.report_id, "O881c3a9a39")
+        self.assertEqual(o.report_id, "Ob5f13f8c9f")
 
     def test_source_is_the_frozen_9n_report(self):
         nine_n = n_report()

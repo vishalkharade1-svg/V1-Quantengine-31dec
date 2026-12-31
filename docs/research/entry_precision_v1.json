@@ -1,0 +1,781 @@
+{
+ "admission": {
+  "decision": "ADMITTED",
+  "reasons": []
+ },
+ "classification": "NEW_UNTOUCHED",
+ "dataset_sha256": "4663526903ccac1cadd0b3aab790a96fe3acbfc4040fd33332c7b7b8d5d0563f",
+ "measurements": {
+  "duplicate_timestamps": 0,
+  "estimated_missing": 225,
+  "first_timestamp": 1787391900,
+  "invalid_ohlc": 0,
+  "last_timestamp": 1788601440,
+  "missing_pct": 1.12,
+  "rows": 19935,
+  "unique_timestamps": 19935,
+  "zero_volume": 17238,
+  "zero_volume_pct": 86.47
+ },
+ "note": "primary job interrupted by driver-process crash before execution (no result artifact); identical frozen config submitted once via canonical submit() (no outcomes inspected before resubmission)",
+ "preregistration": "docs/research/ENTRY_PRECISION_PREREGISTRATION.md",
+ "runs": {
+  "control_bothdir_base": {
+   "analysis_type": "SINGLE_REPLAY_DIAGNOSTIC",
+   "config_fingerprint": "4e11b01fab0b0da3eb7d9ce8a4fb8a56926fcd8549e4d1d2a2045bdc2d49f44b",
+   "job_id": "7e3e78c3-83f5-4f2d-aea8-4a5b4929a9f5",
+   "journal_content_identity": "a5bd8865440c9091a5557144497fd6e286a7adb55dfa40ee5290ff38a4da7dab",
+   "keys": [
+    "analysis_type",
+    "classification",
+    "config_fingerprint",
+    "configuration_binding",
+    "decision_ledger",
+    "detail_available",
+    "economic_evidence",
+    "equity_curve",
+    "experiment_id",
+    "folds",
+    "htf_feature_override",
+    "htf_feature_snapshot",
+    "htf_feature_vetoes",
+    "htf_gate_version",
+    "htf_timeframe",
+    "job_id",
+    "limitations",
+    "metrics",
+    "opportunity_population",
+    "outcomes",
+    "output_fingerprint",
+    "pipeline_variant",
+    "reproducibility",
+    "run_configuration",
+    "schema",
+    "trades",
+    "variation_fingerprint"
+   ],
+   "ledger_outcome_counts": {
+    "EXPIRED": 21,
+    "FILLED_CLOSED": 23,
+    "INVALIDATED": 9,
+    "ORDER_NOT_CREATED": 1778,
+    "REJECTED": 12114
+   },
+   "ledger_record_count": 13945,
+   "metrics": {
+    "breakeven": 0,
+    "closed_trades": 23,
+    "cost_basis": "friction-adjusted (modeled costs booked: 1.44 -- still not OOS, not a live claim)",
+    "expectancy": -0.04461174953617392,
+    "final_balance": 1998.9739297606682,
+    "gross_loss": 2.1208702089155,
+    "gross_profit": 1.0947999695835,
+    "losses": 13,
+    "max_drawdown": 1.386548145058896,
+    "max_drawdown_percent": 0.06931491400542664,
+    "net_profit": -1.026070239332,
+    "processed_bars": 19935,
+    "profit_factor": 0.5162031910209736,
+    "starting_balance": 2000.0,
+    "total_modeled_costs": 1.443939679332,
+    "total_trades": 23,
+    "win_rate": 43.47826086956522,
+    "wins": 10
+   },
+   "output_fingerprint": "a379109db1a2272ef13d796a599490fda1e78ce08261eaf6601694d240cbf3b8",
+   "pipeline_variant": {
+    "keep_engines": [
+     "BOSEngine",
+     "BreakerEngine",
+     "CHoCHEngine",
+     "DecisionEngine",
+     "DisplacementScanner",
+     "ExecutionEngine",
+     "FVGScanner",
+     "LiquidityPoolEngine",
+     "LiquidityTargetEngine",
+     "MarketStructureEngine",
+     "MitigationEngine",
+     "OrderBlockLifecycleEngine",
+     "OrderBlockScanner",
+     "RegimeEngine",
+     "RiskEngine",
+     "StructureEngine",
+     "SwingEngine",
+     "TradeSetupBuilder",
+     "TrendEngine"
+    ],
+    "name": "base_full"
+   },
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 23,
+     "direction": "BULLISH",
+     "entry": 77462.5,
+     "entry_time": 1787494800,
+     "exit_price": 77258.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.027601546650000003
+    },
+    {
+     "bars_held": 16,
+     "direction": "BULLISH",
+     "entry": 77862.0,
+     "entry_time": 1787570400,
+     "exit_price": 78222.0,
+     "exit_reason": "TAKE_PROFIT",
+     "pnl": 0.051774663635999994
+    },
+    {
+     "bars_held": 378,
+     "direction": "BEARISH",
+     "entry": 79797.0,
+     "entry_time": 1787644260,
+     "exit_price": 78907.0,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.309829424836
+    },
+    {
+     "bars_held": 24,
+     "direction": "BULLISH",
+     "entry": 78860.5,
+     "entry_time": 1787710740,
+     "exit_price": 79100.0,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.026475363905
+    },
+    {
+     "bars_held": 47,
+     "direction": "BEARISH",
+     "entry": 78307.5,
+     "entry_time": 1787744340,
+     "exit_price": 78615.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.4344345374875
+    },
+    {
+     "bars_held": 4,
+     "direction": "BULLISH",
+     "entry": 81068.5,
+     "entry_time": 1787880660,
+     "exit_price": 81192.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.08248154628450001
+    },
+    {
+     "bars_held": 33,
+     "direction": "BEARISH",
+     "entry": 79268.0,
+     "entry_time": 1787913060,
+     "exit_price": 79673.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.33738770854800004
+    },
+    {
+     "bars_held": 8,
+     "direction": "BULLISH",
+     "entry": 79588.0,
+     "entry_time": 1787917440,
+     "exit_price": 79547.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.10359295928399999
+    },
+    {
+     "bars_held": 93,
+     "direction": "BEARISH",
+     "entry": 79265.5,
+     "entry_time": 1787921220,
+     "exit_price": 78828.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.142432292196
+    },
+    {
+     "bars_held": 24,
+     "direction": "BEARISH",
+     "entry": 77834.0,
+     "entry_time": 1787940180,
+     "exit_price": 77580.0,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.012372436644000001
+    },
+    {
+     "bars_held": 87,
+     "direction": "BEARISH",
+     "entry": 77512.0,
+     "entry_time": 1788006420,
+     "exit_price": 77671.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.167878513408
+    },
+    {
+     "bars_held": 167,
+     "direction": "BULLISH",
+     "entry": 77975.5,
+     "entry_time": 1788026280,
+     "exit_price": 78100.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.0031429481264999997
+    },
+    {
+     "bars_held": 8,
+     "direction": "BULLISH",
+     "entry": 78170.0,
+     "entry_time": 1788090120,
+     "exit_price": 78117.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.08937541615000001
+    },
+    {
+     "bars_held": 11,
+     "direction": "BULLISH",
+     "entry": 78141.5,
+     "entry_time": 1788091140,
+     "exit_price": 78251.5,
+     "exit_reason": "TAKE_PROFIT",
+     "pnl": 0.1107934129285
+    },
+    {
+     "bars_held": 426,
+     "direction": "BULLISH",
+     "entry": 78983.5,
+     "entry_time": 1788106680,
+     "exit_price": 78114.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.0830818862995
+    },
+    {
+     "bars_held": 9,
+     "direction": "BEARISH",
+     "entry": 76820.0,
+     "entry_time": 1788341340,
+     "exit_price": 76534.0,
+     "exit_reason": "TAKE_PROFIT",
+     "pnl": 0.15779963430000002
+    },
+    {
+     "bars_held": 98,
+     "direction": "BEARISH",
+     "entry": 76546.0,
+     "entry_time": 1788345840,
+     "exit_price": 76993.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.07768292701200001
+    },
+    {
+     "bars_held": 157,
+     "direction": "BULLISH",
+     "entry": 76993.0,
+     "entry_time": 1788351900,
+     "exit_price": 76843.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.074829633337
+    },
+    {
+     "bars_held": 66,
+     "direction": "BULLISH",
+     "entry": 76843.5,
+     "entry_time": 1788361380,
+     "exit_price": 77289.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.19769824672699995
+    },
+    {
+     "bars_held": 20,
+     "direction": "BEARISH",
+     "entry": 77025.5,
+     "entry_time": 1788370260,
+     "exit_price": 77341.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.3481454746355
+    },
+    {
+     "bars_held": 12,
+     "direction": "BULLISH",
+     "entry": 77765.5,
+     "entry_time": 1788405900,
+     "exit_price": 77640.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.2634476204555
+    },
+    {
+     "bars_held": 17,
+     "direction": "BULLISH",
+     "entry": 77760.0,
+     "entry_time": 1788411660,
+     "exit_price": 77475.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.008241753
+    },
+    {
+     "bars_held": 6,
+     "direction": "BULLISH",
+     "entry": 81199.5,
+     "entry_time": 1788522420,
+     "exit_price": 81255.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.10517023264849998
+    }
+   ]
+  },
+  "primary_longonly_base": {
+   "analysis_type": "SINGLE_REPLAY_DIAGNOSTIC",
+   "config_fingerprint": "bf46e9227af026f44192decbdcf6c512637845354168cd40686c5fb5032c19ae",
+   "job_id": "5a390317-b6f6-43d4-9521-e4d6ac1c029e",
+   "journal_content_identity": "7a60d3b38603319c503698ff9f484279824395b67b416dccb7bbaf4fa6a03d6a",
+   "keys": [
+    "analysis_type",
+    "classification",
+    "config_fingerprint",
+    "configuration_binding",
+    "decision_ledger",
+    "detail_available",
+    "economic_evidence",
+    "equity_curve",
+    "experiment_id",
+    "folds",
+    "htf_feature_override",
+    "htf_feature_snapshot",
+    "htf_feature_vetoes",
+    "htf_gate_version",
+    "htf_timeframe",
+    "job_id",
+    "limitations",
+    "metrics",
+    "opportunity_population",
+    "outcomes",
+    "output_fingerprint",
+    "pipeline_variant",
+    "reproducibility",
+    "run_configuration",
+    "schema",
+    "trades",
+    "variation_fingerprint"
+   ],
+   "ledger_outcome_counts": {
+    "EXPIRED": 7,
+    "FILLED_CLOSED": 15,
+    "INVALIDATED": 7,
+    "ORDER_NOT_CREATED": 1777,
+    "REJECTED": 12114
+   },
+   "ledger_record_count": 13920,
+   "metrics": {
+    "breakeven": 0,
+    "closed_trades": 15,
+    "cost_basis": "friction-adjusted (modeled costs booked: 1.08 -- still not OOS, not a live claim)",
+    "expectancy": -0.019718138379533335,
+    "final_balance": 1999.704227924307,
+    "gross_loss": 0.7681382573005,
+    "gross_profit": 0.4723661816075,
+    "losses": 9,
+    "max_drawdown": 0.428902102868733,
+    "max_drawdown_percent": 0.021443677744736198,
+    "net_profit": -0.295772075693,
+    "processed_bars": 19935,
+    "profit_factor": 0.6149494275516962,
+    "starting_balance": 2000.0,
+    "total_modeled_costs": 1.081702890693,
+    "total_trades": 15,
+    "win_rate": 40.0,
+    "wins": 6
+   },
+   "output_fingerprint": "431189ed53c06e0a1049eee932666ce2aba6dea3eae4293f25e3ecdc9f7b84fb",
+   "pipeline_variant": {
+    "direction": "BULLISH_ONLY",
+    "keep_engines": [
+     "BOSEngine",
+     "BreakerEngine",
+     "CHoCHEngine",
+     "DecisionEngine",
+     "DisplacementScanner",
+     "ExecutionEngine",
+     "FVGScanner",
+     "LiquidityPoolEngine",
+     "LiquidityTargetEngine",
+     "MarketStructureEngine",
+     "MitigationEngine",
+     "OrderBlockLifecycleEngine",
+     "OrderBlockScanner",
+     "RegimeEngine",
+     "RiskEngine",
+     "StructureEngine",
+     "SwingEngine",
+     "TradeSetupBuilder",
+     "TrendEngine"
+    ],
+    "name": "base_full_long"
+   },
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 23,
+     "direction": "BULLISH",
+     "entry": 77462.5,
+     "entry_time": 1787494800,
+     "exit_price": 77258.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.027601546650000003
+    },
+    {
+     "bars_held": 16,
+     "direction": "BULLISH",
+     "entry": 77862.0,
+     "entry_time": 1787570400,
+     "exit_price": 78222.0,
+     "exit_reason": "TAKE_PROFIT",
+     "pnl": 0.051774663635999994
+    },
+    {
+     "bars_held": 24,
+     "direction": "BULLISH",
+     "entry": 78860.5,
+     "entry_time": 1787710740,
+     "exit_price": 79100.0,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.026475363905
+    },
+    {
+     "bars_held": 4,
+     "direction": "BULLISH",
+     "entry": 81068.5,
+     "entry_time": 1787880660,
+     "exit_price": 81192.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.08248154628450001
+    },
+    {
+     "bars_held": 8,
+     "direction": "BULLISH",
+     "entry": 79588.0,
+     "entry_time": 1787917440,
+     "exit_price": 79547.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.10359295928399999
+    },
+    {
+     "bars_held": 167,
+     "direction": "BULLISH",
+     "entry": 77975.5,
+     "entry_time": 1788026280,
+     "exit_price": 78100.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.0031429481264999997
+    },
+    {
+     "bars_held": 8,
+     "direction": "BULLISH",
+     "entry": 78170.0,
+     "entry_time": 1788090120,
+     "exit_price": 78117.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.08937541615000001
+    },
+    {
+     "bars_held": 11,
+     "direction": "BULLISH",
+     "entry": 78141.5,
+     "entry_time": 1788091140,
+     "exit_price": 78251.5,
+     "exit_reason": "TAKE_PROFIT",
+     "pnl": 0.1107934129285
+    },
+    {
+     "bars_held": 426,
+     "direction": "BULLISH",
+     "entry": 78983.5,
+     "entry_time": 1788106680,
+     "exit_price": 78114.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.0830818862995
+    },
+    {
+     "bars_held": 157,
+     "direction": "BULLISH",
+     "entry": 76993.0,
+     "entry_time": 1788351900,
+     "exit_price": 76843.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.074829633337
+    },
+    {
+     "bars_held": 66,
+     "direction": "BULLISH",
+     "entry": 76843.5,
+     "entry_time": 1788361380,
+     "exit_price": 77289.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.19769824672699995
+    },
+    {
+     "bars_held": 12,
+     "direction": "BULLISH",
+     "entry": 77765.5,
+     "entry_time": 1788405900,
+     "exit_price": 77640.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.2634476204555
+    },
+    {
+     "bars_held": 17,
+     "direction": "BULLISH",
+     "entry": 77760.0,
+     "entry_time": 1788411660,
+     "exit_price": 77475.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.008241753
+    },
+    {
+     "bars_held": 6,
+     "direction": "BULLISH",
+     "entry": 81199.5,
+     "entry_time": 1788522420,
+     "exit_price": 81255.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.10517023264849998
+    },
+    {
+     "bars_held": 34,
+     "direction": "BULLISH",
+     "entry": 79717.0,
+     "entry_time": 1788540120,
+     "exit_price": 79516.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.012797209475999998
+    }
+   ]
+  },
+  "stressed_longonly": {
+   "analysis_type": "SINGLE_REPLAY_DIAGNOSTIC",
+   "config_fingerprint": "0f40dc8d87f0d2d7a63c57ccf78a12dcfad507f1899732e4ced24d33a7c0ffa0",
+   "job_id": "61ff4242-2b40-4e8c-8642-e295c2b4577c",
+   "journal_content_identity": "12365b01e7966a894354ee9ee1bfb1ffb8192b69d6acf6f2de837733c16bf42b",
+   "keys": [
+    "analysis_type",
+    "classification",
+    "config_fingerprint",
+    "configuration_binding",
+    "decision_ledger",
+    "detail_available",
+    "economic_evidence",
+    "equity_curve",
+    "experiment_id",
+    "folds",
+    "htf_feature_override",
+    "htf_feature_snapshot",
+    "htf_feature_vetoes",
+    "htf_gate_version",
+    "htf_timeframe",
+    "job_id",
+    "limitations",
+    "metrics",
+    "opportunity_population",
+    "outcomes",
+    "output_fingerprint",
+    "pipeline_variant",
+    "reproducibility",
+    "run_configuration",
+    "schema",
+    "trades",
+    "variation_fingerprint"
+   ],
+   "ledger_outcome_counts": {
+    "EXPIRED": 7,
+    "FILLED_CLOSED": 15,
+    "INVALIDATED": 7,
+    "ORDER_NOT_CREATED": 1777,
+    "REJECTED": 12114
+   },
+   "ledger_record_count": 13920,
+   "metrics": {
+    "breakeven": 0,
+    "closed_trades": 15,
+    "cost_basis": "friction-adjusted (modeled costs booked: 2.40 -- still not OOS, not a live claim)",
+    "expectancy": -0.107856892436,
+    "final_balance": 1998.38214661346,
+    "gross_loss": 1.82053372158,
+    "gross_profit": 0.20268033503999994,
+    "losses": 12,
+    "max_drawdown": 1.6309864785200716,
+    "max_drawdown_percent": 0.08154878843213391,
+    "net_profit": -1.61785338654,
+    "processed_bars": 19935,
+    "profit_factor": 0.11133017347467658,
+    "starting_balance": 2000.0,
+    "total_modeled_costs": 2.40378420154,
+    "total_trades": 15,
+    "win_rate": 20.0,
+    "wins": 3
+   },
+   "output_fingerprint": "65f23c7e1cd3c9a4dd256291e4846b3f32d789ecc10261ef0a90a87369a46919",
+   "pipeline_variant": {
+    "direction": "BULLISH_ONLY",
+    "keep_engines": [
+     "BOSEngine",
+     "BreakerEngine",
+     "CHoCHEngine",
+     "DecisionEngine",
+     "DisplacementScanner",
+     "ExecutionEngine",
+     "FVGScanner",
+     "LiquidityPoolEngine",
+     "LiquidityTargetEngine",
+     "MarketStructureEngine",
+     "MitigationEngine",
+     "OrderBlockLifecycleEngine",
+     "OrderBlockScanner",
+     "RegimeEngine",
+     "RiskEngine",
+     "StructureEngine",
+     "SwingEngine",
+     "TradeSetupBuilder",
+     "TrendEngine"
+    ],
+    "name": "base_full_long"
+   },
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "bars_held": 23,
+     "direction": "BULLISH",
+     "entry": 77462.5,
+     "entry_time": 1787494800,
+     "exit_price": 77258.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.036193997000000006
+    },
+    {
+     "bars_held": 16,
+     "direction": "BULLISH",
+     "entry": 77862.0,
+     "entry_time": 1787570400,
+     "exit_price": 78222.0,
+     "exit_reason": "TAKE_PROFIT",
+     "pnl": 0.03647960807999999
+    },
+    {
+     "bars_held": 24,
+     "direction": "BULLISH",
+     "entry": 78860.5,
+     "entry_time": 1787710740,
+     "exit_price": 79100.0,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.012847480899999994
+    },
+    {
+     "bars_held": 4,
+     "direction": "BULLISH",
+     "entry": 81068.5,
+     "entry_time": 1787880660,
+     "exit_price": 81192.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.06163206158999998
+    },
+    {
+     "bars_held": 8,
+     "direction": "BULLISH",
+     "entry": 79588.0,
+     "entry_time": 1787917440,
+     "exit_price": 79547.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.18411587952
+    },
+    {
+     "bars_held": 167,
+     "direction": "BULLISH",
+     "entry": 77975.5,
+     "entry_time": 1788026280,
+     "exit_price": 78100.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.0017744208300000007
+    },
+    {
+     "bars_held": 8,
+     "direction": "BULLISH",
+     "entry": 78170.0,
+     "entry_time": 1788090120,
+     "exit_price": 78117.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.15167729700000002
+    },
+    {
+     "bars_held": 11,
+     "direction": "BULLISH",
+     "entry": 78141.5,
+     "entry_time": 1788091140,
+     "exit_price": 78251.5,
+     "exit_reason": "TAKE_PROFIT",
+     "pnl": -0.12925407127
+    },
+    {
+     "bars_held": 426,
+     "direction": "BULLISH",
+     "entry": 78983.5,
+     "entry_time": 1788106680,
+     "exit_price": 78114.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.09075616011
+    },
+    {
+     "bars_held": 157,
+     "direction": "BULLISH",
+     "entry": 76993.0,
+     "entry_time": 1788351900,
+     "exit_price": 76843.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.10379524686000001
+    },
+    {
+     "bars_held": 66,
+     "direction": "BULLISH",
+     "entry": 76843.5,
+     "entry_time": 1788361380,
+     "exit_price": 77289.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": 0.15335324605999995
+    },
+    {
+     "bars_held": 12,
+     "direction": "BULLISH",
+     "entry": 77765.5,
+     "entry_time": 1788405900,
+     "exit_price": 77640.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.37902262879000004
+    },
+    {
+     "bars_held": 17,
+     "direction": "BULLISH",
+     "entry": 77760.0,
+     "entry_time": 1788411660,
+     "exit_price": 77475.5,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.010230465
+    },
+    {
+     "bars_held": 6,
+     "direction": "BULLISH",
+     "entry": 81199.5,
+     "entry_time": 1788522420,
+     "exit_price": 81255.5,
+     "exit_reason": "TRAILING_STOP",
+     "pnl": -0.6551699303299999
+    },
+    {
+     "bars_held": 34,
+     "direction": "BULLISH",
+     "entry": 79717.0,
+     "entry_time": 1788540120,
+     "exit_price": 79516.0,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.01691156328
+    }
+   ]
+  }
+ },
+ "schema": "quantengine.entry_precision.v1",
+ "window": [
+  1787391900,
+  1788601500
+ ]
+}

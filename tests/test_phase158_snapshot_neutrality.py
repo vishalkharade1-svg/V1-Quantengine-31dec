@@ -92,7 +92,7 @@ class TestSnapshotNeutrality(unittest.TestCase):
 
     def test_policy_persistence_is_platform_independent(self):
         from core.risk.trading_policy import TradingPolicyManager
-        values = {"min_rr": 2.0, "max_rr": 8.0, "trailing_enabled": True,
+        values = {"min_rr": 6.0, "max_rr": 8.0, "trailing_enabled": True,
                   "trailing_activation_r": 1.0, "trailing_distance_r": 0.5,
                   "auto_exit_on_opposite_signal": True}
         with tempfile.TemporaryDirectory() as td:

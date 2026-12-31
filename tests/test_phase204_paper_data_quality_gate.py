@@ -49,3 +49,13 @@ def test_invalid_age_tolerance_fails_closed():
     result = evaluate_paper_quote(quote, now=NOW, expected_symbol="BTCUSD", max_age_seconds=-1)
     assert not result.accepted
     assert result.reason_codes == ("AGE_TOLERANCE_INVALID",)
+
+
+def test_nonfinite_age_tolerance_maps_to_specific_fail_closed_reason():
+    quote = NormalizedQuote("BTCUSD", NOW, "fixture", last=100)
+    for invalid in (float("nan"), float("inf"), float("-inf")):
+        result = evaluate_paper_quote(
+            quote, now=NOW, expected_symbol="BTCUSD", max_age_seconds=invalid,
+        )
+        assert not result.accepted
+        assert result.reason_codes == ("AGE_TOLERANCE_INVALID",)

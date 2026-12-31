@@ -42,8 +42,10 @@ import logging
 import math
 import random
 import statistics
+import tempfile
 import time
 import tracemalloc
+from copy import deepcopy
 from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -509,6 +511,7 @@ class VerifiedTransportReplay:
         base_delay: float = 0.5,
         refresh_interval_seconds: float = 3_600.0,
         max_stale_seconds: float = 30.0,
+        lifecycle_store_dir: str | Path | None = None,
     ) -> None:
         self.symbols = [str(s) for s in symbols]
         if not self.symbols:
@@ -517,6 +520,15 @@ class VerifiedTransportReplay:
         self.clock = clock if clock is not None else ReplayClock()
         self.seed = seed
         self._memory_peak_mb = 0.0
+        self._owned_lifecycle_store = (
+            tempfile.TemporaryDirectory(prefix="quantengine-verified-replay-")
+            if lifecycle_store_dir is None else None
+        )
+        self.lifecycle_store_dir = Path(
+            self._owned_lifecycle_store.name
+            if self._owned_lifecycle_store is not None
+            else lifecycle_store_dir
+        )
         self.transport = VerifiedPublicCandleTransport(resolution=resolution)
         self.universe_manager = _ExplicitUniverseDuck(self.symbols)
         self.manager = MultiSymbolSubscriptionManager(
@@ -540,6 +552,7 @@ class VerifiedTransportReplay:
             subscription_manager=self.manager,
             clock=self.clock,
             timeframe=resolution,
+            lifecycle_store_dir=self.lifecycle_store_dir,
         )
         self._log_observer = _LogCountObserver()
         self._started = False
@@ -559,7 +572,14 @@ class VerifiedTransportReplay:
         self._started = False
 
     def close(self) -> None:
-        self._log_observer.detach()
+        try:
+            if self._started:
+                self.stop()
+        finally:
+            self._log_observer.detach()
+            if self._owned_lifecycle_store is not None:
+                self._owned_lifecycle_store.cleanup()
+                self._owned_lifecycle_store = None
 
     def poll(self) -> None:
         """One engine poll step (refresh-if-due + worker pump)."""
@@ -600,11 +620,29 @@ class VerifiedTransportReplay:
         return self.transport.continuity_status(symbol, resolution)
 
     def runtime(self, symbol: str) -> Any | None:
-        """The PaperRuntime owning ``symbol`` (test/operator inspection)."""
+        """Return the detached public read view for ``symbol``."""
         for runtime in self.engine.runtimes.values():
             if getattr(runtime, "symbol", "") == symbol:
                 return runtime
         return None
+
+    def _active_runtimes(self):
+        """Internal read-only iteration over this harness's owned runtimes.
+
+        RealTimeEngine.runtimes deliberately exposes detached views. Replay
+        accounting needs pipeline-cycle counters that those views omit, so
+        this private observer reads the harness-owned objects without
+        returning them to callers or invoking mutation methods.
+        """
+        return tuple(getattr(self.engine, "_runtimes", {}).items())
+
+    def placed_orders(self, symbol: str) -> tuple[Any, ...]:
+        """Return detached PAPER order snapshots for replay assertions."""
+        for _key, runtime in self._active_runtimes():
+            if getattr(runtime, "symbol", "") == symbol:
+                broker = getattr(runtime, "_engine", None)
+                return tuple(deepcopy(getattr(broker, "placed", ()) or ()))
+        return ()
 
     # ------------------------------------------------------------------
     # outcome capture (production observability only)
@@ -612,17 +650,14 @@ class VerifiedTransportReplay:
 
     def _pipeline_processed(self) -> dict[str, int]:
         out: dict[str, int] = {}
-        for runtime in self.engine.runtimes.values():
+        for _key, runtime in self._active_runtimes():
             symbol = getattr(runtime, "symbol", "")
-            stats = getattr(
-                getattr(getattr(runtime, "pipeline", None), "world", None),
-                "statistics", None,
-            )
-            out[symbol] = int(getattr(stats, "processed", 0) or 0)
+            out[symbol] = int(getattr(runtime, "processed_bars", 0) or 0)
         return out
 
     def _decision_stage(self, runtime) -> Any | None:
-        world = getattr(getattr(runtime, "pipeline", None), "world", None)
+        pipeline = getattr(runtime, "_pipeline", None)
+        world = getattr(pipeline, "world", None)
         for stage in getattr(world, "engines", []) or []:
             if type(stage).__name__ == "DecisionEngine":
                 return stage
@@ -637,9 +672,9 @@ class VerifiedTransportReplay:
         routed-order delta are read from the production objects.
         """
         out: dict[str, dict[str, Any]] = {}
-        for _key, runtime in self.engine.runtimes.items():
+        for _key, runtime in self._active_runtimes():
             symbol = getattr(runtime, "symbol", "") or str(_key)
-            pipeline = getattr(runtime, "pipeline", None)
+            pipeline = getattr(runtime, "_pipeline", None)
             context = getattr(pipeline, "context", None)
             if context is None:
                 continue
@@ -653,7 +688,7 @@ class VerifiedTransportReplay:
                 rejected_reasons.extend(
                     getattr(reject, "reasons", None) or [],
                 )
-            broker = getattr(runtime, "engine", None)
+            broker = getattr(runtime, "_engine", None)
             out[symbol] = {
                 "setups": len(getattr(context, "trade_setups", None) or []),
                 "decision_accepted": len(accepted),
@@ -695,17 +730,15 @@ class VerifiedTransportReplay:
         equity_start = 0.0
         equity_end = 0.0
         processed = 0
-        for symbol, runtime in self.engine.runtimes.items():
-            pipeline = getattr(runtime, "pipeline", None)
-            stats = getattr(
-                getattr(pipeline, "world", None), "statistics", None,
-            )
-            processed += int(getattr(stats, "processed", 0) or 0)
+        for _key, runtime in self._active_runtimes():
+            symbol = getattr(runtime, "symbol", "") or str(_key)
+            pipeline = getattr(runtime, "_pipeline", None)
+            processed += int(getattr(runtime, "processed_bars", 0) or 0)
             decision_stage = self._decision_stage(runtime)
             registry = getattr(decision_stage, "accepted", None)
             if registry is not None and hasattr(registry, "all"):
                 decision_accepted_total += len(registry.all() or ())
-            broker = getattr(runtime, "engine", None)
+            broker = getattr(runtime, "_engine", None)
             paper_orders += len(getattr(broker, "placed", None) or [])
             ledger = getattr(broker, "registry", None)
             if ledger is not None:
@@ -744,7 +777,7 @@ class VerifiedTransportReplay:
                 "candles_processed": processed,
                 "registry_symbols": sorted(
                     getattr(rt, "symbol", "") or ""
-                    for rt in self.engine.runtimes.values()
+                    for _key, rt in self._active_runtimes()
                 ),
             },
             "risk": {
@@ -900,10 +933,11 @@ class VerifiedTransportReplay:
             # ---- real ingest through the verified seam ----
             processed_before = self._pipeline_processed()
             placed_before = {
-                symbol: len(
-                    getattr(getattr(rt, "engine", None), "placed", None) or [],
+                getattr(runtime, "symbol", ""): len(
+                    getattr(getattr(runtime, "engine", None), "placed", ())
+                    or (),
                 )
-                for symbol, rt in self.engine.runtimes.items()
+                for _key, runtime in self._active_runtimes()
             }
             if measure:
                 t0 = time.perf_counter()
@@ -929,11 +963,7 @@ class VerifiedTransportReplay:
             ]
             for symbol in delivered_symbols:
                 outcomes = self.capture_cycle_outcomes().get(symbol, {})
-                runtime_now = self.runtime(symbol)
-                placed_now = len(
-                    getattr(getattr(runtime_now, "engine", None),
-                            "placed", None) or [],
-                )
+                placed_now = len(self.placed_orders(symbol))
                 outcomes.setdefault("setups", 0)
                 outcomes.setdefault("decision_accepted", 0)
                 outcomes.setdefault("decision_accepted_rr", [])
@@ -1211,8 +1241,9 @@ def reconcile_paper_ledger(harness: VerifiedTransportReplay) -> dict[str, Any]:
     never mutates state and never invents a trade.
     """
     out: dict[str, Any] = {"symbols": {}, "consistent": True}
-    for symbol, runtime in harness.engine.runtimes.items():
-        broker = getattr(runtime, "engine", None)
+    for runtime_key, runtime in harness._active_runtimes():
+        symbol = getattr(runtime, "symbol", "") or str(runtime_key)
+        broker = getattr(runtime, "_engine", None)
         account = getattr(broker, "account", None)
         ledger = getattr(broker, "registry", None)
         if account is None or ledger is None:
@@ -1240,6 +1271,6 @@ def reconcile_paper_ledger(harness: VerifiedTransportReplay) -> dict[str, Any]:
                 equity, starting + realized, abs_tol=1e-6,
             ),
         }
-        out["symbols"][symbol] = verdict
+        out["symbols"][runtime_key] = verdict
         out["consistent"] = out["consistent"] and verdict["reconciled"]
     return out

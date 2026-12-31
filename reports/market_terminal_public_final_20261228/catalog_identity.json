@@ -1,0 +1,66 @@
+{
+  "endpoint": "https://api.delta.exchange/v2/products",
+  "observed_at": 1798208905,
+  "symbols": {
+    "BTCUSDT": [
+      {
+        "product_id": 139,
+        "symbol": "BTCUSDT",
+        "underlying": "BTC",
+        "quote": "USDT",
+        "contract_type": "perpetual_futures",
+        "state": "live"
+      }
+    ],
+    "DOGEUSDT": [
+      {
+        "product_id": 3316,
+        "symbol": "DOGEUSDT",
+        "underlying": "DOGE",
+        "quote": "USDT",
+        "contract_type": "perpetual_futures",
+        "state": "live"
+      }
+    ],
+    "ETHUSDT": [
+      {
+        "product_id": 176,
+        "symbol": "ETHUSDT",
+        "underlying": "ETH",
+        "quote": "USDT",
+        "contract_type": "perpetual_futures",
+        "state": "live"
+      }
+    ],
+    "PAXGUSDT": [
+      {
+        "product_id": 277715,
+        "symbol": "PAXGUSDT",
+        "underlying": "PAXG",
+        "quote": "USDT",
+        "contract_type": "perpetual_futures",
+        "state": "live"
+      }
+    ],
+    "SOLUSDT": [
+      {
+        "product_id": 5401,
+        "symbol": "SOLUSDT",
+        "underlying": "SOL",
+        "quote": "USDT",
+        "contract_type": "perpetual_futures",
+        "state": "live"
+      }
+    ],
+    "XRPUSDT": [
+      {
+        "product_id": 187,
+        "symbol": "XRPUSDT",
+        "underlying": "XRP",
+        "quote": "USDT",
+        "contract_type": "perpetual_futures",
+        "state": "live"
+      }
+    ]
+  }
+}

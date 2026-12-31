@@ -24,7 +24,8 @@ The engine stays authoritative. This module only:
     ALLOWLIST (start / stop / restart / emergency_stop) forwarded
     to the EngineLifecycle manager, and
   - serves authenticated GET/POST /risk-policy for the operator's
-    global and exact-instrument 1:1..1:20 + trailing policy.
+    PAPER-only strategy-specific selected ``0.5:N`` policy (``N`` 1..20)
+    plus trailing-management configuration.
   - guards every request with a bearer token (constant-time
     compare) and binds to localhost only.
 
@@ -103,41 +104,79 @@ def _safe_detail(exc, limit=300):
     return text[:limit]
 
 
-def _json_safe(value):
+def _json_safe(value, _path=None, _depth=0):
     """Recursively convert a snapshot into JSON-safe primitives,
     tolerating dataclasses, exceptions, sets, and non-serializable
-    leaves. Never raises."""
+    leaves. Never raises: cyclic object graphs (real MarketState
+    objects reference their surroundings) terminate with None at the
+    back-reference instead of recursing forever, and excessively deep
+    graphs are truncated. Shared references in separate branches
+    still serialize independently (path-scoped cycle detection)."""
 
     if value is None or isinstance(value, (str, int, float, bool)):
 
         return value
 
+    if _depth > 100:
+
+        return None
+
+    if _path is None:
+
+        _path = set()
+
+    marker = id(value)
+
+    if marker in _path:
+
+        return None
+
     if isinstance(value, dict):
 
-        return {str(k): _json_safe(v) for k, v in value.items()}
+        _path.add(marker)
+        try:
+            return {str(k): _json_safe(v, _path, _depth + 1)
+                    for k, v in value.items()}
+        finally:
+            _path.discard(marker)
 
     if isinstance(value, (list, tuple)):
 
-        return [_json_safe(v) for v in value]
+        _path.add(marker)
+        try:
+            return [_json_safe(v, _path, _depth + 1) for v in value]
+        finally:
+            _path.discard(marker)
 
     if isinstance(value, set):
 
-        return [_json_safe(v) for v in sorted(value, key=str)]
+        _path.add(marker)
+        try:
+            return [_json_safe(v, _path, _depth + 1)
+                    for v in sorted(value, key=str)]
+        finally:
+            _path.discard(marker)
 
     if is_dataclass(value):
 
+        _path.add(marker)
         try:
-
-            return _json_safe(asdict(value))
-
-        except Exception:
-
-            return _json_safe(vars(value) if hasattr(value, "__dict__")
-                              else value)
+            try:
+                return _json_safe(asdict(value), _path, _depth + 1)
+            except Exception:
+                return _json_safe(
+                    vars(value) if hasattr(value, "__dict__") else value,
+                    _path, _depth + 1)
+        finally:
+            _path.discard(marker)
 
     if hasattr(value, "__dict__"):
 
-        return _json_safe(vars(value))
+        _path.add(marker)
+        try:
+            return _json_safe(vars(value), _path, _depth + 1)
+        finally:
+            _path.discard(marker)
 
     try:
 
@@ -315,11 +354,23 @@ def _market_snapshot(engine):
 
     out = {}
 
-    runtimes = getattr(engine, "runtimes", {}) or {}
+    # The authenticated workstation receives RealTimeEngine, whose public
+    # runtimes property intentionally omits mutable pipeline/context handles.
+    # Read the current market snapshot from engine-owned runtime objects and
+    # serialize it immediately; no runtime or market-state handle crosses this
+    # monitoring boundary.
+    runtimes = getattr(engine, "_runtimes", None)
+    if not isinstance(runtimes, dict):
+        runtimes = getattr(engine, "runtimes", {}) or {}
 
     for key, runtime in runtimes.items():
 
-        context = getattr(runtime, "pipeline", None)
+        pipeline = getattr(runtime, "_pipeline", None)
+        if pipeline is None:
+            pipeline = getattr(runtime, "pipeline", None)
+        context = getattr(pipeline, "context", None)
+        if context is None and hasattr(pipeline, "market"):
+            context = pipeline
 
         if context is None:
 
@@ -343,11 +394,22 @@ def _signal_snapshot(engine):
 
     out = {}
 
-    runtimes = getattr(engine, "runtimes", {}) or {}
+    # The authenticated workstation receives RealTimeEngine, whose detached
+    # runtime view intentionally omits mutable pipeline/context handles.
+    # Serialize only the current signal values; never return the candidate or
+    # runtime objects themselves.
+    runtimes = getattr(engine, "_runtimes", None)
+    if not isinstance(runtimes, dict):
+        runtimes = getattr(engine, "runtimes", {}) or {}
 
     for key, runtime in runtimes.items():
 
-        context = getattr(runtime, "pipeline", None)
+        pipeline = getattr(runtime, "_pipeline", None)
+        if pipeline is None:
+            pipeline = getattr(runtime, "pipeline", None)
+        context = getattr(pipeline, "context", None)
+        if context is None and hasattr(pipeline, "execution_signal"):
+            context = pipeline
 
         if context is None:
 
@@ -355,11 +417,50 @@ def _signal_snapshot(engine):
 
         symbol = getattr(runtime, "symbol", str(key))
 
+        rejections = []
+        world = getattr(pipeline, "world", pipeline)
+        engines = getattr(world, "engines", None) or []
+        for decision_engine in engines:
+            if type(decision_engine).__name__ != "DecisionEngine":
+                continue
+            for rejection in list(getattr(decision_engine, "rejected", None) or [])[-25:]:
+                candidate = getattr(rejection, "candidate", None)
+                rejections.append({
+                    "strategy_id": _json_safe(
+                        getattr(candidate, "strategy_id", None)
+                        or getattr(context, "strategy_id", None)
+                    ),
+                    "direction": _json_safe(
+                        getattr(rejection, "direction", None)
+                    ),
+                    "reasons": _json_safe(
+                        list(getattr(rejection, "reasons", None) or [])
+                    ),
+                    "entry": _json_safe(getattr(candidate, "entry", None)),
+                    "stop_loss": _json_safe(
+                        getattr(candidate, "stop_loss", None)
+                    ),
+                    "take_profit": _json_safe(
+                        getattr(candidate, "take_profit", None)
+                    ),
+                    "risk_reward": _json_safe(
+                        getattr(candidate, "risk_reward", None)
+                    ),
+                    "confidence": _json_safe(
+                        getattr(candidate, "confidence", None)
+                    ),
+                })
+                if len(rejections) >= 25:
+                    break
+            if len(rejections) >= 25:
+                break
+
         out[symbol] = {
             "signal": _json_safe(getattr(context, "execution_signal", None)),
             "signals": _json_safe(
                 getattr(context, "execution_signals", None)
             ),
+            "rejections": rejections,
         }
 
     return out
@@ -641,7 +742,7 @@ def _assert_paper_capable(engine):
             )
 
 
-def _build_routes(engine, lifecycle):
+def _build_routes(engine, lifecycle, paper_operator_auth=None):
     """Map (method, path) -> callable returning (JSON body dict).
     GET routes delegate to the read mappers; POST /control routes to
     the lifecycle allowlist."""
@@ -661,8 +762,40 @@ def _build_routes(engine, lifecycle):
         "/errors": lambda: _errors_snapshot(engine),
     }
 
+    def authenticated_operator(body, *, event_type):
+        """Resolve privileged identity from a persisted operator session."""
+        if paper_operator_auth is None:
+            raise ControlCommandError(
+                "local PAPER operator authentication is not configured"
+            )
+        if not isinstance(body, dict):
+            raise ValueError("expected JSON object")
+        if "operator_id" in body:
+            raise ValueError("caller-supplied operator_id is not accepted")
+        session_token = body.get("session_token")
+        if not isinstance(session_token, str) or not session_token:
+            raise ControlCommandError("authenticated PAPER operator session is required")
+        from core.paper_trading.operator_auth import ROLE_ADMIN, OperatorAuthError
+        try:
+            principal = paper_operator_auth.authenticate_session(session_token)
+            principal = paper_operator_auth.require(principal, ROLE_ADMIN)
+            paper_operator_auth.record_action(
+                principal, event_type,
+                details={"operation": event_type},
+                required_role=ROLE_ADMIN,
+            )
+        except OperatorAuthError as exc:
+            raise ControlCommandError("PAPER operator authorization failed") from exc
+        values = dict(body)
+        values.pop("session_token", None)
+        return principal, values
+
     def control_handler(body):
         """POST /control -- PAPER-only, allowlisted verbs only."""
+
+        principal, body = authenticated_operator(
+            body, event_type="PAPER_CONTROL_COMMAND"
+        )
 
         if not isinstance(body, dict) or "command" not in body:
 
@@ -687,12 +820,16 @@ def _build_routes(engine, lifecycle):
         return trading_policy_manager().snapshot()
 
     def risk_policy_set(body):
+        principal, body = authenticated_operator(
+            body, event_type="PAPER_RISK_POLICY_UPDATE"
+        )
+        _assert_paper_capable(engine)
         if not isinstance(body, dict):
             raise ValueError("expected JSON policy object")
         manager = trading_policy_manager()
         values = dict(body.get("policy") or {})
         allowed = {
-            "min_rr", "max_rr", "trailing_enabled",
+            "rr_numerator", "rr_denominator", "trailing_enabled",
             "trailing_activation_r", "trailing_distance_r",
             "trailing_method", "trailing_step_r",
             "auto_exit_on_opposite_signal",
@@ -702,35 +839,69 @@ def _build_routes(engine, lifecycle):
             raise ValueError("unsupported policy fields: %s" % ", ".join(unknown))
         if not values:
             raise ValueError("policy must contain at least one supported field")
-        current = manager.get(body.get("symbol"))
-        merged = {
-            "min_rr": current.min_rr,
-            "max_rr": current.max_rr,
-            "trailing_enabled": current.trailing_enabled,
-            "trailing_activation_r": current.trailing_activation_r,
-            "trailing_distance_r": current.trailing_distance_r,
-            "trailing_method": current.trailing_method,
-            "trailing_step_r": current.trailing_step_r,
-            "auto_exit_on_opposite_signal": current.auto_exit_on_opposite_signal,
-        }
-        merged.update(values)
-        symbol = str(body.get("symbol") or "").strip()
-        if symbol:
-            manager.set_instrument(symbol, merged)
-        elif body.get("scope", "global") == "global":
-            manager.set_global(merged)
-        else:
-            raise ValueError("symbol is required for instrument scope")
+        strategy_id = body.get("strategy_id")
+        if not strategy_id:
+            raise ValueError("stable strategy_id is required")
+        expected_policy_version = body.get("expected_policy_version")
+        if isinstance(expected_policy_version, bool) or not isinstance(expected_policy_version, int):
+            raise ValueError("expected_policy_version is required")
+        if "rr_numerator" in values and values["rr_numerator"] != 0.5:
+            raise ValueError("rr_numerator must equal 0.5")
+        denominator = values.get("rr_denominator")
+        if denominator is None:
+            denominator = manager.get(strategy_id).rr_denominator
+        trailing = {key: value for key, value in values.items()
+                    if key not in {"rr_numerator", "rr_denominator"}}
+        manager.set_strategy(str(strategy_id), denominator, values=trailing,
+                             source=principal.operator_id,
+                             expected_policy_version=expected_policy_version)
         return manager.snapshot()
 
     def risk_policy_reset(body):
+        principal, body = authenticated_operator(
+            body, event_type="PAPER_RISK_POLICY_RESET"
+        )
+        _assert_paper_capable(engine)
         if not isinstance(body, dict):
             raise ValueError("expected JSON body")
-        symbol = str(body.get("symbol") or "").strip()
-        if not symbol:
-            raise ValueError("symbol is required to reset an instrument override")
-        trading_policy_manager().reset_instrument(symbol)
+        strategy_id = str(body.get("strategy_id") or "").strip()
+        if not strategy_id:
+            raise ValueError("strategy_id is required to reset a strategy override")
+        expected_policy_version = body.get("expected_policy_version")
+        if isinstance(expected_policy_version, bool) or not isinstance(expected_policy_version, int):
+            raise ValueError("expected_policy_version is required")
+        trading_policy_manager().reset_strategy(
+            strategy_id, source=principal.operator_id,
+            expected_policy_version=expected_policy_version)
         return trading_policy_manager().snapshot()
+
+    def paper_operator_login(body):
+        if paper_operator_auth is None:
+            raise ControlCommandError("local PAPER operator authentication is not configured")
+        _assert_paper_capable(engine)
+        if (not isinstance(body, dict) or set(body) != {"username", "password"}
+                or not isinstance(body.get("username"), str)
+                or not isinstance(body.get("password"), str)):
+            raise ValueError("expected username and password fields")
+        token, principal = paper_operator_auth.authenticate(
+            body["username"], body["password"]
+        )
+        return {
+            "session_token": token,
+            "operator_id": principal.operator_id,
+            "role": principal.role,
+            "expires_at": principal.expires_at,
+        }
+
+    def paper_operator_logout(body):
+        if paper_operator_auth is None:
+            raise ControlCommandError("local PAPER operator authentication is not configured")
+        _assert_paper_capable(engine)
+        if not isinstance(body, dict) or set(body) != {"session_token"}:
+            raise ValueError("expected session_token field")
+        principal = paper_operator_auth.authenticate_session(body["session_token"])
+        paper_operator_auth.logout(principal)
+        return {"logged_out": True, "operator_id": principal.operator_id}
 
     routes = {}
 
@@ -742,6 +913,136 @@ def _build_routes(engine, lifecycle):
     routes[("GET", "/risk-policy")] = risk_policy_get
     routes[("POST", "/risk-policy")] = risk_policy_set
     routes[("POST", "/risk-policy/reset")] = risk_policy_reset
+    routes[("POST", "/paper-operator/login")] = paper_operator_login
+    routes[("POST", "/paper-operator/logout")] = paper_operator_logout
+
+    def registry_service():
+        from core.risk.strategy_registry import StrategyRegistryService
+        symbols, timeframes = [], []
+        runtimes = getattr(engine, "runtimes", {}) or {}
+        for runtime in runtimes.values():
+            symbol = getattr(runtime, "symbol", None)
+            if symbol:
+                symbols.append(str(symbol).strip().upper())
+        timeframe = getattr(engine, "timeframe", None)
+        if timeframe:
+            timeframes.append(str(timeframe).strip().lower())
+        if not symbols:
+            try:
+                from config.settings import settings
+                configured = getattr(settings, "SYMBOLS", ())
+                if isinstance(configured, str):
+                    symbols = [value.strip().upper() for value in configured.split(",") if value.strip()]
+                else:
+                    symbols = [str(value).strip().upper() for value in configured if str(value).strip()]
+            except Exception:
+                symbols = []
+        if not timeframes:
+            try:
+                from config.settings import settings
+                timeframe = getattr(settings, "TIMEFRAME", None)
+                if timeframe:
+                    timeframes = [str(timeframe).strip().lower()]
+            except Exception:
+                timeframes = []
+        def open_trades():
+            found = []
+            for runtime in runtimes.values():
+                simulator = getattr(getattr(runtime, "pipeline", None), "simulator", None)
+                registry = getattr(simulator, "registry", None)
+                if registry is None or not callable(getattr(registry, "all", None)):
+                    return None
+                found.extend(registry.all())
+            return found
+        provider = open_trades if runtimes else None
+        return StrategyRegistryService(trading_policy_manager(),
+            open_trades_provider=provider, runtime_symbols=symbols,
+            runtime_timeframes=timeframes)
+
+    def registry_get():
+        manager = trading_policy_manager()
+        snapshot = manager.snapshot()
+        runtime_strategy_ids = sorted({
+            str(getattr(getattr(getattr(runtime, "_pipeline", None), "context", None),
+                             "strategy_id", "") or "")
+            for runtime in (getattr(engine, "_runtimes", {}) or {}).values()
+            if str(getattr(getattr(getattr(runtime, "_pipeline", None), "context", None),
+                           "strategy_id", "") or "")
+        })
+        definitions = snapshot.get("definitions", {})
+        for strategy_id, definition in definitions.items():
+            if isinstance(definition, dict):
+                definition["runtime_wired"] = strategy_id in runtime_strategy_ids
+                definition["runtime_wiring_source"] = "active PAPER runtime pipeline context"
+        return {"definitions": snapshot.get("definitions", {}),
+                "runtime_strategy_ids": runtime_strategy_ids,
+                "versions": {key: manager.definition_versions(key)
+                             for key in snapshot.get("registered_strategy_ids", [])},
+                "registry_audit": snapshot.get("registry_audit", []),
+                "policy": snapshot, "paper_execution_enabled": False}
+
+    def registry_register(body):
+        principal, body = authenticated_operator(
+            body, event_type="PAPER_STRATEGY_REGISTER"
+        )
+        _assert_paper_capable(engine)
+        return registry_service().register(body, actor=principal.operator_id)
+
+    def registry_update(body):
+        principal, body = authenticated_operator(
+            body, event_type="PAPER_STRATEGY_UPDATE"
+        )
+        _assert_paper_capable(engine)
+        if not isinstance(body, dict):
+            raise ValueError("expected JSON update object")
+        strategy_id = body.get("strategy_id")
+        return {"definition": registry_service().update(
+            strategy_id, body, actor=principal.operator_id)}
+
+    def registry_status(body):
+        principal, body = authenticated_operator(
+            body, event_type="PAPER_STRATEGY_STATUS_TRANSITION"
+        )
+        _assert_paper_capable(engine)
+        if not isinstance(body, dict):
+            raise ValueError("expected JSON transition object")
+        strategy_id = body.get("strategy_id")
+        return {"definition": registry_service().transition(
+            strategy_id, body, actor=principal.operator_id)}
+
+    def builtin_preview():
+        return registry_service().builtin_preview()
+
+    def builtin_register(body):
+        principal, body = authenticated_operator(
+            body, event_type="PAPER_BUILTIN_REGISTRATION"
+        )
+        _assert_paper_capable(engine)
+        return registry_service().register_builtin(
+            body, actor=principal.operator_id)
+
+    def audit_export():
+        return registry_service().audit_export()
+
+    def audit_checkpoint():
+        return registry_service().audit_checkpoint()
+
+    def audit_verify(body):
+        if not isinstance(body, dict) or "export" not in body:
+            raise ValueError("preserved audit export object is required")
+        from core.risk.strategy_registry import StrategyRegistryService
+        return StrategyRegistryService.verify_export(body["export"],
+            checkpoint=body.get("checkpoint"))
+
+    routes[("GET", "/strategy-registry")] = registry_get
+    routes[("POST", "/strategy-registry/register")] = registry_register
+    routes[("POST", "/strategy-registry/update")] = registry_update
+    routes[("POST", "/strategy-registry/status")] = registry_status
+    routes[("GET", "/strategy-registry/builtin-preview")] = builtin_preview
+    routes[("POST", "/strategy-registry/builtin-register")] = builtin_register
+    routes[("GET", "/strategy-registry/audit/export")] = audit_export
+    routes[("GET", "/strategy-registry/audit/checkpoint")] = audit_checkpoint
+    routes[("POST", "/strategy-registry/audit/verify")] = audit_verify
 
     return routes
 
@@ -817,7 +1118,8 @@ class _ApiHandler(BaseHTTPRequestHandler):
 
             return {}
 
-        length = min(length, self.body_limit)
+        if length > self.body_limit:
+            raise ValueError("request body exceeds configured size limit")
 
         try:
 
@@ -951,6 +1253,9 @@ class ControlApiServer:
         host="127.0.0.1",
         port=8787,
         extra_routes=None,
+        paper_operator_auth_db="",
+        paper_operator_auth_owner_sid="",
+        paper_operator_auth_allowed_sids="",
     ):
 
         self.engine = engine
@@ -963,7 +1268,15 @@ class ControlApiServer:
 
         self.port = int(port)
 
-        self.routes = _build_routes(engine, lifecycle)
+        self.paper_operator_auth = None
+        if str(paper_operator_auth_db or "").strip():
+            from core.paper_trading.operator_auth import PaperOperatorAuth
+            self.paper_operator_auth = PaperOperatorAuth(
+                paper_operator_auth_db,
+                windows_owner_sid=paper_operator_auth_owner_sid or None,
+                windows_allowed_sids=paper_operator_auth_allowed_sids or None,
+            )
+        self.routes = _build_routes(engine, lifecycle, self.paper_operator_auth)
 
         # Preview/extension seam (additive): extra read-only routes
         # merged BEFORE construct() binds them to the handler. Keys
@@ -989,8 +1302,15 @@ class ControlApiServer:
 
         port = int(getattr(settings, "CONTROL_API_PORT", 8787) or 8787)
 
+        operator_db = getattr(settings, "PAPER_OPERATOR_AUTH_DB", "") or ""
+        operator_owner_sid = getattr(settings, "PAPER_OPERATOR_AUTH_OWNER_SID", "") or ""
+        operator_allowed_sids = getattr(settings, "PAPER_OPERATOR_AUTH_ALLOWED_SIDS", "") or ""
+
         return cls(engine, lifecycle, token=token, port=port,
-                   extra_routes=extra_routes)
+                   extra_routes=extra_routes,
+                   paper_operator_auth_db=operator_db,
+                   paper_operator_auth_owner_sid=operator_owner_sid,
+                   paper_operator_auth_allowed_sids=operator_allowed_sids)
 
     def construct(self):
         """Create the (un-started) ThreadingHTTPServer."""
@@ -1065,3 +1385,7 @@ class ControlApiServer:
         if thread is not None and thread.is_alive():
 
             thread.join(timeout=5.0)
+
+        if self.paper_operator_auth is not None:
+            self.paper_operator_auth.close()
+            self.paper_operator_auth = None

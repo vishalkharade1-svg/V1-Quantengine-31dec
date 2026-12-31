@@ -146,6 +146,11 @@ class ExperimentExecutor:
                 "oos_expectancy": oos_stats.get("expectancy"),
                 "oos_win_rate": oos_stats.get("win_rate"),
                 "fraction": self.oos_fraction,
+                "chronological": split.chronology_verified,
+                "outcome_independence": split.independence_status,
+                "outcome_boundary_evidence_supplied": split.outcome_evidence_supplied,
+                "confirmatory_independence": False,
+                "interpretation": "DIAGNOSTIC_ONLY_OUTCOME_BOUNDARIES_UNVERIFIED",
             }
         except Exception:
             statistical = {"n": 0, "notes": "statistics unavailable"}

@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
+import math
 from typing import Iterable
 
 
@@ -28,6 +29,18 @@ def _aware_utc(name: str, value: datetime) -> datetime:
     if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
         raise ValueError(f"{name} must be timezone-aware")
     return value.astimezone(timezone.utc)
+
+
+def _finite_nonnegative_tolerance(name: str, value: float) -> float:
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be finite and non-negative")
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError(f"{name} must be finite and non-negative") from None
+    if not math.isfinite(parsed) or parsed < 0:
+        raise ValueError(f"{name} must be finite and non-negative")
+    return parsed
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,7 +77,9 @@ class NormalizedBar:
     high: Decimal | str | int | float
     low: Decimal | str | int | float
     close: Decimal | str | int | float
-    volume: Decimal | str | int | float = 0
+    # Explicit volume: a Decimal for reported volume, or None when the
+    # provider did not report one. Never silently defaulted to zero.
+    volume: Decimal | str | int | float | None
 
     def __post_init__(self) -> None:
         if not isinstance(self.symbol, str) or not self.symbol.strip():
@@ -74,13 +89,16 @@ class NormalizedBar:
         object.__setattr__(self, "timestamp", _aware_utc("timestamp", self.timestamp))
         for field in ("open", "high", "low", "close"):
             object.__setattr__(self, field, _price(field, getattr(self, field)))
-        try:
-            volume = Decimal(str(self.volume))
-        except (InvalidOperation, ValueError, TypeError):
-            raise ValueError("volume must be a finite non-negative number") from None
-        if not volume.is_finite() or volume < 0:
-            raise ValueError("volume must be a finite non-negative number")
-        object.__setattr__(self, "volume", volume)
+        if self.volume is None:
+            object.__setattr__(self, "volume", None)
+        else:
+            try:
+                volume = Decimal(str(self.volume))
+            except (InvalidOperation, ValueError, TypeError):
+                raise ValueError("volume must be a finite non-negative number") from None
+            if not volume.is_finite() or volume < 0:
+                raise ValueError("volume must be a finite non-negative number")
+            object.__setattr__(self, "volume", volume)
         if self.low > min(self.open, self.close) or self.high < max(self.open, self.close) or self.low > self.high:
             raise ValueError("inconsistent OHLC range")
 
@@ -106,14 +124,18 @@ def validate_quote(
         current = _aware_utc("now", now)
     except ValueError as exc:
         return MarketDataValidationReport(False, (str(exc),))
-    if max_age_seconds < 0 or future_tolerance_seconds < 0:
-        return MarketDataValidationReport(False, ("age tolerances must be non-negative",))
+    try:
+        max_age = _finite_nonnegative_tolerance("max_age_seconds", max_age_seconds)
+        future_tolerance = _finite_nonnegative_tolerance(
+            "future_tolerance_seconds", future_tolerance_seconds)
+    except ValueError as exc:
+        return MarketDataValidationReport(False, (str(exc),))
     if expected_symbol is not None and quote.symbol != expected_symbol:
         errors.append("symbol mismatch")
     age = (current - quote.timestamp).total_seconds()
-    if age > max_age_seconds:
+    if age > max_age:
         errors.append("stale market data")
-    if age < -future_tolerance_seconds:
+    if age < -future_tolerance:
         errors.append("market data timestamp is in the future")
     return MarketDataValidationReport(not errors, tuple(errors), quote.timestamp)
 
@@ -122,6 +144,11 @@ def validate_quote_batch(
     quotes: Iterable[NormalizedQuote], *, now: datetime, max_age_seconds: float
 ) -> MarketDataValidationReport:
     """Validate a batch and reject duplicate normalized symbols."""
+    try:
+        current = _aware_utc("now", now)
+        max_age = _finite_nonnegative_tolerance("max_age_seconds", max_age_seconds)
+    except ValueError as exc:
+        return MarketDataValidationReport(False, (str(exc),))
     seen: set[str] = set()
     errors: list[str] = []
     count = 0
@@ -131,7 +158,7 @@ def validate_quote_batch(
         if key in seen:
             errors.append("duplicate symbol in quote batch")
         seen.add(key)
-        report = validate_quote(quote, now=now, max_age_seconds=max_age_seconds)
+        report = validate_quote(quote, now=current, max_age_seconds=max_age)
         errors.extend(report.errors)
     if count == 0:
         errors.append("quote batch is empty")

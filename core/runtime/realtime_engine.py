@@ -45,6 +45,10 @@ each runtime is the PAPER_TRADE_REGISTRY.
 """
 
 from config import risk_settings
+import hashlib
+import json
+from pathlib import Path
+from types import MappingProxyType
 from core.exchanges.paper_data_gate_policy import validate_paper_data_gate_config
 
 from data.realtime.subscription_manager import (
@@ -52,9 +56,18 @@ from data.realtime.subscription_manager import (
 )
 
 from core.runtime.paper_runtime import PaperRuntime
+from core.paper_trading.paper_read_views import (
+    PaperRuntimeReadView,
+    PipelineRegistryReadView,
+)
+from core.setup.strategy_key import INSTITUTIONAL_PIPELINE_STRATEGY_ID
 from core.runtime.pipeline_registry import (
     PipelineRegistry,
     instrument_identity_key,
+)
+from core.runtime.paper_entry_gate import (
+    PaperEntryGate,
+    PaperStrategyEvaluationGate,
 )
 from core.universe.refresh_scheduler import RefreshScheduler
 
@@ -73,17 +86,22 @@ class RealTimeEngine:
         world_factory=None,
         timeframe="1m",
         strategy="",
+        strategy_id=INSTITUTIONAL_PIPELINE_STRATEGY_ID,
         data_source=None,
         transport_factory=None,
         clock=None,
         refresh_interval_seconds=60,
         starting_balance=None,
+        starting_balances_by_instrument_id=None,
+        local_account_seed_profile_enabled=False,
         portfolio_manager=None,
         portfolio_state=None,
         journal=None,
         market_data_max_age_seconds=None,
         market_data_now_provider=None,
         market_data_gate_required=False,
+        lifecycle_store_dir=None,
+        paper_fill_evidence_factory=None,
     ):
 
         # Phase 208: one canonical orchestrator owns the optional paper
@@ -96,7 +114,16 @@ class RealTimeEngine:
         )
         self.market_data_gate_required = market_data_gate_required
         self.market_data_now_provider = market_data_now_provider
+        self.lifecycle_store_dir = (
+            Path(lifecycle_store_dir) if lifecycle_store_dir is not None else None
+        )
+        self.paper_fill_evidence_factory = paper_fill_evidence_factory
 
+        self.chart_history = None
+        if self.lifecycle_store_dir is not None:
+            from core.monitoring.processed_candle_history import ProcessedCandleHistory
+            self.chart_history = ProcessedCandleHistory(
+                self.lifecycle_store_dir.parent / "processed-chart-history.sqlite3")
         self.universe_manager = universe_manager
 
         self.clock = clock
@@ -108,6 +135,31 @@ class RealTimeEngine:
             if starting_balance is not None
             else risk_settings.STARTING_BALANCE
         )
+        self.local_account_seed_profile_enabled = bool(
+            local_account_seed_profile_enabled
+        )
+        supplied_balances = (
+            {} if starting_balances_by_instrument_id is None
+            else starting_balances_by_instrument_id
+        )
+        if not isinstance(supplied_balances, dict):
+            raise ValueError("PAPER starting-capital overrides must be a mapping")
+        if self.local_account_seed_profile_enabled:
+            from core.local_paper_account_profile import _amount, _instrument_id
+            validated_balances = {}
+            for supplied_id, supplied_amount in supplied_balances.items():
+                instrument_id = _instrument_id(supplied_id)
+                if (instrument_id != supplied_id or ":" not in instrument_id
+                        or not instrument_id.split(":", 1)[0]
+                        or not instrument_id.split(":", 1)[1]):
+                    raise ValueError(
+                        "local PAPER starting-capital profile requires canonical instrument IDs"
+                    )
+                _decimal_amount, numeric_amount = _amount(supplied_amount)
+                validated_balances[instrument_id] = numeric_amount
+            self.starting_balances_by_instrument_id = validated_balances
+        else:
+            self.starting_balances_by_instrument_id = dict(supplied_balances)
 
         # Phase 8 shared portfolio risk manager. Defaults to a
         # default-NEUTRAL manager (no caps configured) so live/paper
@@ -141,14 +193,24 @@ class RealTimeEngine:
         # unchanged.
         self.portfolio_state = portfolio_state
 
+        # New PAPER entries require an explicit authenticated operator action
+        # in this process. Existing trades still receive normal candle
+        # management, and restart starts disarmed.
+        self.paper_entry_gate = PaperEntryGate()
+        # Strategy decision stages are stopped until an authenticated local
+        # operator explicitly starts evaluation. Entry arming remains a
+        # separate control and is never implied by evaluation start.
+        self.paper_evaluation_gate = PaperStrategyEvaluationGate()
+
         # symbol -> reservation_id held while that symbol's position is
         # open (single-position-per-symbol keying), for the state path.
         self._reservation_by_symbol = {}
 
-        self.registry = PipelineRegistry(
+        self._registry = PipelineRegistry(
             world_factory=world_factory,
             timeframe=timeframe,
             strategy=strategy,
+            strategy_id=strategy_id or "",
             data_source=data_source,
         )
 
@@ -173,7 +235,11 @@ class RealTimeEngine:
         )
 
         # identity key -> PaperRuntime
-        self.runtimes = {}
+        self._runtimes = {}
+        self._retired_runtimes = {}
+        self._lifecycle_store_owners = {}
+        from core.runtime.paper_position_monitor import PaperPositionMonitor
+        self.position_monitor = PaperPositionMonitor(lambda: self._runtimes.values())
 
         # symbol -> instrument record of the latest eligible
         # cut (the router's only lookup; the route target is
@@ -202,17 +268,58 @@ class RealTimeEngine:
 
     def start(self):
 
-        self.started = True
+        if self.started:
+            return
 
-        self.refresh()
+        self.started = True
+        try:
+            self.refresh()
+            self.position_monitor.start()
+        except BaseException:
+            self.stop()
+            raise
 
     # --------------------------------------------------
 
     def stop(self):
 
-        self.subscriptions.stop_all()
+        errors = []
+        monitor = getattr(self, "position_monitor", None)
+        if monitor is not None:
+            try:
+                monitor.stop()
+            except Exception as exc:
+                errors.append(exc)
+        try:
+            self.subscriptions.stop_all()
+        except Exception as exc:
+            errors.append(exc)
+        for key, runtime in tuple(self._runtimes.items()):
+            try:
+                runtime.retire()
+            except Exception as exc:
+                errors.append(exc)
+            self._retired_runtimes[key] = runtime
+        self._runtimes.clear()
+        self._registry.reconcile(())
+        self._lifecycle_store_owners.clear()
 
         self.started = False
+        if errors:
+            raise RuntimeError("PAPER stop encountered a feed or runtime retirement failure") from errors[0]
+
+    @property
+    def registry(self):
+        """Return identity-only pipeline snapshots, never owned runtime objects."""
+        return PipelineRegistryReadView(self._registry)
+
+    @property
+    def runtimes(self):
+        """Read-only mapping of detached runtime snapshots."""
+        return MappingProxyType({
+            key: PaperRuntimeReadView(runtime)
+            for key, runtime in self._runtimes.items()
+        })
 
     # --------------------------------------------------
     # Feed clock
@@ -322,17 +429,18 @@ class RealTimeEngine:
             for i in instruments
         }
 
-        diff = self.registry.reconcile(instruments)
+        diff = self._registry.reconcile(instruments)
 
         # ---- retire absent instruments first ----
 
         for key in diff["retired"]:
 
-            runtime = self.runtimes.pop(key, None)
+            runtime = self._runtimes.pop(key, None)
 
             if runtime is not None:
 
                 runtime.retire()
+                self._retired_runtimes[key] = runtime
 
             log.info("PIPELINE_RETIRED key=%s", key)
 
@@ -340,23 +448,70 @@ class RealTimeEngine:
 
         for key in diff["added"]:
 
-            pipeline = self.registry.get(key)
+            pipeline = self._registry.get(key)
 
             if pipeline is None:
 
                 continue
 
-            self.runtimes[key] = PaperRuntime(
-                instrument=pipeline.instrument,
-                pipeline=pipeline,
-                starting_balance=self.starting_balance,
-                portfolio_gate=self._portfolio_gate,
-                portfolio_release=self._portfolio_release,
-                journal=self.journal,
-                market_data_max_age_seconds=self.market_data_max_age_seconds,
-                market_data_now_provider=self.market_data_now_provider,
-                market_data_gate_required=getattr(self, "market_data_gate_required", False),
-            )
+            lifecycle_path = self._lifecycle_store_path(pipeline.instrument)
+            if lifecycle_path is None:
+                raise RuntimeError(
+                    "RealtimeEngine PAPER runtime is unsupported without a fenced lifecycle store"
+                )
+            owner = self._lifecycle_store_owners.get(str(lifecycle_path))
+            if owner is not None and owner != key:
+                raise ValueError("PAPER lifecycle store path collision across instruments")
+            self._lifecycle_store_owners[str(lifecycle_path)] = key
+
+            try:
+                profile_id = ""
+                if self.local_account_seed_profile_enabled:
+                    from core.local_paper_account_profile import (
+                        canonical_paper_account_instrument_id,
+                    )
+                    profile_id = canonical_paper_account_instrument_id(
+                        getattr(pipeline.instrument, "exchange", "") or "",
+                        getattr(pipeline.instrument, "instrument_id", "") or "",
+                    )
+                has_explicit_seed = profile_id in self.starting_balances_by_instrument_id
+                runtime_balance = self.starting_balances_by_instrument_id.get(
+                    profile_id, self.starting_balance
+                )
+                runtime = PaperRuntime(
+                    instrument=pipeline.instrument,
+                    pipeline=pipeline,
+                    starting_balance=runtime_balance,
+                    starting_balance_explicit=(
+                        has_explicit_seed or not self.local_account_seed_profile_enabled
+                    ),
+                    local_starting_capital_required=(
+                        self.local_account_seed_profile_enabled
+                    ),
+                    portfolio_gate=self._portfolio_gate,
+                    portfolio_release=self._portfolio_release,
+                    journal=self.journal,
+                    market_data_max_age_seconds=self.market_data_max_age_seconds,
+                    market_data_now_provider=self.market_data_now_provider,
+                    market_data_gate_required=getattr(self, "market_data_gate_required", False),
+                    lifecycle_store_path=lifecycle_path,
+                    paper_entry_gate=self.paper_entry_gate,
+                    paper_evaluation_gate=self.paper_evaluation_gate,
+                    position_monitor_external=True,
+                    paper_fill_evidence=(self.paper_fill_evidence_factory(pipeline.instrument)
+                                         if callable(self.paper_fill_evidence_factory) else None),
+                )
+                runtime.chart_history = getattr(self, "chart_history", None)
+            except BaseException:
+                self._lifecycle_store_owners.pop(str(lifecycle_path), None)
+                for added_key, added_runtime in tuple(self._runtimes.items()):
+                    added_runtime.retire()
+                    self._retired_runtimes[added_key] = added_runtime
+                    self._runtimes.pop(added_key, None)
+                self._registry.reconcile(())
+                self._lifecycle_store_owners.clear()
+                raise
+            self._runtimes[key] = runtime
 
             log.info("PIPELINE_ADDED key=%s symbol=%s", key, pipeline.instrument.symbol)
 
@@ -367,6 +522,20 @@ class RealTimeEngine:
         # ---- sync the live subscriptions to the same cut ----
 
         self.subscriptions.sync(instruments)
+
+    def _lifecycle_store_path(self, instrument):
+        """Return a collision-resistant path for the exact instrument/timeframe."""
+        if self.lifecycle_store_dir is None:
+            return None
+        identity = [
+            str(getattr(instrument, "exchange", "") or ""),
+            str(getattr(instrument, "instrument_id", "") or ""),
+            str(self.timeframe or ""),
+        ]
+        key = hashlib.sha256(
+            json.dumps(identity, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        return self.lifecycle_store_dir / (key + ".sqlite3")
 
     # --------------------------------------------------
     # Delivery routing (symbol -> instrument identity)
@@ -387,26 +556,32 @@ class RealTimeEngine:
 
             self.unrouted += 1
 
-            return
+            return False
 
         key = instrument_identity_key(
             getattr(instrument, "exchange", "") or "",
             getattr(instrument, "instrument_id", "") or "",
         )
 
-        runtime = self.runtimes.get(key)
+        runtime = self._runtimes.get(key)
 
         if runtime is None:
 
             self.unrouted += 1
 
-            return
+            return False
 
         self.routed += 1
 
+        before = getattr(runtime, "processed_bars", None)
         try:
 
-            runtime.process_closed_candle(candle)
+            result = runtime.process_closed_candle(candle)
+            after = getattr(runtime, "processed_bars", None)
+            if (isinstance(before, int) and not isinstance(before, bool)
+                    and isinstance(after, int) and not isinstance(after, bool)):
+                return after > before
+            return result
 
         except Exception as error:
 
@@ -417,6 +592,7 @@ class RealTimeEngine:
                 "RUNTIME_ROUTE_ERROR symbol=%s key=%s error=%s",
                 symbol, key, error,
             )
+            return False
 
     # --------------------------------------------------
     # Portfolio gate / release (Phase 8 / 8B)
@@ -490,7 +666,7 @@ class RealTimeEngine:
 
         statuses = {}
 
-        for key, runtime in self.runtimes.items():
+        for key, runtime in self._runtimes.items():
 
             state = runtime.state()
 
@@ -511,7 +687,7 @@ class RealTimeEngine:
 
         return {
             runtime.symbol: runtime.ledger
-            for runtime in self.runtimes.values()
+            for runtime in self._runtimes.values()
         }
 
     # --------------------------------------------------
@@ -544,7 +720,7 @@ class RealTimeEngine:
 
         if symbol is not None:
 
-            for runtime in self.runtimes.values():
+            for runtime in self._runtimes.values():
 
                 if runtime.symbol == symbol:
 
@@ -559,7 +735,7 @@ class RealTimeEngine:
 
         starting = 0.0
 
-        for runtime in self.runtimes.values():
+        for runtime in self._runtimes.values():
 
             for trade in runtime.ledger.all():
 
@@ -581,7 +757,7 @@ class RealTimeEngine:
 
         keyed = []
 
-        for runtime in self.runtimes.values():
+        for runtime in self._runtimes.values():
 
             symbol = runtime.symbol
 

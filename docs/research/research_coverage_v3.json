@@ -1,0 +1,1563 @@
+{
+ "coverage": {
+  "admissions": [
+   {
+    "candidate_source": "Delta Exchange public REST /v2/history/candles resolution=1m (recent 14d fetch)",
+    "decision": "REJECTED",
+    "evaluated_at": "2026-12-29T14:17:51.965552+00:00",
+    "instrument": "SOLUSDT",
+    "measurements": {
+     "duplicate_timestamps": 0,
+     "estimated_missing": 9560,
+     "first_timestamp": 1797638580,
+     "invalid_ohlc": 0,
+     "last_timestamp": 1798465500,
+     "missing_pct": 69.36,
+     "rows": 4223,
+     "unique_timestamps": 4223,
+     "zero_volume": 4204,
+     "zero_volume_pct": 99.55
+    },
+    "note": "Zero-admission outcome; dataset remains catalogued as collection evidence, not admitted.",
+    "reasons": [
+     "INSUFFICIENT_HISTORY: 4223 unique bars < 5000",
+     "EXCESSIVE_MISSING: 69.36% > 10.0%",
+     "EXCESSIVE_ZERO_VOLUME: 99.55% > 95.0% (volume-degenerate)"
+    ],
+    "thresholds": {
+     "max_missing_pct": 10.0,
+     "max_zero_volume_pct": 95.0,
+     "min_bars": 5000
+    },
+    "timeframe": "1m"
+   },
+   {
+    "candidate_source": "Delta Exchange public REST /v2/history/candles resolution=1m (recent 14d fetch)",
+    "decision": "REJECTED",
+    "evaluated_at": "2026-12-29T14:17:51.989107+00:00",
+    "instrument": "DOGEUSDT",
+    "measurements": {
+     "duplicate_timestamps": 0,
+     "estimated_missing": 7337,
+     "first_timestamp": 1797595380,
+     "invalid_ohlc": 0,
+     "last_timestamp": 1798381020,
+     "missing_pct": 56.03,
+     "rows": 5758,
+     "unique_timestamps": 5758,
+     "zero_volume": 5721,
+     "zero_volume_pct": 99.36
+    },
+    "note": "Zero-admission outcome; dataset remains catalogued as collection evidence, not admitted.",
+    "reasons": [
+     "EXCESSIVE_MISSING: 56.03% > 10.0%",
+     "EXCESSIVE_ZERO_VOLUME: 99.36% > 95.0% (volume-degenerate)"
+    ],
+    "thresholds": {
+     "max_missing_pct": 10.0,
+     "max_zero_volume_pct": 95.0,
+     "min_bars": 5000
+    },
+    "timeframe": "1m"
+   },
+   {
+    "candidate_source": "canonical live REST journal Class A build (closed-candle deliveries + normalized events, delay<=600s)",
+    "decision": "REJECTED",
+    "evaluated_at": "2026-12-29T14:24:32.420087+00:00",
+    "instrument": "SOLUSDT",
+    "measurements": {
+     "duplicate_timestamps": 0,
+     "estimated_missing": 8138,
+     "first_timestamp": 1797942780,
+     "invalid_ohlc": 0,
+     "last_timestamp": 1798553640,
+     "missing_pct": 79.93,
+     "rows": 2044,
+     "unique_timestamps": 2044,
+     "zero_volume": 2044,
+     "zero_volume_pct": 100.0
+    },
+    "note": "Journal-route attempt: gaps reflect instance downtime (poll stopped on ConnectError periods); volume 100% zero. Rejected; not catalogued as research dataset.",
+    "reasons": [
+     "INSUFFICIENT_HISTORY: 2044 unique bars < 5000",
+     "EXCESSIVE_MISSING: 79.93% > 10.0%",
+     "EXCESSIVE_ZERO_VOLUME: 100.0% > 95.0% (volume-degenerate)"
+    ],
+    "thresholds": {
+     "max_missing_pct": 10.0,
+     "max_zero_volume_pct": 95.0,
+     "min_bars": 5000
+    },
+    "timeframe": "1m",
+    "untouched_classification": "NEW_UNTOUCHED"
+   },
+   {
+    "candidate_source": "canonical live REST journal Class A build (closed-candle deliveries + normalized events, delay<=600s)",
+    "decision": "REJECTED",
+    "evaluated_at": "2026-12-29T14:24:32.420087+00:00",
+    "instrument": "DOGEUSDT",
+    "measurements": {
+     "duplicate_timestamps": 0,
+     "estimated_missing": 6954,
+     "first_timestamp": 1797942840,
+     "invalid_ohlc": 0,
+     "last_timestamp": 1798553640,
+     "missing_pct": 68.3,
+     "rows": 3227,
+     "unique_timestamps": 3227,
+     "zero_volume": 3227,
+     "zero_volume_pct": 100.0
+    },
+    "note": "Journal-route attempt: gaps reflect instance downtime (poll stopped on ConnectError periods); volume 100% zero. Rejected; not catalogued as research dataset.",
+    "reasons": [
+     "INSUFFICIENT_HISTORY: 3227 unique bars < 5000",
+     "EXCESSIVE_MISSING: 68.3% > 10.0%",
+     "EXCESSIVE_ZERO_VOLUME: 100.0% > 95.0% (volume-degenerate)"
+    ],
+    "thresholds": {
+     "max_missing_pct": 10.0,
+     "max_zero_volume_pct": 95.0,
+     "min_bars": 5000
+    },
+    "timeframe": "1m",
+    "untouched_classification": "NEW_UNTOUCHED"
+   }
+  ],
+  "collections": [
+   {
+    "dataset_name": "BTCUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "d012fcb868c8d35e907e8e4a5db2cd08c53adb655676367786d631a4c63595ea",
+    "fetched_at": "2026-12-29T11:28:20.801182+00:00",
+    "instrument": "BTCUSDT",
+    "rows": 20084,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_1M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "BTCUSDT_1m_oos_topup.json",
+    "dataset_sha256": "42d62f3f4401f0dabb1a4b7fdf5a1b2c6718931a129722b0a8cd14acd5d216ee",
+    "fetched_at": null,
+    "instrument": "BTCUSDT",
+    "rows": 30247,
+    "session_source": "persisted provenance sidecar",
+    "source": null,
+    "status": "CATALOGUED_HISTORICAL",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "BTCUSDT_1m_phase17_fresh.json",
+    "dataset_sha256": "986fdae1189f5695c710a3315a44fe3c649bed66687a0a18ea73247c338ef2ef",
+    "fetched_at": null,
+    "instrument": "BTCUSDT",
+    "rows": 11461,
+    "session_source": "catalogue metadata",
+    "source": null,
+    "status": "CATALOGUED_HISTORICAL",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "BTCUSDT_1m_phase19_extension.json",
+    "dataset_sha256": "cdb26be325a50b10196d681d8194a87eb83dc7d20c1ceffd15b9f4bde2b0e2ac",
+    "fetched_at": null,
+    "instrument": "BTCUSDT",
+    "rows": 11899,
+    "session_source": "catalogue metadata",
+    "source": null,
+    "status": "CATALOGUED_HISTORICAL",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "BTCUSDT_5m_delta_history.json",
+    "dataset_sha256": "b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+    "fetched_at": "2026-12-29T04:10:10.509076+00:00",
+    "instrument": "BTCUSDT",
+    "rows": 32961,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_5M",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "5m"
+   },
+   {
+    "dataset_name": "BTCUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "e72e0cf16bc7080ccecc35c6c05d16cd6f921515aeae0fad86b212c88624bf29",
+    "fetched_at": "2026-12-29T11:28:22.601498+00:00",
+    "instrument": "BTCUSDT",
+    "rows": 4032,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_5M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "5m"
+   },
+   {
+    "dataset_name": "BTCUSDT_5m_derived_from_oos_topup.json",
+    "dataset_sha256": "8683e659966b418c5ffe9ae0ea43a8e7e342d99ef94129d8b1690bd149b04a37",
+    "fetched_at": null,
+    "instrument": "BTCUSDT",
+    "rows": 6044,
+    "session_source": "persisted provenance sidecar",
+    "source": null,
+    "status": "CATALOGUED_HISTORICAL",
+    "timeframe": "5m"
+   },
+   {
+    "dataset_name": "DOGEUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "19356cbcb2c9a770da2b5bc34e2e20db9387c1817bf470c9f62d999d1ac24ebe",
+    "fetched_at": "2026-12-29T14:17:13.106367+00:00",
+    "instrument": "DOGEUSDT",
+    "rows": 5758,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_1M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "DOGEUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "4ccc94b43c16c9c411344490293d07c358b17467ff1eff7954c43ce056dd9550",
+    "fetched_at": "2026-12-29T14:17:14.166847+00:00",
+    "instrument": "DOGEUSDT",
+    "rows": 2709,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_5M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "5m"
+   },
+   {
+    "dataset_name": "ETHUSDT_1m_delta_history.json",
+    "dataset_sha256": "46148effad740288a2b5d16fc596ee0650c596479e1a95c79b35e7e047a25fde",
+    "fetched_at": "2026-12-29T10:09:01.187975+00:00",
+    "instrument": "ETHUSDT",
+    "rows": 18777,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_1M",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "ETHUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "65bcd1b9f1eb3bdd0d5de8063a9b78290032d1829740d56fc4c9d27c67ae0efd",
+    "fetched_at": "2026-12-29T11:28:31.991999+00:00",
+    "instrument": "ETHUSDT",
+    "rows": 17395,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_1M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "ETHUSDT_5m_delta_history.json",
+    "dataset_sha256": "7bfd48744797937f69972346ec9b1d17d3960ec7aaf0d2b06738c2ea61c1374c",
+    "fetched_at": "2026-12-29T10:09:02.150371+00:00",
+    "instrument": "ETHUSDT",
+    "rows": 3788,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_5M",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "5m"
+   },
+   {
+    "dataset_name": "ETHUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "03d871dc65dc65003a05edd57ea5d72d9ff44263450203e359e72bb6166b5b42",
+    "fetched_at": "2026-12-29T11:28:33.304734+00:00",
+    "instrument": "ETHUSDT",
+    "rows": 3702,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_5M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "5m"
+   },
+   {
+    "dataset_name": "SOLUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "6eae48f1bbf5fab6a510a786f74b6d8569f65cb40bdc51d213a03c1efcca92c5",
+    "fetched_at": "2026-12-29T13:46:06.677767+00:00",
+    "instrument": "SOLUSDT",
+    "rows": 4223,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_1M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "1m"
+   },
+   {
+    "dataset_name": "SOLUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "daa8c487d7782568dfe706e252020b75f8459f8af71b764966687e49ddd8fb65",
+    "fetched_at": "2026-12-29T13:46:08.131990+00:00",
+    "instrument": "SOLUSDT",
+    "rows": 2159,
+    "session_source": "persisted provenance sidecar",
+    "source": "DELTA_PUBLIC_HISTORY_5M_RECENT14D",
+    "status": "COMPLETED_RECORDED",
+    "timeframe": "5m"
+   },
+   {
+    "collection_session_id": "ACCUM-LIVE-2026-12-29-A",
+    "instruments": [
+     "BTCUSDT",
+     "ETHUSDT",
+     "DOGEUSDT",
+     "PAXGUSDT",
+     "SOLUSDT",
+     "XRPUSDT"
+    ],
+    "interruption": null,
+    "new_deliveries_by_symbol": {
+     "BTCUSDT": 8,
+     "DOGEUSDT": 8,
+     "ETHUSDT": 8,
+     "PAXGUSDT": 8,
+     "SOLUSDT": 8,
+     "XRPUSDT": 8
+    },
+    "note": "Bounded ~9-minute live accumulation measured by journal line-count delta per symbol; instance then stopped gracefully. Short session: usable as accumulation-mechanics evidence, not as an evaluation window (insufficient history).",
+    "recorded_at": "2026-12-29T15:49:19.430432+00:00",
+    "session_source": "canonical live REST pipeline journal (closed-candle-deliveries.jsonl)",
+    "status": "COMPLETED_BOUNDED_SESSION",
+    "timeframe": "1m",
+    "total_new_deliveries": 48,
+    "untouched_classification": "NEW_UNTOUCHED (observations after all prior experiment windows)",
+    "window_candle_last": 1798559220,
+    "window_candle_start": 1798558500
+   }
+  ],
+  "dataset_count": 15,
+  "gaps": [
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 75,
+    "dataset_name": "BTCUSDT_1m_delta_recent14d.json",
+    "instrument": "BTCUSDT",
+    "timeframe": "1m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 185,
+    "dataset_name": "BTCUSDT_1m_oos_topup.json",
+    "instrument": "BTCUSDT",
+    "timeframe": "1m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 90,
+    "dataset_name": "BTCUSDT_5m_delta_history.json",
+    "instrument": "BTCUSDT",
+    "timeframe": "5m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "MTF_ONLY",
+    "dataset_name": "BTCUSDT_5m_delta_history.json",
+    "instrument": "BTCUSDT",
+    "timeframe": "5m",
+    "type": "NO_HIGHER_TIMEFRAME_HTF"
+   },
+   {
+    "blocks": "MTF_ONLY",
+    "dataset_name": "BTCUSDT_5m_delta_recent14d.json",
+    "instrument": "BTCUSDT",
+    "timeframe": "5m",
+    "type": "NO_HIGHER_TIMEFRAME_HTF"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 42,
+    "dataset_name": "BTCUSDT_5m_derived_from_oos_topup.json",
+    "instrument": "BTCUSDT",
+    "timeframe": "5m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "MTF_ONLY",
+    "dataset_name": "BTCUSDT_5m_derived_from_oos_topup.json",
+    "instrument": "BTCUSDT",
+    "timeframe": "5m",
+    "type": "NO_HIGHER_TIMEFRAME_HTF"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 7337,
+    "dataset_name": "DOGEUSDT_1m_delta_recent14d.json",
+    "instrument": "DOGEUSDT",
+    "timeframe": "1m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 487,
+    "dataset_name": "DOGEUSDT_5m_delta_recent14d.json",
+    "instrument": "DOGEUSDT",
+    "timeframe": "5m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "MTF_ONLY",
+    "dataset_name": "DOGEUSDT_5m_delta_recent14d.json",
+    "instrument": "DOGEUSDT",
+    "timeframe": "5m",
+    "type": "NO_HIGHER_TIMEFRAME_HTF"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 157,
+    "dataset_name": "ETHUSDT_1m_delta_history.json",
+    "instrument": "ETHUSDT",
+    "timeframe": "1m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 1126,
+    "dataset_name": "ETHUSDT_1m_delta_recent14d.json",
+    "instrument": "ETHUSDT",
+    "timeframe": "1m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "MTF_ONLY",
+    "dataset_name": "ETHUSDT_5m_delta_history.json",
+    "instrument": "ETHUSDT",
+    "timeframe": "5m",
+    "type": "NO_HIGHER_TIMEFRAME_HTF"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 3,
+    "dataset_name": "ETHUSDT_5m_delta_recent14d.json",
+    "instrument": "ETHUSDT",
+    "timeframe": "5m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "MTF_ONLY",
+    "dataset_name": "ETHUSDT_5m_delta_recent14d.json",
+    "instrument": "ETHUSDT",
+    "timeframe": "5m",
+    "type": "NO_HIGHER_TIMEFRAME_HTF"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 9560,
+    "dataset_name": "SOLUSDT_1m_delta_recent14d.json",
+    "instrument": "SOLUSDT",
+    "timeframe": "1m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "QUALIFICATION_ONLY",
+    "count": 887,
+    "dataset_name": "SOLUSDT_5m_delta_recent14d.json",
+    "instrument": "SOLUSDT",
+    "timeframe": "5m",
+    "type": "MISSING_CANDLES"
+   },
+   {
+    "blocks": "MTF_ONLY",
+    "dataset_name": "SOLUSDT_5m_delta_recent14d.json",
+    "instrument": "SOLUSDT",
+    "timeframe": "5m",
+    "type": "NO_HIGHER_TIMEFRAME_HTF"
+   }
+  ],
+  "instruments": {
+   "BTCUSDT": {
+    "any_htf_eligible": true,
+    "any_qualification_integrity_eligible": true,
+    "any_research_eligible": true,
+    "instrument": "BTCUSDT",
+    "timeframes": {
+     "1m": {
+      "archive_reference": null,
+      "bars": 11899,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+      "data_validated": true,
+      "dataset_name": "BTCUSDT_1m_phase19_extension.json",
+      "dataset_sha256": "cdb26be325a50b10196d681d8194a87eb83dc7d20c1ceffd15b9f4bde2b0e2ac",
+      "estimated_missing_candles": 0,
+      "first_timestamp": 1788601500,
+      "gap_interval_count": 0,
+      "gaps": [],
+      "htf_eligible": true,
+      "instrument": "BTCUSDT",
+      "last_timestamp": 1789315380,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": true,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "1m",
+      "untouched_classification": "PREVIOUSLY_CONSUMED"
+     },
+     "5m": {
+      "archive_reference": "sha256:8683e659966b418c5ffe9ae0ea43a8e7e342d99ef94129d8b1690bd149b04a37",
+      "bars": 6044,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_C_RESEARCH_DERIVED",
+      "data_validated": true,
+      "dataset_name": "BTCUSDT_5m_derived_from_oos_topup.json",
+      "dataset_sha256": "8683e659966b418c5ffe9ae0ea43a8e7e342d99ef94129d8b1690bd149b04a37",
+      "estimated_missing_candles": 42,
+      "first_timestamp": 1788601500,
+      "gap_interval_count": 6,
+      "gaps": [
+       {
+        "blocks": "QUALIFICATION_ONLY",
+        "count": 42,
+        "type": "MISSING_CANDLES"
+       },
+       {
+        "blocks": "MTF_ONLY",
+        "type": "NO_HIGHER_TIMEFRAME_HTF"
+       }
+      ],
+      "htf_eligible": false,
+      "instrument": "BTCUSDT",
+      "last_timestamp": 1790427000,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": false,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "5m",
+      "untouched_classification": "PREVIOUSLY_CONSUMED"
+     }
+    }
+   },
+   "DOGEUSDT": {
+    "any_htf_eligible": true,
+    "any_qualification_integrity_eligible": false,
+    "any_research_eligible": true,
+    "instrument": "DOGEUSDT",
+    "timeframes": {
+     "1m": {
+      "archive_reference": "sha256:19356cbcb2c9a770da2b5bc34e2e20db9387c1817bf470c9f62d999d1ac24ebe",
+      "bars": 5758,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+      "data_validated": true,
+      "dataset_name": "DOGEUSDT_1m_delta_recent14d.json",
+      "dataset_sha256": "19356cbcb2c9a770da2b5bc34e2e20db9387c1817bf470c9f62d999d1ac24ebe",
+      "estimated_missing_candles": 7337,
+      "first_timestamp": 1797595380,
+      "gap_interval_count": 7,
+      "gaps": [
+       {
+        "blocks": "QUALIFICATION_ONLY",
+        "count": 7337,
+        "type": "MISSING_CANDLES"
+       }
+      ],
+      "htf_eligible": true,
+      "instrument": "DOGEUSDT",
+      "last_timestamp": 1798381020,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": false,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "1m",
+      "untouched_classification": "NEW_UNTOUCHED"
+     },
+     "5m": {
+      "archive_reference": "sha256:4ccc94b43c16c9c411344490293d07c358b17467ff1eff7954c43ce056dd9550",
+      "bars": 2709,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+      "data_validated": true,
+      "dataset_name": "DOGEUSDT_5m_delta_recent14d.json",
+      "dataset_sha256": "4ccc94b43c16c9c411344490293d07c358b17467ff1eff7954c43ce056dd9550",
+      "estimated_missing_candles": 487,
+      "first_timestamp": 1797595200,
+      "gap_interval_count": 1,
+      "gaps": [
+       {
+        "blocks": "QUALIFICATION_ONLY",
+        "count": 487,
+        "type": "MISSING_CANDLES"
+       },
+       {
+        "blocks": "MTF_ONLY",
+        "type": "NO_HIGHER_TIMEFRAME_HTF"
+       }
+      ],
+      "htf_eligible": false,
+      "instrument": "DOGEUSDT",
+      "last_timestamp": 1798553700,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": false,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "5m",
+      "untouched_classification": "NEW_UNTOUCHED"
+     }
+    }
+   },
+   "ETHUSDT": {
+    "any_htf_eligible": true,
+    "any_qualification_integrity_eligible": true,
+    "any_research_eligible": true,
+    "instrument": "ETHUSDT",
+    "timeframes": {
+     "1m": {
+      "archive_reference": "sha256:65bcd1b9f1eb3bdd0d5de8063a9b78290032d1829740d56fc4c9d27c67ae0efd",
+      "bars": 17395,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+      "data_validated": true,
+      "dataset_name": "ETHUSDT_1m_delta_recent14d.json",
+      "dataset_sha256": "65bcd1b9f1eb3bdd0d5de8063a9b78290032d1829740d56fc4c9d27c67ae0efd",
+      "estimated_missing_candles": 1126,
+      "first_timestamp": 1797432480,
+      "gap_interval_count": 12,
+      "gaps": [
+       {
+        "blocks": "QUALIFICATION_ONLY",
+        "count": 1126,
+        "type": "MISSING_CANDLES"
+       }
+      ],
+      "htf_eligible": true,
+      "instrument": "ETHUSDT",
+      "last_timestamp": 1798543680,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": false,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "1m",
+      "untouched_classification": "PREVIOUSLY_CONSUMED"
+     },
+     "5m": {
+      "archive_reference": "sha256:03d871dc65dc65003a05edd57ea5d72d9ff44263450203e359e72bb6166b5b42",
+      "bars": 3702,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+      "data_validated": true,
+      "dataset_name": "ETHUSDT_5m_delta_recent14d.json",
+      "dataset_sha256": "03d871dc65dc65003a05edd57ea5d72d9ff44263450203e359e72bb6166b5b42",
+      "estimated_missing_candles": 3,
+      "first_timestamp": 1797432300,
+      "gap_interval_count": 1,
+      "gaps": [
+       {
+        "blocks": "QUALIFICATION_ONLY",
+        "count": 3,
+        "type": "MISSING_CANDLES"
+       },
+       {
+        "blocks": "MTF_ONLY",
+        "type": "NO_HIGHER_TIMEFRAME_HTF"
+       }
+      ],
+      "htf_eligible": false,
+      "instrument": "ETHUSDT",
+      "last_timestamp": 1798543500,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": false,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "5m",
+      "untouched_classification": "PREVIOUSLY_CONSUMED"
+     }
+    }
+   },
+   "SOLUSDT": {
+    "any_htf_eligible": true,
+    "any_qualification_integrity_eligible": false,
+    "any_research_eligible": true,
+    "instrument": "SOLUSDT",
+    "timeframes": {
+     "1m": {
+      "archive_reference": "sha256:6eae48f1bbf5fab6a510a786f74b6d8569f65cb40bdc51d213a03c1efcca92c5",
+      "bars": 4223,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+      "data_validated": true,
+      "dataset_name": "SOLUSDT_1m_delta_recent14d.json",
+      "dataset_sha256": "6eae48f1bbf5fab6a510a786f74b6d8569f65cb40bdc51d213a03c1efcca92c5",
+      "estimated_missing_candles": 9560,
+      "first_timestamp": 1797638580,
+      "gap_interval_count": 3,
+      "gaps": [
+       {
+        "blocks": "QUALIFICATION_ONLY",
+        "count": 9560,
+        "type": "MISSING_CANDLES"
+       }
+      ],
+      "htf_eligible": true,
+      "instrument": "SOLUSDT",
+      "last_timestamp": 1798465500,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": false,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "1m",
+      "untouched_classification": "NEW_UNTOUCHED"
+     },
+     "5m": {
+      "archive_reference": "sha256:daa8c487d7782568dfe706e252020b75f8459f8af71b764966687e49ddd8fb65",
+      "bars": 2159,
+      "catalogued": true,
+      "cost_model": "RESEARCH_SCENARIOS_ONLY",
+      "data_available": true,
+      "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+      "data_validated": true,
+      "dataset_name": "SOLUSDT_5m_delta_recent14d.json",
+      "dataset_sha256": "daa8c487d7782568dfe706e252020b75f8459f8af71b764966687e49ddd8fb65",
+      "estimated_missing_candles": 887,
+      "first_timestamp": 1797638400,
+      "gap_interval_count": 1,
+      "gaps": [
+       {
+        "blocks": "QUALIFICATION_ONLY",
+        "count": 887,
+        "type": "MISSING_CANDLES"
+       },
+       {
+        "blocks": "MTF_ONLY",
+        "type": "NO_HIGHER_TIMEFRAME_HTF"
+       }
+      ],
+      "htf_eligible": false,
+      "instrument": "SOLUSDT",
+      "last_timestamp": 1798551900,
+      "misaligned_timestamps": 0,
+      "qualification_integrity_eligible": false,
+      "research_eligible": true,
+      "source_order": "ASCENDING",
+      "timeframe": "5m",
+      "untouched_classification": "NEW_UNTOUCHED"
+     }
+    }
+   }
+  },
+  "matrix": [
+   {
+    "archive_reference": "sha256:d012fcb868c8d35e907e8e4a5db2cd08c53adb655676367786d631a4c63595ea",
+    "bars": 20084,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "BTCUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "d012fcb868c8d35e907e8e4a5db2cd08c53adb655676367786d631a4c63595ea",
+    "estimated_missing_candles": 75,
+    "first_timestamp": 1797334200,
+    "gap_interval_count": 11,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 75,
+      "type": "MISSING_CANDLES"
+     }
+    ],
+    "htf_eligible": true,
+    "instrument": "BTCUSDT",
+    "last_timestamp": 1798543680,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": null,
+    "bars": 30247,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "BTCUSDT_1m_oos_topup.json",
+    "dataset_sha256": "42d62f3f4401f0dabb1a4b7fdf5a1b2c6718931a129722b0a8cd14acd5d216ee",
+    "estimated_missing_candles": 185,
+    "first_timestamp": 1788601500,
+    "gap_interval_count": 6,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 185,
+      "type": "MISSING_CANDLES"
+     }
+    ],
+    "htf_eligible": true,
+    "instrument": "BTCUSDT",
+    "last_timestamp": 1790427360,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "DESCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "CONTAMINATED_FOR_OOS"
+   },
+   {
+    "archive_reference": null,
+    "bars": 11461,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "BTCUSDT_1m_phase17_fresh.json",
+    "dataset_sha256": "986fdae1189f5695c710a3315a44fe3c649bed66687a0a18ea73247c338ef2ef",
+    "estimated_missing_candles": 0,
+    "first_timestamp": 1788601500,
+    "gap_interval_count": 0,
+    "gaps": [],
+    "htf_eligible": true,
+    "instrument": "BTCUSDT",
+    "last_timestamp": 1789289100,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": true,
+    "research_eligible": true,
+    "source_order": "DESCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": null,
+    "bars": 11899,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "BTCUSDT_1m_phase19_extension.json",
+    "dataset_sha256": "cdb26be325a50b10196d681d8194a87eb83dc7d20c1ceffd15b9f4bde2b0e2ac",
+    "estimated_missing_candles": 0,
+    "first_timestamp": 1788601500,
+    "gap_interval_count": 0,
+    "gaps": [],
+    "htf_eligible": true,
+    "instrument": "BTCUSDT",
+    "last_timestamp": 1789315380,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": true,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+    "bars": 32961,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "BTCUSDT_5m_delta_history.json",
+    "dataset_sha256": "b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+    "estimated_missing_candles": 90,
+    "first_timestamp": 1788602100,
+    "gap_interval_count": 9,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 90,
+      "type": "MISSING_CANDLES"
+     },
+     {
+      "blocks": "MTF_ONLY",
+      "type": "NO_HIGHER_TIMEFRAME_HTF"
+     }
+    ],
+    "htf_eligible": false,
+    "instrument": "BTCUSDT",
+    "last_timestamp": 1798517100,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "5m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:e72e0cf16bc7080ccecc35c6c05d16cd6f921515aeae0fad86b212c88624bf29",
+    "bars": 4032,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "BTCUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "e72e0cf16bc7080ccecc35c6c05d16cd6f921515aeae0fad86b212c88624bf29",
+    "estimated_missing_candles": 0,
+    "first_timestamp": 1797334200,
+    "gap_interval_count": 0,
+    "gaps": [
+     {
+      "blocks": "MTF_ONLY",
+      "type": "NO_HIGHER_TIMEFRAME_HTF"
+     }
+    ],
+    "htf_eligible": false,
+    "instrument": "BTCUSDT",
+    "last_timestamp": 1798543500,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": true,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "5m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:8683e659966b418c5ffe9ae0ea43a8e7e342d99ef94129d8b1690bd149b04a37",
+    "bars": 6044,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_C_RESEARCH_DERIVED",
+    "data_validated": true,
+    "dataset_name": "BTCUSDT_5m_derived_from_oos_topup.json",
+    "dataset_sha256": "8683e659966b418c5ffe9ae0ea43a8e7e342d99ef94129d8b1690bd149b04a37",
+    "estimated_missing_candles": 42,
+    "first_timestamp": 1788601500,
+    "gap_interval_count": 6,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 42,
+      "type": "MISSING_CANDLES"
+     },
+     {
+      "blocks": "MTF_ONLY",
+      "type": "NO_HIGHER_TIMEFRAME_HTF"
+     }
+    ],
+    "htf_eligible": false,
+    "instrument": "BTCUSDT",
+    "last_timestamp": 1790427000,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "5m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:19356cbcb2c9a770da2b5bc34e2e20db9387c1817bf470c9f62d999d1ac24ebe",
+    "bars": 5758,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "DOGEUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "19356cbcb2c9a770da2b5bc34e2e20db9387c1817bf470c9f62d999d1ac24ebe",
+    "estimated_missing_candles": 7337,
+    "first_timestamp": 1797595380,
+    "gap_interval_count": 7,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 7337,
+      "type": "MISSING_CANDLES"
+     }
+    ],
+    "htf_eligible": true,
+    "instrument": "DOGEUSDT",
+    "last_timestamp": 1798381020,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "NEW_UNTOUCHED"
+   },
+   {
+    "archive_reference": "sha256:4ccc94b43c16c9c411344490293d07c358b17467ff1eff7954c43ce056dd9550",
+    "bars": 2709,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "DOGEUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "4ccc94b43c16c9c411344490293d07c358b17467ff1eff7954c43ce056dd9550",
+    "estimated_missing_candles": 487,
+    "first_timestamp": 1797595200,
+    "gap_interval_count": 1,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 487,
+      "type": "MISSING_CANDLES"
+     },
+     {
+      "blocks": "MTF_ONLY",
+      "type": "NO_HIGHER_TIMEFRAME_HTF"
+     }
+    ],
+    "htf_eligible": false,
+    "instrument": "DOGEUSDT",
+    "last_timestamp": 1798553700,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "5m",
+    "untouched_classification": "NEW_UNTOUCHED"
+   },
+   {
+    "archive_reference": "sha256:46148effad740288a2b5d16fc596ee0650c596479e1a95c79b35e7e047a25fde",
+    "bars": 18777,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "ETHUSDT_1m_delta_history.json",
+    "dataset_sha256": "46148effad740288a2b5d16fc596ee0650c596479e1a95c79b35e7e047a25fde",
+    "estimated_missing_candles": 157,
+    "first_timestamp": 1789291440,
+    "gap_interval_count": 10,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 157,
+      "type": "MISSING_CANDLES"
+     }
+    ],
+    "htf_eligible": true,
+    "instrument": "ETHUSDT",
+    "last_timestamp": 1790427420,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:65bcd1b9f1eb3bdd0d5de8063a9b78290032d1829740d56fc4c9d27c67ae0efd",
+    "bars": 17395,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "ETHUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "65bcd1b9f1eb3bdd0d5de8063a9b78290032d1829740d56fc4c9d27c67ae0efd",
+    "estimated_missing_candles": 1126,
+    "first_timestamp": 1797432480,
+    "gap_interval_count": 12,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 1126,
+      "type": "MISSING_CANDLES"
+     }
+    ],
+    "htf_eligible": true,
+    "instrument": "ETHUSDT",
+    "last_timestamp": 1798543680,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:7bfd48744797937f69972346ec9b1d17d3960ec7aaf0d2b06738c2ea61c1374c",
+    "bars": 3788,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "ETHUSDT_5m_delta_history.json",
+    "dataset_sha256": "7bfd48744797937f69972346ec9b1d17d3960ec7aaf0d2b06738c2ea61c1374c",
+    "estimated_missing_candles": 0,
+    "first_timestamp": 1789291200,
+    "gap_interval_count": 0,
+    "gaps": [
+     {
+      "blocks": "MTF_ONLY",
+      "type": "NO_HIGHER_TIMEFRAME_HTF"
+     }
+    ],
+    "htf_eligible": false,
+    "instrument": "ETHUSDT",
+    "last_timestamp": 1790427300,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": true,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "5m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:03d871dc65dc65003a05edd57ea5d72d9ff44263450203e359e72bb6166b5b42",
+    "bars": 3702,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "ETHUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "03d871dc65dc65003a05edd57ea5d72d9ff44263450203e359e72bb6166b5b42",
+    "estimated_missing_candles": 3,
+    "first_timestamp": 1797432300,
+    "gap_interval_count": 1,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 3,
+      "type": "MISSING_CANDLES"
+     },
+     {
+      "blocks": "MTF_ONLY",
+      "type": "NO_HIGHER_TIMEFRAME_HTF"
+     }
+    ],
+    "htf_eligible": false,
+    "instrument": "ETHUSDT",
+    "last_timestamp": 1798543500,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "5m",
+    "untouched_classification": "PREVIOUSLY_CONSUMED"
+   },
+   {
+    "archive_reference": "sha256:6eae48f1bbf5fab6a510a786f74b6d8569f65cb40bdc51d213a03c1efcca92c5",
+    "bars": 4223,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "SOLUSDT_1m_delta_recent14d.json",
+    "dataset_sha256": "6eae48f1bbf5fab6a510a786f74b6d8569f65cb40bdc51d213a03c1efcca92c5",
+    "estimated_missing_candles": 9560,
+    "first_timestamp": 1797638580,
+    "gap_interval_count": 3,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 9560,
+      "type": "MISSING_CANDLES"
+     }
+    ],
+    "htf_eligible": true,
+    "instrument": "SOLUSDT",
+    "last_timestamp": 1798465500,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "1m",
+    "untouched_classification": "NEW_UNTOUCHED"
+   },
+   {
+    "archive_reference": "sha256:daa8c487d7782568dfe706e252020b75f8459f8af71b764966687e49ddd8fb65",
+    "bars": 2159,
+    "catalogued": true,
+    "cost_model": "RESEARCH_SCENARIOS_ONLY",
+    "data_available": true,
+    "data_timing_class": "CLASS_B_HISTORICAL_FINALIZED",
+    "data_validated": true,
+    "dataset_name": "SOLUSDT_5m_delta_recent14d.json",
+    "dataset_sha256": "daa8c487d7782568dfe706e252020b75f8459f8af71b764966687e49ddd8fb65",
+    "estimated_missing_candles": 887,
+    "first_timestamp": 1797638400,
+    "gap_interval_count": 1,
+    "gaps": [
+     {
+      "blocks": "QUALIFICATION_ONLY",
+      "count": 887,
+      "type": "MISSING_CANDLES"
+     },
+     {
+      "blocks": "MTF_ONLY",
+      "type": "NO_HIGHER_TIMEFRAME_HTF"
+     }
+    ],
+    "htf_eligible": false,
+    "instrument": "SOLUSDT",
+    "last_timestamp": 1798551900,
+    "misaligned_timestamps": 0,
+    "qualification_integrity_eligible": false,
+    "research_eligible": true,
+    "source_order": "ASCENDING",
+    "timeframe": "5m",
+    "untouched_classification": "NEW_UNTOUCHED"
+   }
+  ],
+  "schema": "research-coverage/v1",
+  "source": "persisted dataset catalogue (ResearchBacktestService.list_datasets)"
+ },
+ "generated_at": "2026-12-29T14:17:51.989107+00:00",
+ "indicator_probes": {
+  "deterministic": true,
+  "duplicate_timestamps": "RAISED:ValueError",
+  "missing_volume_obv_none_thereafter": true,
+  "nan_close": "RAISED:ValueError",
+  "prefix_invariance": true,
+  "reference_ok": true
+ },
+ "oos_topup_designation": "RESEARCH_ELIGIBLE + CONTAMINATED_FOR_OOS (SEEN_EXTENSION; owner decision pending)",
+ "providers": {
+  "community_implementation": {
+   "bse_capability_documented": "bse_index_historical (daily/weekly/monthly), bse_fetch_index_names; no BSE options tools",
+   "documented_tools": "60 (38 NSE + 20 BSE + 2 document) per README",
+   "executed": false,
+   "execution_note": "Not installed or executed (unreviewed third-party code); capabilities DOCUMENTED_UNVERIFIED.",
+   "license": "MIT (per README, read 2026-12-29)",
+   "nse_options_documented": "nse_option_chain etc. (NSE F&O; not BSE SENSEX)",
+   "repository": "https://github.com/bshada/nse-bse-mcp"
+  },
+  "data_use_state": "CAPABILITY_PROBE_ONLY",
+  "endpoints": [
+   {
+    "endpoint": "https://mcp.nseindia.in/bhavcopy/cm/mcp",
+    "error_category": null,
+    "latency_ms": {
+     "initialize": 281.0,
+     "tools_list": 250.0
+    },
+    "protocol_version": "2025-03-26",
+    "provider": "NSE_BHAVCOPY",
+    "reachable": true,
+    "server_info": {
+     "name": "nse-bhavcopy-redis-mcp",
+     "version": "1.0.0"
+    },
+    "tool_count": 25,
+    "tool_names": [
+     "get_top_by_volume",
+     "get_top_movers",
+     "nse_lookup_symbol",
+     "get_market_mood",
+     "force_gc",
+     "get_index_valuation",
+     "get_market_breadth",
+     "get_corporate_actions",
+     "get_index_movers",
+     "compare_indices",
+     "get_ltp_by_date",
+     "get_bulk_quote",
+     "get_volume_analysis",
+     "get_stock_history",
+     "get_index_snapshot",
+     "get_volatility",
+     "get_price_performance",
+     "search_symbols",
+     "get_stock_vs_index",
+     "compare_stocks",
+     "get_index_history",
+     "get_cache_status",
+     "moving_average",
+     "get_52_week_high_low",
+     "get_index_performance"
+    ]
+   },
+   {
+    "endpoint": "https://mcp.nseindia.in/cmmkt/mcp",
+    "error_category": null,
+    "latency_ms": {
+     "initialize": 390.0,
+     "tools_list": 312.0
+    },
+    "protocol_version": "2025-03-26",
+    "provider": "NSE_CM_MARKET",
+    "reachable": true,
+    "server_info": {
+     "name": "cm-market-mcp",
+     "version": "1.0.0"
+    },
+    "tool_count": 18,
+    "tool_names": [
+     "cm_get_live_market_data",
+     "cm_get_equity_stocks",
+     "nse_get_losers",
+     "cm_get_call_auction_stocks",
+     "cm_get_bond_stocks",
+     "cm_get_live_gainers",
+     "nse_get_gainers",
+     "cm_get_data_status",
+     "cm_get_stock_quote",
+     "cm_get_closing_bell",
+     "cm_get_index_quote",
+     "cm_get_open_bell",
+     "cm_get_sme_stocks",
+     "cm_get_market_wrap",
+     "cm_get_live_losers",
+     "cm_get_live_indices",
+     "nse_get_market_movers",
+     "cm_get_allstocks_status"
+    ]
+   }
+  ],
+  "probe_calls": [
+   {
+    "attempts": 1,
+    "call": "cm_get_data_status",
+    "is_error": false,
+    "latency_ms": 250.0,
+    "mentions_nifty": false,
+    "mentions_sensex": false,
+    "ok": true,
+    "response_bytes": 294
+   },
+   {
+    "attempts": 1,
+    "call": "cm_get_index_quote(SENSEX)",
+    "is_error": false,
+    "latency_ms": 297.0,
+    "mentions_nifty": false,
+    "mentions_sensex": true,
+    "ok": true,
+    "response_bytes": 165
+   },
+   {
+    "attempts": 1,
+    "call": "cm_get_index_quote(NIFTY 50)",
+    "is_error": false,
+    "latency_ms": 250.0,
+    "mentions_nifty": true,
+    "mentions_sensex": false,
+    "ok": true,
+    "response_bytes": 739
+   },
+   {
+    "attempts": 1,
+    "call": "cm_get_live_indices(filter=SENSEX)",
+    "is_error": false,
+    "latency_ms": 266.0,
+    "mentions_nifty": false,
+    "mentions_sensex": false,
+    "ok": true,
+    "response_bytes": 183
+   },
+   {
+    "attempts": 1,
+    "call": "get_index_history(SENSEX,1,2026-12-29)",
+    "is_error": false,
+    "latency_ms": 297.0,
+    "mentions_nifty": false,
+    "mentions_sensex": true,
+    "ok": true,
+    "response_bytes": 230
+   },
+   {
+    "attempts": 1,
+    "call": "get_index_history(NIFTY 50,1,2026-12-29)",
+    "is_error": false,
+    "latency_ms": 281.0,
+    "mentions_nifty": true,
+    "mentions_sensex": false,
+    "ok": true,
+    "response_bytes": 5663
+   },
+   {
+    "attempts": 1,
+    "call": "get_index_snapshot(filter=SENSEX)",
+    "is_error": false,
+    "latency_ms": 234.0,
+    "mentions_nifty": false,
+    "mentions_sensex": false,
+    "ok": true,
+    "response_bytes": 169
+   }
+  ],
+  "schema": "quantengine.nse_providers/v1",
+  "sensex_decision": {
+   "option": "A+C: NSE context only (probe-only); SENSEX options unavailable",
+   "recorder_status": "BLOCKED_BY_PROVIDER_ACCESS for genuine SENSEX recording",
+   "sensex_daily_community": "NOT_TESTED (documented, not run)",
+   "sensex_index_official": "UNAVAILABLE (quote not found; name filter 0 results; history empty)",
+   "sensex_options_official": "UNAVAILABLE (no derivatives tools on either official endpoint)"
+  },
+  "source_report": "docs/research/nse_mcp_capability_report.json",
+  "terms_evidence": {
+   "classification": "EDUCATIONAL_AND_RESEARCH_ONLY_AS_STATED_BY_SERVER",
+   "next_state_requires": "TERMS_REVIEW_REQUIRED",
+   "owner_approval_record": null,
+   "source": "MCP server tool descriptions (SEBI Disclaimer field)"
+  }
+ },
+ "regimes": {
+  "BTCUSDT_1m_delta_recent14d.json": {
+   "bars": 20084,
+   "regimes": {
+    "RANGE": 970,
+    "RANGE+HIVOL": 66,
+    "TRANSITION": 655,
+    "TRANSITION+HIVOL": 137,
+    "TREND": 11789,
+    "TREND+HIVOL": 1929,
+    "UNKNOWN": 4117,
+    "UNKNOWN+HIVOL": 421
+   }
+  },
+  "BTCUSDT_1m_oos_topup.json": {
+   "bars": 30247,
+   "regimes": {
+    "RANGE": 1136,
+    "RANGE+HIVOL": 299,
+    "TRANSITION": 870,
+    "TRANSITION+HIVOL": 526,
+    "TREND": 18314,
+    "TREND+HIVOL": 6944,
+    "UNKNOWN": 1862,
+    "UNKNOWN+HIVOL": 296
+   }
+  },
+  "ETHUSDT_1m_delta_recent14d.json": {
+   "bars": 17395,
+   "regimes": {
+    "RANGE": 205,
+    "RANGE+HIVOL": 21,
+    "TRANSITION": 34,
+    "TRANSITION+HIVOL": 15,
+    "TREND": 7138,
+    "TREND+HIVOL": 1476,
+    "UNKNOWN": 6611,
+    "UNKNOWN+HIVOL": 1895
+   }
+  }
+ },
+ "scanner_invocation_first_nonempty_bar_600": {
+  "BOSEngine": 119,
+  "BreakerEngine": 0,
+  "CHoCHEngine": 124,
+  "DisplacementScanner": 0,
+  "FVGScanner": 0,
+  "LiquidityPoolEngine": 95,
+  "LiquidityTargetEngine": 95,
+  "MarketStructureEngine": 0,
+  "MitigationEngine": 0,
+  "OrderBlockScanner": 0,
+  "RegimeEngine": 0,
+  "StructureEngine": 95,
+  "SwingEngine": 6,
+  "TrendEngine": 0
+ },
+ "scheduler_job_timings": {
+  "completed_jobs": 43,
+  "max_seconds": 790.2,
+  "median_seconds": 400.5,
+  "min_seconds": 131.9
+ },
+ "schema": "research-coverage-inventory/v2",
+ "windows": [
+  {
+   "id": "G3-phase17-full",
+   "instrument": "BTCUSDT",
+   "overlap": "subset of oos_topup span",
+   "usage": "Group-3 override discovery; families E2E",
+   "window": [
+    1788601500,
+    1789289160
+   ]
+  },
+  {
+   "id": "G4-BTC-WA",
+   "instrument": "BTCUSDT",
+   "overlap": "adjacent after G3; disjoint bars",
+   "usage": "Group-4 replication WA",
+   "window": [
+    1789289160,
+    1789856880
+   ]
+  },
+  {
+   "id": "G4-BTC-WB",
+   "instrument": "BTCUSDT",
+   "overlap": "adjacent after WA",
+   "usage": "Group-4 replication WB",
+   "window": [
+    1789856880,
+    1790427420
+   ]
+  },
+  {
+   "id": "G4-ETH-WA",
+   "instrument": "ETHUSDT",
+   "overlap": "same timestamps as BTC-WA, different instrument",
+   "usage": "Group-4 replication WA (ETH delta-history span)",
+   "window": [
+    1789289160,
+    1789856880
+   ]
+  },
+  {
+   "id": "G4-ETH-WB",
+   "instrument": "ETHUSDT",
+   "overlap": "same timestamps as BTC-WB, different instrument",
+   "usage": "Group-4 replication WB",
+   "window": [
+    1789856880,
+    1790427420
+   ]
+  },
+  {
+   "id": "G5-BTC-WA",
+   "instrument": "BTCUSDT",
+   "overlap": "disjoint from all prior windows",
+   "usage": "Group-5 untouched replication WA",
+   "window": [
+    1797334200,
+    1797939600
+   ]
+  },
+  {
+   "id": "G5-BTC-WB",
+   "instrument": "BTCUSDT",
+   "overlap": "adjacent after G5 WA",
+   "usage": "Group-5 untouched replication WB",
+   "window": [
+    1797939600,
+    1798543740
+   ]
+  },
+  {
+   "id": "G5-ETH-WA",
+   "instrument": "ETHUSDT",
+   "overlap": "disjoint chronological span from G4",
+   "usage": "Group-5 untouched replication WA (0 trades)",
+   "window": [
+    1797432480,
+    1798001040
+   ]
+  },
+  {
+   "id": "G5-ETH-WB",
+   "instrument": "ETHUSDT",
+   "overlap": "adjacent after G5 ETH-WA",
+   "usage": "Group-5 untouched replication WB (0 trades)",
+   "window": [
+    1798001040,
+    1798543740
+   ]
+  },
+  {
+   "id": "EP1-entry-precision",
+   "instrument": "BTCUSDT",
+   "overlap": "disjoint; ends exactly at G3 start (1788601500)",
+   "usage": "Entry-precision preregistered experiment V1 (long-only rejected, NOT QUALIFIED); formerly NEW_UNTOUCHED, now consumed",
+   "window": [
+    1787391900,
+    1788601500
+   ]
+  }
+ ]
+}

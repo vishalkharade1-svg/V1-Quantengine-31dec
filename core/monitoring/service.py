@@ -12,7 +12,8 @@ config and wires it around an already-built engine + lifecycle:
 
     build_engine()     -- existing paper_main.build_paper_engine
     EngineLifecycle    -- the control seam (core/runtime/lifecycle)
-    ControlApiServer   -- the HTTP read surface (core/monitoring)
+    ControlApiServer   -- existing separately gated control surface
+    PaperMonitoringServer -- optional dedicated GET-only workstation
 
 start_api(engine, lifecycle) builds and starts the server ONLY
 when CONTROL_API_ENABLED is true; otherwise returns None (the
@@ -47,6 +48,22 @@ class ControlApiConfigError(RuntimeError):
 
 # guards against starting more than one API server per process
 _active_server = None
+_active_readonly_server = None
+_active_application_server = None
+_local_stop_event = None
+
+
+def register_local_stop_event(event):
+    """Connect the local runner's nonce-validated stop event to PAPER lifecycle.
+
+    The watcher only sets this event. The service's owning thread then calls
+    ``EngineLifecycle.stop()``, ensuring runtime and HTTP cleanup run through
+    the normal shutdown path without relying on cross-thread main interrupts.
+    """
+    global _local_stop_event
+    if event is not None and not callable(getattr(event, "wait", None)):
+        raise TypeError("local stop event must provide wait(timeout=...)")
+    _local_stop_event = event
 
 
 def enabled():
@@ -148,13 +165,12 @@ def start_paper_service(
     """Drive the engine through an authoritative EngineLifecycle and
     start the gated monitoring API around that SAME engine.
 
-    Returns (lifecycle, server_or_None). The lifecycle's control
-    thread owns the poll loop; the server (when enabled) is bound to
-    localhost with bearer-token protection and only exposes the
-    PAPER-only control verbs. The remote gateway (Phase 9P-k; when
-    REMOTE_GATEWAY_ENABLED) is also started and tracked module-wide
-    so block_until_stopped() cleans it up. Call block_until_stopped()
-    to run and clean up.
+    Returns (lifecycle, control_server_or_None). The lifecycle's
+    control thread owns the poll loop. The existing Control API remains
+    separately gated; the optional workstation is a distinct loopback,
+    bearer-authenticated GET-only server. The remote gateway retains its
+    existing independent configuration gate. block_until_stopped() stops
+    each enabled surface.
     """
     from core.runtime.lifecycle import EngineLifecycle
 
@@ -174,6 +190,8 @@ def start_paper_service(
     )
 
     server = start_api(engine, lifecycle, extra_routes=extra_routes)
+    readonly_server = None
+    application_server = None
 
     # Phase 9P-k: the secure remote/mobile gateway is started only
     # when operator-enabled (REMOTE_GATEWAY_ENABLED). start_remote_gateway
@@ -183,8 +201,32 @@ def start_paper_service(
     from core.remote.service import start_remote_gateway
 
     try:
+        from core.monitoring.paper_workstation import start_from_settings
+        readonly_server = start_from_settings(engine, lifecycle)
+        global _active_readonly_server
+        _active_readonly_server = readonly_server
+        from config.settings import settings
+        monitor_port = int(
+            getattr(readonly_server, "port", None)
+            or getattr(settings, "PAPER_MONITORING_PORT", 8788)
+        )
+        from core.monitoring.workstation_application_api import start_from_settings as start_application_api
+        application_server = start_application_api(
+            engine, lifecycle,
+            ui_origin="http://127.0.0.1:%d" % monitor_port,
+        )
+        global _active_application_server
+        _active_application_server = application_server
         start_remote_gateway()
     except Exception as exc:
+        if readonly_server is not None:
+            from core.monitoring.paper_workstation import stop as stop_readonly
+            stop_readonly(readonly_server)
+            _active_readonly_server = None
+        if application_server is not None:
+            from core.monitoring.workstation_application_api import stop as stop_application_api
+            stop_application_api(application_server)
+            _active_application_server = None
         stop_api(server)
         raise
 
@@ -213,13 +255,26 @@ def block_until_stopped(lifecycle, server):
 
     try:
 
-        lifecycle.wait()
+        # The local runner's watcher sets a nonce-authenticated stop event.
+        # The service's owning thread must invoke lifecycle.stop() so engine
+        # and HTTP cleanup run in their normal order. Bounded lifecycle waits
+        # also keep API-driven transitions observable without a busy loop.
+        from core.runtime.lifecycle import STATE_RUNNING, STATE_STARTING
+
+        while lifecycle.state in (STATE_RUNNING, STATE_STARTING):
+            local_stop_event = _local_stop_event
+            if local_stop_event is not None and local_stop_event.wait(timeout=0.25):
+                lifecycle.stop()
+                break
+            lifecycle.wait(timeout=0.25)
 
     except KeyboardInterrupt:
 
         pass
 
     finally:
+
+        global _active_readonly_server
 
         try:
 
@@ -230,6 +285,17 @@ def block_until_stopped(lifecycle, server):
             pass
 
         stop_api(server)
+
+        if _active_readonly_server is not None:
+            from core.monitoring.paper_workstation import stop as stop_readonly
+            stop_readonly(_active_readonly_server)
+            _active_readonly_server = None
+
+        global _active_application_server
+        if _active_application_server is not None:
+            from core.monitoring.workstation_application_api import stop as stop_application_api
+            stop_application_api(_active_application_server)
+            _active_application_server = None
 
         from core.remote.service import stop_active_remote_gateway
 

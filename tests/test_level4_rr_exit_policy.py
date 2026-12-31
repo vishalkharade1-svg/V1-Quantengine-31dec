@@ -2,46 +2,25 @@ import unittest
 
 
 class TestLevel4RRPolicy(unittest.TestCase):
-    def test_fixed_target_one_to_one_is_allowed(self):
+    def test_active_policy_accepts_selected_two_to_one_without_six_floor(self):
         from core.backtesting.accounting import risk_reward_allowed
-        self.assertTrue(risk_reward_allowed(1.0))
+        from core.risk.trading_policy import TradingPolicy
+        self.assertTrue(risk_reward_allowed(2.0, policy=TradingPolicy(rr_denominator=1)))
 
-    def test_fixed_target_twenty_is_allowed(self):
+    def test_active_policy_accepts_selected_six_to_one(self):
         from core.backtesting.accounting import risk_reward_allowed
-        self.assertTrue(risk_reward_allowed(20.0))
+        from core.risk.trading_policy import TradingPolicy
+        self.assertTrue(risk_reward_allowed(6.0, policy=TradingPolicy(rr_denominator=3)))
 
-    def test_fixed_target_policy_is_runtime_1_to_20(self):
-        from types import SimpleNamespace
-        from core.setup.decision_engine import DecisionEngine
-        from core.pipeline.pipeline_context import PipelineContext
-        from core.market_state import MarketState
-        from core.regime.regime_state import RegimeState
-        from core.trend.trend_state import TrendState
-        from core.setup.setup_candidate import SetupCandidate
-
-        def decide(target):
-            c = SetupCandidate(direction="BULLISH", entry=100.0,
-                               stop_loss=90.0, take_profit=target,
-                               risk_reward=(target - 100.0) / 10.0,
-                               confidence=90.0, score=90.0,
-                               trend=SimpleNamespace(direction="BULLISH"),
-                               regime=SimpleNamespace(score=90.0))
-            ctx = PipelineContext(); ctx.market = MarketState(symbol="TEST", timeframe="1m")
-            ctx.trade_setups = [c]
-            DecisionEngine().analyze(ctx)
-            return ctx.decision.all()
-
-        self.assertEqual(len(decide(110.0)), 1)
-        self.assertEqual(len(decide(300.0)), 1)
-        self.assertEqual(len(decide(301.0)), 0)
-
-    def test_fixed_target_above_twenty_is_rejected(self):
+    def test_active_policy_default_is_forty_to_one(self):
         from core.backtesting.accounting import risk_reward_allowed
-        self.assertFalse(risk_reward_allowed(20.000001))
+        from core.risk.trading_policy import TradingPolicy
+        self.assertTrue(risk_reward_allowed(40.0, policy=TradingPolicy()))
 
-    def test_fixed_target_below_one_is_rejected(self):
+    def test_wrong_selected_target_is_rejected(self):
         from core.backtesting.accounting import risk_reward_allowed
-        self.assertFalse(risk_reward_allowed(0.999999))
+        from core.risk.trading_policy import TradingPolicy
+        self.assertFalse(risk_reward_allowed(5.999999, policy=TradingPolicy(rr_denominator=3)))
 
     def test_trailing_mode_is_not_admitted_by_fixed_rr_gate(self):
         from core.backtesting.accounting import risk_reward_allowed
@@ -49,24 +28,28 @@ class TestLevel4RRPolicy(unittest.TestCase):
 
     def test_post_cost_max_boundary(self):
         from core.risk.costs import post_cost_rr
+        from core.risk.trading_policy import TradingPolicy
+        selected = TradingPolicy(rr_denominator=10)
         self.assertTrue(post_cost_rr(
             direction="BULLISH", entry=100.0, stop=90.0, target=300.0,
-            quantity=1.0, commission=0.0, slippage=0.0
+            quantity=1.0, commission=0.0, slippage=0.0, policy=selected,
         ).allowed)
         self.assertFalse(post_cost_rr(
             direction="BULLISH", entry=100.0, stop=90.0, target=301.0,
-            quantity=1.0, commission=0.0, slippage=0.0
+            quantity=1.0, commission=0.0, slippage=0.0, policy=selected,
         ).allowed)
 
     def test_post_cost_trailing_requires_initial_stop_survival(self):
         from core.risk.costs import post_cost_trailing
+        from core.risk.trading_policy import TradingPolicy
+        selected = TradingPolicy(rr_denominator=3)
         ok = post_cost_trailing(direction="BULLISH", entry=100.0, stop=95.0,
-                                target=150.0, quantity=1.0, commission=2.0,
-                                slippage=0.0, symbol="TEST")
+                                target=130.0, quantity=1.0, commission=0.0,
+                                slippage=0.0, symbol="TEST", policy=selected)
         self.assertTrue(ok.allowed)
-        still_valid = post_cost_trailing(direction="BULLISH", entry=100.0, stop=99.0,
-                                         target=150.0, quantity=1.0, commission=40.0,
-                                         slippage=0.0, symbol="TEST")
+        still_valid = post_cost_trailing(direction="BULLISH", entry=100.0, stop=90.0,
+                                         target=160.0, quantity=100.0, commission=0.0,
+                                         slippage=0.0, symbol="TEST", policy=selected)
         self.assertTrue(still_valid.allowed)
         self.assertGreater(still_valid.risk, ok.risk)
 
@@ -79,21 +62,25 @@ class TestLevel4RRPolicy(unittest.TestCase):
 
     def test_costed_trailing_plan_must_keep_post_cost_target_rr(self):
         from core.risk.costs import post_cost_trailing
-        # Gross plan is exactly 1R, but costs erode it below the active 1R
-        # floor. A trailing exit must not bypass planned-target qualification.
+        from core.risk.trading_policy import TradingPolicy
+        selected = TradingPolicy(rr_denominator=3)
+        # A trailing exit cannot bypass the selected target qualification.
+        # A trailing exit must not bypass planned-target qualification.
         verdict = post_cost_trailing(
             direction="BULLISH", entry=100.0, stop=90.0, target=110.0,
             quantity=1.0, commission=2.0, slippage=0.0, symbol="TEST",
+            policy=selected,
         )
         self.assertFalse(verdict.allowed)
         self.assertIn("trailing plan qualification failed", verdict.reason)
         # A viable costed plan reports planned-target R:R, not a fabricated 0R.
         accepted = post_cost_trailing(
-            direction="BULLISH", entry=100.0, stop=90.0, target=170.0,
-            quantity=2.0, commission=2.0, slippage=0.0, symbol="TEST",
+            direction="BULLISH", entry=100.0, stop=90.0, target=240.0,
+            quantity=2.0, commission=0.0, slippage=0.0, symbol="TEST",
+            policy=TradingPolicy(rr_denominator=7),
         )
         self.assertTrue(accepted.allowed)
-        self.assertGreater(accepted.rr, 1.0)
+        self.assertEqual(accepted.rr, 14.0)
         self.assertIn("realized trailing R is not guaranteed", accepted.reason)
 
     def test_trailing_geometry_allows_no_target_but_requires_stop(self):

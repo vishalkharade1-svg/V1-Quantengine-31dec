@@ -1,0 +1,20 @@
+{
+  "schema": "quantengine.strategy-identity-current-observation.v1",
+  "observed_source_commit": "501014b59ce2d325846eb751ea2d407a42f5a49f",
+  "worktree_state": "DIRTY_WORKTREE",
+  "historical_phase14_pinned_hash": "c52e648ca24fb03b9ba818ebb766e32b035b48df201d5a2a1b254d04f7f3d5a6",
+  "phase22_registered_baseline": {
+    "strategy_core": "26c2bead8c4599b78c64281a3d2860e194f16603c950840df199c953fcfc9666",
+    "runtime_infrastructure": "997a21f21045551ed25e29d2289157d257b16b5f3b99bbf04e95c7f257b96294",
+    "composite_legacy_9_files": "05986916c990dbda8329b7fa8230ced878f951c68ed87e071b6afd3b8475afda"
+  },
+  "observed_current_worktree": {
+    "strategy_core": "51c89d36bd3650b03060a38827b4bac9dbb227d9c993c197cf2851614bc1ce1a",
+    "runtime_infrastructure": "e8d08eef9e89e030376d09fd90393c9383d67510362e25d57f55091c82735471",
+    "composite_legacy_9_files": "b2850fe1903c66f78dd26e61c3fdb838f3361f63be488d4fd3b19d26abf5425a"
+  },
+  "status": "BLOCKED_UNREGISTERED_CURRENT_IDENTITY_DRIFT",
+  "approved_for_research": false,
+  "historical_phase206_report_modified": false,
+  "note": "Current worktree fingerprints are an unregistered observation only. They do not replace historical pins or authorize research, strategy use, or release. Re-registration and validation remain required."
+}

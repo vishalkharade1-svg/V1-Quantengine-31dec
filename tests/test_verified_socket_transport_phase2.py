@@ -5,13 +5,16 @@ No test here opens a network connection or claims Global verification.
 """
 
 import json
+import queue
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 from data.delta.verified_socket_transport import (
     GLOBAL_PUBLIC_SOCKET,
     GlobalEvidenceMissing,
+    VerifiedSocketPump,
     VerifiedSocketTransport,
 )
 
@@ -29,6 +32,34 @@ class FakeSocket:
 
     def close(self):
         self.closed = True
+
+
+class _PumpSocket:
+    """Queue-backed sync socket fake for pump tests."""
+
+    def __init__(self):
+        self.sent = []
+        self._queue = queue.Queue()
+        self.closed = False
+
+    def send(self, payload):
+        self.sent.append(payload)
+
+    def recv(self):
+        item = self._queue.get(timeout=5)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    def close(self):
+        self.closed = True
+        self._queue.put(ConnectionError("socket closed"))
+
+    def push(self, frame):
+        self._queue.put(json.dumps(frame))
+
+    def push_error(self, exc):
+        self._queue.put(exc)
 
 
 def _synthetic_verified_bundle():
@@ -196,6 +227,124 @@ class TestVerifiedSocketTransport(unittest.TestCase):
                 receipt_timestamp=T + 120_000_002)
             self.assertFalse(dropped["delivered"])
             self.assertEqual(len(delivered), 1)
+        finally:
+            Path(path).unlink(missing_ok=True)
+
+
+class TestVerifiedSocketPump(unittest.TestCase):
+    def test_pump_delivers_closed_candle_after_rollover(self):
+        path = _write_bundle(_synthetic_verified_bundle())
+        try:
+            delivered = []
+            sockets = []
+
+            def factory(endpoint):
+                sock = _PumpSocket()
+                sockets.append(sock)
+                return sock
+
+            pump = VerifiedSocketPump(
+                ["BTCUSDT"], evidence_bundle=path, socket_factory=factory,
+                sleeper=lambda seconds: None, jitter=lambda: 0.0)
+            pump.subscribe("BTCUSDT", delivered.append, lambda: None)
+            sock = sockets[0]
+            sock.push(_candle(T, T + 1_000_000))
+            sock.push(_candle(T, T + 2_000_000))
+            sock.push(_candle(T + 60_000_000, T + 60_000_001))
+            deadline = time.time() + 5
+            while time.time() < deadline and not delivered:
+                time.sleep(0.02)
+            self.assertEqual(len(delivered), 1)
+            self.assertTrue(delivered[0].closed)
+            pump.close()
+        finally:
+            Path(path).unlink(missing_ok=True)
+
+    def test_pump_subscribe_refuses_without_evidence(self):
+        pump = VerifiedSocketPump(
+            ["BTCUSDT"], evidence_bundle="/nonexistent/global-bundle.json",
+            socket_factory=lambda endpoint: _PumpSocket(),
+            sleeper=lambda seconds: None, jitter=lambda: 0.0)
+        with self.assertRaises(GlobalEvidenceMissing):
+            pump.subscribe("BTCUSDT", lambda candle: None, lambda: None)
+        self.assertIsNone(pump._thread)
+        pump.close()
+
+    def test_pump_survives_failed_reconnect_attempt(self):
+        path = _write_bundle(_synthetic_verified_bundle())
+        try:
+            delivered = []
+            sockets = []
+            failures = {"count": 0}
+
+            def factory(endpoint):
+                # First reconnect attempt fails transiently; the next
+                # one succeeds.  The pump must retry, not give up.
+                if len(sockets) == 1 and failures["count"] == 0:
+                    failures["count"] += 1
+                    raise ConnectionRefusedError("venue unreachable")
+                sock = _PumpSocket()
+                sockets.append(sock)
+                return sock
+
+            pump = VerifiedSocketPump(
+                ["BTCUSDT"], evidence_bundle=path, socket_factory=factory,
+                sleeper=lambda seconds: None, jitter=lambda: 0.0)
+            pump.subscribe("BTCUSDT", delivered.append, lambda: None)
+            first = sockets[0]
+            first.push(_candle(T, T + 1_000_000))
+            first.push_error(ConnectionError("boom"))
+            deadline = time.time() + 5
+            while time.time() < deadline and len(sockets) < 2:
+                time.sleep(0.02)
+            self.assertEqual(len(sockets), 2)
+            self.assertEqual(delivered, [])
+            recovered = sockets[1]
+            recovered.push(_candle(T + 60_000_000, T + 60_000_001))
+            recovered.push(_candle(T + 120_000_000, T + 120_000_001))
+            deadline = time.time() + 5
+            while time.time() < deadline and not delivered:
+                time.sleep(0.02)
+            self.assertEqual(len(delivered), 1)
+            self.assertTrue(delivered[0].closed)
+            stats = pump.stats()["pump"]
+            self.assertGreaterEqual(stats.get("reconnect_failures", 0), 1)
+            self.assertGreaterEqual(stats.get("reconnects", 0), 1)
+            pump.close()
+        finally:
+            Path(path).unlink(missing_ok=True)
+
+    def test_pump_reconnects_after_socket_failure(self):
+        path = _write_bundle(_synthetic_verified_bundle())
+        try:
+            delivered = []
+            sockets = []
+
+            def factory(endpoint):
+                sock = _PumpSocket()
+                sockets.append(sock)
+                return sock
+
+            pump = VerifiedSocketPump(
+                ["BTCUSDT"], evidence_bundle=path, socket_factory=factory,
+                sleeper=lambda seconds: None, jitter=lambda: 0.0)
+            pump.subscribe("BTCUSDT", delivered.append, lambda: None)
+            first = sockets[0]
+            first.push(_candle(T, T + 1_000_000))
+            first.push_error(ConnectionError("boom"))
+            deadline = time.time() + 5
+            while time.time() < deadline and len(sockets) < 2:
+                time.sleep(0.02)
+            self.assertEqual(len(sockets), 2)
+            sockets[1].push(_candle(T + 60_000_000, T + 60_000_001))
+            sockets[1].push(_candle(T + 120_000_000, T + 120_000_001))
+            deadline = time.time() + 5
+            while time.time() < deadline and not delivered:
+                time.sleep(0.02)
+            self.assertEqual(len(delivered), 1)
+            self.assertTrue(delivered[0].closed)
+            self.assertGreaterEqual(pump.stats()["pump"].get("reconnects", 0), 1)
+            pump.close()
         finally:
             Path(path).unlink(missing_ok=True)
 

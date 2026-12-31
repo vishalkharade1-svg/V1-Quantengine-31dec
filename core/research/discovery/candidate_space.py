@@ -21,6 +21,8 @@ with the exact supported vocabulary named.
 ====================================================
 """
 
+import math
+
 from core.research.lab.experiment_config import ExperimentConfig
 from core.research.counterfactual.counterfactual_config import (
     SUPPORTED_ENTRY_MODELS,
@@ -47,6 +49,10 @@ _NUMERIC_AXES = frozenset((
     "custom_stop_ratio",
     "custom_target_ratio",
     "rr",
+    "volume_filter_min_ratio",
+    "commission_bps_per_side", "slippage_bps_per_side", "spread_bps_full",
+    "sma_filter_min_distance_atr",
+    "mean_reversion_z_threshold",
 ))
 
 _KNOWN_UNSUPPORTED = frozenset(KNOWN_UNSUPPORTED_ENTRY_MODELS)
@@ -62,6 +68,22 @@ def vocabulary():
             KNOWN_UNSUPPORTED_ENTRY_MODELS
         ),
         "never_invented_axes": True,
+    }
+
+
+def campaign_vocabulary():
+    """Expose only campaign axes with implemented replay semantics."""
+    return {
+        "supported_axes": sorted(_CAMPAIGN_EXECUTED_AXES),
+        "schema_axes_without_campaign_semantics": sorted(
+            set(SUPPORTED_AXES) - _CAMPAIGN_EXECUTED_AXES
+        ),
+        "entry_models_supported": list(SUPPORTED_ENTRY_MODELS),
+        "stop_modes_supported": ["EXISTING_STOP", "ATR", "CUSTOM"],
+        "target_modes_supported": [
+            "EXISTING_TARGET", "FIXED_RR", "ATR", "CUSTOM"
+        ],
+        "fail_closed_for_unsupported_axes": True,
     }
 
 
@@ -87,11 +109,60 @@ def _require_iterable(axis, values):
 
 def _require_number(axis, value):
     if value is None:
-        return
+        raise ValueError(f"axis {axis!r} requires a numeric value")
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(
             f"axis {axis!r} expects numeric values, got {value!r}"
         )
+    try:
+        finite = math.isfinite(float(value))
+    except (OverflowError, ValueError):
+        finite = False
+    if not finite:
+        raise ValueError(f"axis {axis!r} requires finite numeric values")
+
+
+_CAMPAIGN_EXECUTED_AXES = frozenset((
+    "entry_model", "entry_offset", "entry_offset_atr",
+    "confirmation_distance", "breakout_buffer", "retest_tolerance",
+    "expiry", "stop_mode", "target_mode", "custom_stop_ratio",
+    "custom_target_ratio", "rr", "atr_period",
+    "volume_filter_min_ratio", "volume_filter_lookback",
+    "volatility_regime_filter",
+    "regime_filter",
+    "commission_bps_per_side", "slippage_bps_per_side", "spread_bps_full",
+    "sma_filter_relation", "sma_filter_period", "sma_filter_min_distance_atr",
+    "mean_reversion_period", "mean_reversion_z_threshold",
+    "timeframe",
+))
+
+
+def validate_campaign_overrides(overrides):
+    """Validate axes implemented by the persisted 9C campaign runner.
+
+    The general 9B experiment schema contains legacy/extensible fields that
+    are not all consumed by the campaign replay. Campaigns fail closed for
+    those fields so distinct fingerprints cannot disguise identical runs.
+    """
+    validated = validate_overrides(overrides)
+    unsupported = sorted(set(validated) - _CAMPAIGN_EXECUTED_AXES)
+    if unsupported:
+        raise ValueError(
+            "campaign variation axis has no implemented 9C execution semantics: "
+            + ", ".join(unsupported)
+        )
+    for axis, values in validated.items():
+        if axis == "stop_mode":
+            invalid = sorted(set(values) - {"EXISTING_STOP", "ATR", "CUSTOM"})
+            if invalid:
+                raise ValueError("campaign stop mode has no implemented semantics: "
+                                 + ", ".join(invalid))
+        elif axis == "target_mode":
+            invalid = sorted(set(values) - {"EXISTING_TARGET", "FIXED_RR", "ATR", "CUSTOM"})
+            if invalid:
+                raise ValueError("campaign target mode has no implemented semantics: "
+                                 + ", ".join(invalid))
+    return validated
 
 
 def validate_overrides(overrides):
@@ -142,6 +213,10 @@ def validate_overrides(overrides):
                             else ""
                         )
                     )
+            elif axis == "timeframe":
+                from data.candle_builder import TIMEFRAME_SECONDS
+                if not isinstance(value, str) or value not in TIMEFRAME_SECONDS:
+                    raise ValueError("timeframe values must be supported candle intervals")
             elif axis == "stop_mode":
                 if value not in STOP_MODES:
                     raise ValueError(
@@ -170,6 +245,55 @@ def validate_overrides(overrides):
                     raise ValueError(
                         f"rr grid values must be > 0, got {value!r}"
                     )
+            elif axis == "atr_period":
+                if (isinstance(value, bool) or not isinstance(value, int)
+                        or not 1 <= value <= 500):
+                    raise ValueError(
+                        "atr_period grid values must be integers between 1 and 500"
+                    )
+            elif axis == "volume_filter_lookback":
+                if (isinstance(value, bool) or not isinstance(value, int)
+                        or not 2 <= value <= 500):
+                    raise ValueError(
+                        "volume_filter_lookback values must be integers between 2 and 500"
+                    )
+            elif axis == "volume_filter_min_ratio":
+                _require_number(axis, value)
+                if not 0 < value <= 1000:
+                    raise ValueError(
+                        "volume_filter_min_ratio values must be > 0 and <= 1000"
+                    )
+            elif axis == "volatility_regime_filter":
+                if value not in ("LOW", "NORMAL", "HIGH"):
+                    raise ValueError(
+                        "volatility_regime_filter values must be LOW, NORMAL, or HIGH"
+                    )
+            elif axis == "regime_filter":
+                from core.research.regime.detector import dimension_vocabulary
+                if not isinstance(value, dict) or set(value) != {"dimension", "label"}:
+                    raise ValueError("regime_filter values must contain exactly dimension and label")
+                allowed = dimension_vocabulary().get(value.get("dimension"))
+                if allowed is None or value.get("label") not in allowed:
+                    raise ValueError("regime_filter dimension/label is outside the detector vocabulary")
+            elif axis == "sma_filter_relation":
+                if value not in ("ABOVE", "BELOW"):
+                    raise ValueError("sma_filter_relation values must be ABOVE or BELOW")
+            elif axis == "sma_filter_period":
+                if (isinstance(value, bool) or not isinstance(value, int)
+                        or not 2 <= value <= 500):
+                    raise ValueError("sma_filter_period values must be integers between 2 and 500")
+            elif axis == "sma_filter_min_distance_atr":
+                _require_number(axis, value)
+                if not 0 <= value <= 20:
+                    raise ValueError("sma_filter_min_distance_atr values must be between 0 and 20")
+            elif axis == "mean_reversion_period":
+                if (isinstance(value, bool) or not isinstance(value, int)
+                        or not 2 <= value <= 500):
+                    raise ValueError("mean_reversion_period values must be integers between 2 and 500")
+            elif axis == "mean_reversion_z_threshold":
+                _require_number(axis, value)
+                if not 0.5 <= value <= 5:
+                    raise ValueError("mean_reversion_z_threshold values must be between 0.5 and 5")
             elif axis in _NUMERIC_AXES:
                 _require_number(axis, value)
             else:

@@ -179,8 +179,11 @@ class TestProvenance(unittest.TestCase):
         from core.research.acquisition.provenance import (
             ProvenanceManifest)
         for status in ("COMPLETE", "PARTIAL", "EMPTY", "BLOCKED"):
-            m = ProvenanceManifest(**manifest_kwargs(
-                acquisition_status=status))
+            overrides = {"acquisition_status": status}
+            if status == "EMPTY":
+                overrides.update(
+                    row_count=0, actual_start=None, actual_end=None)
+            m = ProvenanceManifest(**manifest_kwargs(**overrides))
             self.assertEqual(m.acquisition_status, status)
         with self.assertRaises(ValueError):
             ProvenanceManifest(**manifest_kwargs(

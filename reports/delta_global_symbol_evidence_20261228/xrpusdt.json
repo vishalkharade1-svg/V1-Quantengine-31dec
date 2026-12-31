@@ -1,0 +1,560 @@
+{
+  "schema": "quantengine.delta-public-capture.v1",
+  "endpoint": "wss://public-socket.delta.exchange",
+  "symbol": "XRPUSDT",
+  "started_unix": 1798203876.864916,
+  "timeout_seconds": 1800.0,
+  "max_frames": 100000,
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "include_control_frames": true,
+  "frames": [
+    {
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798203878302651900,
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "XRPUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "XRPUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "classification": "control_or_unrequested"
+    },
+    {
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798203900960154800,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798203840000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798203840001114,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798203959856429500,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798203900000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798203901156704,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798204019802917400,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798203960000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798203960001992,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798204079811215800,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204020000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204020001086,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798204139822520400,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204080000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204080001165,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798204199855247400,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204140000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204140001086,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 8,
+      "receipt_unix_ns": 1798204259809193900,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204200000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204200047310,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 9,
+      "receipt_unix_ns": 1798204319848634900,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204260000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204260001143,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 10,
+      "receipt_unix_ns": 1798204379815857500,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204320000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204320042705,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 11,
+      "receipt_unix_ns": 1798204439812140100,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204380000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204380001436,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 12,
+      "receipt_unix_ns": 1798204500511075500,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204440000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204440002678,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 13,
+      "receipt_unix_ns": 1798204559824249500,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204500000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204500696427,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 14,
+      "receipt_unix_ns": 1798204619816483100,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204560000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204560000988,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 15,
+      "receipt_unix_ns": 1798204679813575900,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204620000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204620001208,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 16,
+      "receipt_unix_ns": 1798204739825307400,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204680000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204680001309,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 17,
+      "receipt_unix_ns": 1798204800379018400,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204740000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204740002024,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 18,
+      "receipt_unix_ns": 1798204859861627300,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204800000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204800564380,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 19,
+      "receipt_unix_ns": 1798204919891649900,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204860000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204860046647,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 20,
+      "receipt_unix_ns": 1798204980067095100,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204920000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204920001394,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 21,
+      "receipt_unix_ns": 1798205039861757500,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798204980000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798204980001258,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 22,
+      "receipt_unix_ns": 1798205099818953400,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205040000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205040047929,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 23,
+      "receipt_unix_ns": 1798205159823931000,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205100000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205100001536,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 24,
+      "receipt_unix_ns": 1798205219823755600,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205160000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205160001157,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 25,
+      "receipt_unix_ns": 1798205279829237600,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205220000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205220001615,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 26,
+      "receipt_unix_ns": 1798205340081515500,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205280000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205280000989,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 27,
+      "receipt_unix_ns": 1798205400858220000,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205340000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205340001984,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 28,
+      "receipt_unix_ns": 1798205459835987200,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205400000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205400785555,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 29,
+      "receipt_unix_ns": 1798205519835362100,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205460000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205460001997,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 30,
+      "receipt_unix_ns": 1798205579884601600,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205520000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205520001342,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 31,
+      "receipt_unix_ns": 1798205639844758200,
+      "frame": {
+        "c": 0.797,
+        "cst": 1798205580000000,
+        "h": 0.797,
+        "l": 0.797,
+        "o": 0.797,
+        "res": "1m",
+        "sy": "XRPUSDT",
+        "ts": 1798205580053024,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    }
+  ],
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "control_frames": 1,
+  "malformed_frames": 0,
+  "capture_complete": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "content_identity": "63630980b71fb5e323e213410d1cd1c3a428b4d630c62c6293bd0a9e26467e1a"
+}

@@ -46,9 +46,16 @@ def evaluate_paper_quote(
         "stale market data": "MARKET_DATA_STALE",
         "market data timestamp is in the future": "MARKET_DATA_FUTURE_TIMESTAMP",
         "now must be timezone-aware": "EVALUATION_TIME_INVALID",
-        "age tolerances must be non-negative": "AGE_TOLERANCE_INVALID",
     }
-    codes = tuple(mapping.get(error, "MARKET_DATA_INVALID") for error in report.errors)
+    codes = tuple(
+        "AGE_TOLERANCE_INVALID"
+        if error.startswith((
+            "max_age_seconds must be finite and non-negative",
+            "future_tolerance_seconds must be finite and non-negative",
+        ))
+        else mapping.get(error, "MARKET_DATA_INVALID")
+        for error in report.errors
+    )
     if codes:
         return PaperDataGateDecision(False, codes, quote.symbol, quote.source)
     return PaperDataGateDecision(True, ("PAPER_DATA_ACCEPTED",), quote.symbol, quote.source)
@@ -80,7 +87,7 @@ def evaluate_paper_candle(
         NormalizedBar(
             symbol=symbol, timestamp=timestamp, source="paper-candle",
             open=candle.open, high=candle.high, low=candle.low,
-            close=candle.close, volume=getattr(candle, "volume", 0),
+            close=candle.close, volume=getattr(candle, "volume", None),
         )
         quote = NormalizedQuote(
             symbol=symbol, timestamp=timestamp, source="paper-candle", last=candle.close

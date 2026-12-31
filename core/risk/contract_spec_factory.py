@@ -43,10 +43,16 @@ def contract_spec_from_instrument(instrument: Instrument) -> ContractSpecAvailab
     metadata = instrument.metadata if isinstance(instrument.metadata, dict) else {}
     kind = metadata.get("verified_contract_kind")
     multiplier = metadata.get("verified_contract_multiplier")
+    verified_market_rule_fields = (
+        "verified_contract_tick_size",
+        "verified_contract_quantity_step",
+        "verified_contract_minimum_quantity",
+    )
     verified, reason = _verified_metadata(
         metadata,
-        ("verified_contract_kind", "verified_contract_multiplier"),
-        "contract kind and multiplier",
+        ("verified_contract_kind", "verified_contract_multiplier")
+        + verified_market_rule_fields,
+        "contract kind, multiplier, and market quantity/price rules",
     )
     if not verified or kind is None or multiplier is None:
         return ContractSpecAvailability(
@@ -57,12 +63,26 @@ def contract_spec_from_instrument(instrument: Instrument) -> ContractSpecAvailab
         spec = ContractSpec(
             ContractKind(str(kind).upper()),
             Decimal(str(multiplier)),
+            Decimal(str(metadata["verified_contract_tick_size"])),
+            Decimal(str(metadata["verified_contract_quantity_step"])),
+            Decimal(str(metadata["verified_contract_minimum_quantity"])),
+        )
+    except (ContractMathError, ValueError, ArithmeticError) as error:
+        return ContractSpecAvailability(None, "invalid verified contract metadata: " + str(error))
+    try:
+        normalized_rules = (
             Decimal(str(instrument.tick_size)),
             Decimal(str(instrument.quantity_step)),
             Decimal(str(instrument.minimum_quantity)),
         )
-    except (ContractMathError, ValueError, ArithmeticError) as error:
-        return ContractSpecAvailability(None, "invalid verified contract metadata: " + str(error))
+    except (ValueError, ArithmeticError) as error:
+        return ContractSpecAvailability(None, "invalid normalized instrument market rules: " + str(error))
+    verified_rules = (spec.tick_size, spec.quantity_step, spec.minimum_quantity)
+    if normalized_rules != verified_rules:
+        return ContractSpecAvailability(
+            None,
+            "verified contract market rules do not match normalized instrument rules",
+        )
     return ContractSpecAvailability(spec, "verified contract specification")
 
 

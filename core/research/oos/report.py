@@ -210,6 +210,25 @@ def build_report(hypotheses, partition, familywise, aggregate,
         "emission_guard": "is_production_ready always raises",
     }
 
+    report_metadata = dict(metadata or {})
+    if partition is not None:
+        boundary_review = partition_dict.pop("outcome_boundary_review", None)
+        # Keep the split's evaluability explicit without changing the
+        # historical report-id payload. Metadata is intentionally outside
+        # the existing content-derived identity contract.
+        report_metadata["outcome_boundary_review"] = boundary_review or {
+            "status": partition.outcome_independence,
+            "evidence_supplied": partition.outcome_boundary_evidence_supplied,
+            "confirmatory_independence": (
+                partition.outcome_independence == "CERTIFIED"
+            ),
+            "interpretation": (
+                "OUTCOME_BOUNDARIES_CERTIFIED"
+                if partition.outcome_independence == "CERTIFIED"
+                else "DIAGNOSTIC_ONLY_INDEPENDENCE_UNVERIFIED"
+            ),
+        }
+
     report = OosReport(
         report_id="PENDING",
         data=data,
@@ -218,7 +237,7 @@ def build_report(hypotheses, partition, familywise, aggregate,
         familywise=familywise,
         aggregate=aggregate,
         results=tuple(results),
-        metadata=dict(metadata or {}),
+        metadata=report_metadata,
     )
     report_id = short_id("M", report._snapshot)
     object.__setattr__(report, "report_id", report_id)

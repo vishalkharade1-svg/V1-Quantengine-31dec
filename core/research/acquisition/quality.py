@@ -17,14 +17,19 @@ reports PROVENANCE_UNKNOWN and removes nothing.
 
 from __future__ import annotations
 
+import math
+
 ROW_KEYS = ("close", "high", "low", "open", "time", "volume")
 
 
 def _as_float(value):
-    try:
-        return float(value)
-    except (TypeError, ValueError):
+    if isinstance(value, bool):
         return None
+    try:
+        result = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return result if math.isfinite(result) else None
 
 
 def audit_quality(rows, step=60, requested=None):
@@ -35,6 +40,14 @@ def audit_quality(rows, step=60, requested=None):
     requested: bars requested from the venue (None = unknown).
     """
     rows = list(rows)
+    if isinstance(step, bool):
+        raise ValueError("step must be finite and positive")
+    try:
+        step = float(step)
+    except (TypeError, ValueError, OverflowError):
+        raise ValueError("step must be finite and positive") from None
+    if not math.isfinite(step) or step <= 0:
+        raise ValueError("step must be finite and positive")
     received = len(rows)
     malformed = 0
     clean = []
@@ -50,19 +63,28 @@ def audit_quality(rows, step=60, requested=None):
             malformed += 1
             continue
         clean.append(row)
-    stamps = sorted(r["time"] for r in clean)
+    input_stamps = [r["time"] for r in clean]
+    stamps = sorted(input_stamps)
     duplicates = len(stamps) - len(set(stamps))
-    monotonic = all(b > a for a, b in zip(stamps, stamps[1:]))
+    monotonic = all(b > a for a, b in zip(input_stamps, input_stamps[1:]))
     missing_intervals = 0
+    irregular_intervals = 0
     gaps = []
     for a, b in zip(stamps, stamps[1:]):
-        skipped = round((b - a) / step) - 1
+        interval_count = (b - a) / step
+        nearest_count = round(interval_count)
+        if not math.isclose(interval_count, nearest_count, rel_tol=0.0,
+                            abs_tol=1e-9):
+            irregular_intervals += 1
+            continue
+        skipped = nearest_count - 1
         if skipped > 0:
             missing_intervals += skipped
             gaps.append({"gap_start": a, "gap_end": b,
                          "missing_bars": skipped})
     ohlc_violations = 0
     nonpositive_prices = 0
+    invalid_volume = 0
     flat_bars = 0
     zero_volume_bars = 0
     for row in clean:
@@ -73,6 +95,10 @@ def audit_quality(rows, step=60, requested=None):
         v = _as_float(row["volume"])
         if None in (o, h, l, c, v):
             malformed += 1
+            continue
+        if v < 0:
+            malformed += 1
+            invalid_volume += 1
             continue
         if h < l or h < o or h < c or l > o or l > c:
             ohlc_violations += 1
@@ -87,7 +113,7 @@ def audit_quality(rows, step=60, requested=None):
         span_bars = round((end - start) / step) + 1
     else:
         start, end, span_bars = None, None, 0
-    coverage_pct = (received / span_bars) if span_bars else 0.0
+    coverage_pct = min(len(set(stamps)) / span_bars, 1.0) if span_bars else 0.0
     return {
         "coverage": {
             "requested": requested,
@@ -102,9 +128,11 @@ def audit_quality(rows, step=60, requested=None):
         "integrity": {
             "duplicates": duplicates,
             "missing_intervals": missing_intervals,
+            "irregular_intervals": irregular_intervals,
             "monotonic": monotonic,
             "ohlc_violations": ohlc_violations,
             "nonpositive_prices": nonpositive_prices,
+            "invalid_volume": invalid_volume,
             "malformed_rows": malformed,
         },
         "activity": {

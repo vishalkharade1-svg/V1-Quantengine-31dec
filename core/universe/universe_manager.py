@@ -59,6 +59,7 @@ class UniverseManager:
         history_provider=None,
         evaluator=None,
         clock=None,
+        discovery_listener=None,
     ):
         # NOTE: `registry if registry is not None` -- an EMPTY
         # InstrumentRegistry is falsy (it defines __len__), so
@@ -74,6 +75,10 @@ class UniverseManager:
             min_history_bars=self.policy.min_history_bars,
         )
         self._clock = clock or time.time
+        # Optional autonomous-research hook: callable(instruments) invoked
+        # after catalog refresh with the currently discoverable cut.
+        # Receivers must be idempotent; failures never break discovery.
+        self.discovery_listener = discovery_listener
 
     # =====================================================
     # Eligibility cascade
@@ -156,11 +161,17 @@ class UniverseManager:
         from data.delta.product_discovery import (
             refresh_instrument_registry,
         )
-        return refresh_instrument_registry(
+        result = refresh_instrument_registry(
             self.registry,
             client=client,
             normalizer=normalizer,
         )
+        if callable(self.discovery_listener):
+            try:
+                self.discovery_listener(list(self.registry.discoverable()))
+            except Exception:
+                pass
+        return result
 
     # =====================================================
     # Convenience queries

@@ -16,6 +16,7 @@ timestamp > discovery_boundary (strict, no equality).
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 
 PERIOD_STATUSES = (
     "UNAVAILABLE",
@@ -40,19 +41,34 @@ def validate_freshness(rows_asc, discovery_boundary):
     rows_asc: sequence of {time,...} in ascending order.
     Returns dict with min/max/count/ordered/unique/violations.
     """
-    stamps = [r["time"] for r in rows_asc]
+    if isinstance(discovery_boundary, bool) or not isinstance(discovery_boundary, int):
+        raise ValueError("discovery_boundary must be an integer timestamp")
+    stamps = []
+    malformed_rows = 0
+    for row in rows_asc:
+        if not isinstance(row, Mapping):
+            malformed_rows += 1
+            continue
+        stamp = row.get("time")
+        if not isinstance(stamp, int) or isinstance(stamp, bool):
+            malformed_rows += 1
+            continue
+        stamps.append(stamp)
     ordered = all(b > a for a, b in zip(stamps, stamps[1:]))
     unique = len(set(stamps)) == len(stamps)
-    below = [t for t in stamps if t <= int(discovery_boundary)]
+    below = [t for t in stamps if t <= discovery_boundary]
+    strictly_after = len(below) == 0 and len(stamps) > 0
     return {
         "count": len(stamps),
+        "malformed_rows": malformed_rows,
         "min": min(stamps) if stamps else None,
         "max": max(stamps) if stamps else None,
         "ordered": bool(ordered),
         "unique": bool(unique),
-        "boundary": int(discovery_boundary),
+        "boundary": discovery_boundary,
         "violations": len(below),
-        "strictly_after": len(below) == 0 and len(stamps) > 0,
+        "strictly_after": strictly_after,
+        "valid": bool(strictly_after and ordered and unique and malformed_rows == 0),
     }
 
 
@@ -65,11 +81,23 @@ def split_bars(rows_asc, n_periods=6, prefix="OOS"):
     """
     rows = list(rows_asc)
     total = len(rows)
-    n = int(n_periods)
+    if isinstance(n_periods, bool) or not isinstance(n_periods, int):
+        raise ValueError("n_periods must be a positive integer")
+    n = n_periods
     if n <= 0:
         raise ValueError("n_periods must be positive")
     if total <= 0:
         raise ValueError("rows must be non-empty")
+    stamps = []
+    for row in rows:
+        if not isinstance(row, Mapping):
+            raise ValueError("rows must contain mappings with integer timestamps")
+        stamp = row.get("time")
+        if not isinstance(stamp, int) or isinstance(stamp, bool):
+            raise ValueError("rows must contain mappings with integer timestamps")
+        stamps.append(stamp)
+    if any(b <= a for a, b in zip(stamps, stamps[1:])):
+        raise ValueError("rows must be strictly ascending with unique timestamps")
     base = total // n
     periods = []
     for i in range(n):

@@ -30,7 +30,7 @@ from statistics import median
 
 from core.research.lab.metrics import metrics as _lab_metrics
 
-_SETTLED = ("WIN", "LOSS")
+_SETTLED = ("WIN", "LOSS", "BREAK_EVEN")
 
 
 def _avg(values):

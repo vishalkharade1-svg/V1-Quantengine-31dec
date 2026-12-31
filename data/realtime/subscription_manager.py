@@ -84,7 +84,7 @@ class MultiSymbolSubscriptionManager:
         clock=None,
         policy=None,
         candles_callback=None,
-        max_stale_seconds=30.0,
+        max_stale_seconds=None,
         max_dedupe=256,
 
     ):
@@ -93,7 +93,8 @@ class MultiSymbolSubscriptionManager:
         self.clock = clock or time.time
         self.policy = policy or ReconnectPolicy()
         self.candles_callback = candles_callback
-        self.max_stale_seconds = max_stale_seconds
+        self._default_stale_threshold = max_stale_seconds is None
+        self.max_stale_seconds = 30.0 if max_stale_seconds is None else max_stale_seconds
         self.max_dedupe = max_dedupe
 
         self._transport = None
@@ -217,6 +218,7 @@ class MultiSymbolSubscriptionManager:
     def _add_worker(self, symbol, instrument):
 
         transport = self._ensure_transport()
+        expected_idle = getattr(transport, "expected_delivery_idle_seconds", 0)
 
         worker = SubscriptionWorker(
 
@@ -224,7 +226,8 @@ class MultiSymbolSubscriptionManager:
             transport=transport,
             clock=self.clock,
             policy=self.policy,
-            max_stale_seconds=self.max_stale_seconds,
+            max_stale_seconds=(max(self.max_stale_seconds, expected_idle)
+                               if self._default_stale_threshold else self.max_stale_seconds),
             max_dedupe=self.max_dedupe,
             on_closed_candle=self.candles_callback,
 

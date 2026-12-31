@@ -1,0 +1,76 @@
+{
+  "endpoint": "wss://public-socket.delta.exchange",
+  "started_utc": "2026-12-25T11:42:59.223421+00:00",
+  "requested_seconds": 1800,
+  "elapsed_seconds": 615.22,
+  "subscription_echo_observed": true,
+  "frame_types": {
+    "subscriptions": 1,
+    "candlestick_1m": 75,
+    "trades": 16
+  },
+  "error_type": "ConnectionClosedError",
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "candle_frames": 25,
+      "unique_starts": 10,
+      "first_start": 1798198980,
+      "last_start": 1798199520,
+      "last_received_at": 1798199579,
+      "consecutive_rollovers": 9,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "candle_frames": 10,
+      "unique_starts": 10,
+      "first_start": 1798198980,
+      "last_start": 1798199520,
+      "last_received_at": 1798199579,
+      "consecutive_rollovers": 9,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "ETHUSDT",
+      "candle_frames": 10,
+      "unique_starts": 10,
+      "first_start": 1798198980,
+      "last_start": 1798199520,
+      "last_received_at": 1798199579,
+      "consecutive_rollovers": 9,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "candle_frames": 10,
+      "unique_starts": 10,
+      "first_start": 1798198980,
+      "last_start": 1798199520,
+      "last_received_at": 1798199579,
+      "consecutive_rollovers": 9,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "SOLUSDT",
+      "candle_frames": 10,
+      "unique_starts": 10,
+      "first_start": 1798198980,
+      "last_start": 1798199520,
+      "last_received_at": 1798199579,
+      "consecutive_rollovers": 9,
+      "nonminute_steps": 0
+    },
+    {
+      "symbol": "XRPUSDT",
+      "candle_frames": 10,
+      "unique_starts": 10,
+      "first_start": 1798198980,
+      "last_start": 1798199520,
+      "last_received_at": 1798199579,
+      "consecutive_rollovers": 9,
+      "nonminute_steps": 0
+    }
+  ],
+  "scope": "isolated public socket diagnostic; no PAPER delivery"
+}

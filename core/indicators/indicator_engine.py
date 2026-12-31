@@ -17,7 +17,78 @@ from core.common.base_engine import BaseEngine
 from core.indicators.indicator_cache import IndicatorCache
 from core.common.logging_config import get_logger
 
+import math
+
 log = get_logger(__name__)
+
+
+def _validate_indicator_bars(bars):
+    """Shared admission for the pipeline indicator path.
+
+    Reject forming bars, non-increasing timestamps, and non-finite or
+    geometrically impossible OHLCV instead of smoothing them into
+    strategy inputs. Fields a bar does not carry (minimal test fakes)
+    are not invented: only present values are checked.
+    """
+    previous = None
+    for index, bar in enumerate(bars):
+        stamp = getattr(bar, "timestamp", None)
+        if (
+            isinstance(stamp, bool)
+            or not isinstance(stamp, (int, float))
+            or not math.isfinite(stamp)
+            or stamp < 0
+        ):
+            raise ValueError(
+                "indicator bar {} has an invalid timestamp".format(index)
+            )
+        if previous is not None and stamp <= previous:
+            raise ValueError(
+                "indicator bars must have strictly increasing timestamps "
+                "(bar {})".format(index)
+            )
+        previous = stamp
+        if getattr(bar, "closed", True) is not True:
+            raise ValueError(
+                "indicator bar {} is not closed; forming candles are "
+                "excluded from indicator calculation".format(index)
+            )
+        prices = {}
+        for field in ("open", "high", "low", "close"):
+            value = getattr(bar, field, None)
+            if value is None:
+                if field == "close":
+                    raise ValueError(
+                        "indicator bar {} is missing close".format(index)
+                    )
+                continue
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise ValueError(
+                    "indicator bar {} has non-finite {}".format(index, field)
+                )
+            prices[field] = value
+        if len(prices) == 4 and (
+            prices["high"] < max(prices["open"], prices["close"])
+            or prices["low"] > min(prices["open"], prices["close"])
+            or prices["high"] < prices["low"]
+        ):
+            raise ValueError(
+                "indicator bar {} has impossible OHLC geometry".format(index)
+            )
+        volume = getattr(bar, "volume", None)
+        if volume is not None and (
+            isinstance(volume, bool)
+            or not isinstance(volume, (int, float))
+            or not math.isfinite(volume)
+            or volume < 0
+        ):
+            raise ValueError(
+                "indicator bar {} has invalid volume".format(index)
+            )
 
 
 class IndicatorEngine(BaseEngine):
@@ -45,6 +116,19 @@ class IndicatorEngine(BaseEngine):
         indicator,
     ):
 
+        name = getattr(indicator, "name", None)
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("indicator requires a non-empty name")
+        if not callable(getattr(indicator, "calculate", None)) or not callable(
+            getattr(indicator, "update", None)
+        ):
+            raise ValueError("indicator requires calculate/update callables")
+        for existing in self.indicators:
+            if existing is not indicator and getattr(existing, "name", None) == name:
+                raise ValueError(
+                    "duplicate indicator registration for %r" % name
+                )
+
         if indicator not in self.indicators:
 
             self.indicators.append(indicator)
@@ -71,6 +155,8 @@ class IndicatorEngine(BaseEngine):
         self,
         bars,
     ):
+
+        _validate_indicator_bars(bars)
 
         self.cache.clear()
 
@@ -107,6 +193,8 @@ class IndicatorEngine(BaseEngine):
             # make latest() return None for a cache that
             # already holds valid values.
             return self.cache
+
+        _validate_indicator_bars(bars)
 
         for indicator in self.indicators:
 

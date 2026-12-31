@@ -72,6 +72,7 @@ def _replay(rows):
             "losses": int(funnel["losses"]),
             "breakeven": int(funnel["breakeven"]),
             "gross_pnl": float(funnel["gross_pnl"]),
+            "net_pnl": float(funnel["net_pnl"]),
             "actual_fill_rr": list(funnel["actual_fill_rr"]),
             "terminal": dict(sorted(funnel["terminal"].items())),
             "directional": dict(sorted(funnel["directional"].items())),
@@ -79,6 +80,24 @@ def _replay(rows):
             "reason": reason,
         })
     return result
+
+
+def _aggregate_periods(periods):
+    """Aggregate Phase-30 period records through the shared OOS contract."""
+    from core.research.oos_validation.report import aggregate_results
+
+    return aggregate_results([
+        {
+            "completed_trades": p["fills"],
+            "orders": p["orders"],
+            "wins": p["wins"],
+            "losses": p["losses"],
+            "gross_pnl": p["gross_pnl"],
+            "net_pnl": p["net_pnl"],
+            "status": p["status"],
+        }
+        for p in periods
+    ])
 
 
 def main():
@@ -96,11 +115,12 @@ def main():
         raise RuntimeError("row provenance count mismatch")
 
     periods = _replay(rows)
-    fills = sum(p["fills"] for p in periods)
-    orders = sum(p["orders"] for p in periods)
-    wins = sum(p["wins"] for p in periods)
-    losses = sum(p["losses"] for p in periods)
-    gross = sum(p["gross_pnl"] for p in periods)
+    aggregate = _aggregate_periods(periods)
+    fills = aggregate["total_completed_trades"]
+    orders = aggregate["total_orders"]
+    wins = aggregate["wins"]
+    losses = aggregate["losses"]
+    gross = aggregate["gross_pnl"]
     settled = sum(1 for p in periods if p["fills"] >= 10)
 
     artifact = {

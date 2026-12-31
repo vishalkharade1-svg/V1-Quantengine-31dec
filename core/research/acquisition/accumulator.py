@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 
 from core.research.extension.extension import ROW_KEYS
 
@@ -31,11 +32,33 @@ def _canonical(value):
 
 
 def _row_key(row):
-    if not isinstance(row, dict) or sorted(row.keys()) != sorted(ROW_KEYS):
+    if not isinstance(row, dict) or set(row) != set(ROW_KEYS):
         raise AccumulationError("MALFORMED_ROW")
     ts = row.get("time")
     if not isinstance(ts, int) or isinstance(ts, bool):
         raise AccumulationError("INVALID_TIMESTAMP")
+    values = {}
+    for name in ("open", "high", "low", "close", "volume"):
+        value = row[name]
+        if isinstance(value, bool):
+            raise AccumulationError("INVALID_OHLCV_VALUE:%s" % name)
+        try:
+            numeric = float(value)
+        except (TypeError, ValueError, OverflowError):
+            raise AccumulationError("INVALID_OHLCV_VALUE:%s" % name) from None
+        if not math.isfinite(numeric):
+            raise AccumulationError("INVALID_OHLCV_VALUE:%s" % name)
+        values[name] = numeric
+    if any(values[name] <= 0.0 for name in ("open", "high", "low", "close")):
+        raise AccumulationError("INVALID_OHLCV_VALUE:price")
+    if values["volume"] < 0.0:
+        raise AccumulationError("INVALID_OHLCV_VALUE:volume")
+    if (
+        values["high"] < max(values["open"], values["close"])
+        or values["low"] > min(values["open"], values["close"])
+        or values["high"] < values["low"]
+    ):
+        raise AccumulationError("INVALID_OHLCV_GEOMETRY")
     return ts
 
 
@@ -63,7 +86,9 @@ def validate_batch(rows, provenance_records, *, boundary, expected_venue,
                    expected_timeframe):
     """Validate one fetched batch before it can enter the accumulator."""
     indexed = _index_rows(rows)
-    if any(ts <= int(boundary) for ts in indexed):
+    if isinstance(boundary, bool) or not isinstance(boundary, int):
+        raise AccumulationError("INVALID_BOUNDARY")
+    if any(ts <= boundary for ts in indexed):
         raise AccumulationError("PRE_BOUNDARY_ROW")
 
     records = list(provenance_records or ())

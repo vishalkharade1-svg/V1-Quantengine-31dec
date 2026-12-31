@@ -69,7 +69,7 @@ class TestPolicySymbolThreading132(unittest.TestCase):
 
     def test_simulator_fixed_respects_instrument_override(self):
         from core.backtesting.trade_simulator import TradeSimulator
-        # Override min to 6R for this symbol only; RR 3.0 must refuse.
+        # Explicit min remains at the required 6R floor; RR 3.0 refuses.
         self.mgr.set_instrument(self.sym, {
             "min_rr": 6.0, "max_rr": 20.0,
             "trailing_enabled": False,
@@ -78,7 +78,7 @@ class TestPolicySymbolThreading132(unittest.TestCase):
             "auto_exit_on_opposite_signal": True,
         })
         sim = TradeSimulator()
-        # Small nonzero costs keep post-cost RR ~2.9 (still <6, >1 global).
+        # Small nonzero costs keep post-cost RR ~2.9, below the 6R floor.
         order = Order132()
         trade = sim.open_trade(order, 1000, quantity=2.0,
                                commission=1.0, slippage=1.0)
@@ -87,14 +87,14 @@ class TestPolicySymbolThreading132(unittest.TestCase):
     def test_simulator_fixed_allows_when_override_satisfied(self):
         from core.backtesting.trade_simulator import TradeSimulator
         self.mgr.set_instrument(self.sym, {
-            "min_rr": 1.0, "max_rr": 20.0,
+            "min_rr": 6.0, "max_rr": 20.0,
             "trailing_enabled": False,
             "trailing_activation_r": 1.0,
             "trailing_distance_r": 0.5,
             "auto_exit_on_opposite_signal": True,
         })
         sim = TradeSimulator()
-        order = Order132()  # RR 3.0
+        order = Order132(take_profit=170.0)  # RR 7.0
         trade = sim.open_trade(order, 1000, quantity=2.0,
                                commission=1.0, slippage=1.0)
         self.assertIsNotNone(trade)
@@ -105,20 +105,20 @@ class TestPolicySymbolThreading132(unittest.TestCase):
         # (broker delegates here). Before fix broker called without symbol.
         from core.risk.costs import post_cost_rr
         self.mgr.set_instrument(self.sym, {
-            "min_rr": 6.0, "max_rr": 20.0,
+            "min_rr": 7.0, "max_rr": 20.0,
             "trailing_enabled": False,
             "trailing_activation_r": 1.0,
             "trailing_distance_r": 0.5,
             "auto_exit_on_opposite_signal": True,
         })
         verdict = post_cost_rr(direction="BULLISH", entry=100.0, stop=90.0,
-                               target=130.0, quantity=2.0,
+                               target=165.0, quantity=2.0,
                                commission=1.0, slippage=1.0,
                                exit_mode="FIXED_TARGET", symbol=self.sym)
         self.assertFalse(verdict.allowed)
-        # Global would allow (RR~2.9 >=1.0); override refuses.
+        # Global 6R allows RR 6.5; the symbol-specific 7R policy refuses.
         verdict_global = post_cost_rr(direction="BULLISH", entry=100.0,
-                                      stop=90.0, target=130.0, quantity=2.0,
+                                      stop=90.0, target=165.0, quantity=2.0,
                                       commission=1.0, slippage=1.0,
                                       exit_mode="FIXED_TARGET", symbol=None)
         self.assertTrue(verdict_global.allowed)
@@ -128,7 +128,8 @@ class TestPolicySymbolThreading132(unittest.TestCase):
         # 20R passes, 20.1 fails (inclusive max).
         self.assertTrue(risk_reward_allowed(20.0, exit_mode="FIXED_TARGET"))
         self.assertFalse(risk_reward_allowed(20.1, exit_mode="FIXED_TARGET"))
-        self.assertTrue(risk_reward_allowed(2.0, exit_mode="FIXED_TARGET"))
+        self.assertFalse(risk_reward_allowed(2.0, exit_mode="FIXED_TARGET"))
+        self.assertTrue(risk_reward_allowed(6.0, exit_mode="FIXED_TARGET"))
         self.assertFalse(risk_reward_allowed(0.5, exit_mode="FIXED_TARGET"))
 
     def test_trailing_targetless_refuses(self):

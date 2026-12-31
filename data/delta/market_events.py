@@ -15,6 +15,7 @@ remains EXTERNAL VERIFICATION REQUIRED.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 import math
 from typing import Any, Literal
 
@@ -35,6 +36,16 @@ def _positive(value: Any, field: str) -> float:
     return parsed
 
 
+def _nonnegative(value: Any, field: str) -> float:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError) as error:
+        raise InvalidMarketFrame(f"{field} must be numeric") from error
+    if not math.isfinite(parsed) or parsed < 0:
+        raise InvalidMarketFrame(f"{field} must be finite and nonnegative")
+    return parsed
+
+
 def _timestamp(value: Any, field: str) -> int:
     try:
         return normalize_timestamp(value)
@@ -51,8 +62,11 @@ def _provider_timestamp(value: Any, field: str) -> int:
     addition to canonical exchange time.
     """
     try:
-        parsed = int(float(value))
-    except (TypeError, ValueError) as error:
+        exact = Decimal(str(value).strip())
+        if not exact.is_finite() or exact != exact.to_integral_value():
+            raise InvalidOperation
+        parsed = int(exact)
+    except (InvalidOperation, TypeError, ValueError, OverflowError) as error:
         raise InvalidMarketFrame(f"{field} is invalid") from error
     if parsed <= 0:
         raise InvalidMarketFrame(f"{field} is invalid")
@@ -187,7 +201,10 @@ def normalize_candlestick_frame(
         raise InvalidMarketFrame("candle OHLC geometry is impossible")
     volume: float | None = None
     if "v" in frame and frame["v"] is not None:
-        volume = _positive(frame["v"], "candle volume")
+        # Delta reports explicit zero volume on 1m bars with no trades;
+        # that is a real observation (mirrors the REST path), unlike a
+        # missing volume field, which stays None and unavailable.
+        volume = _nonnegative(frame["v"], "candle volume")
     price_basis: Literal["TRADED_PRICE", "MARK_PRICE"] = (
         "MARK_PRICE" if symbol.startswith("MARK:") else "TRADED_PRICE"
     )

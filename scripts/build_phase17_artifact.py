@@ -31,6 +31,10 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+from core.research.strategy_identity import (
+    STRATEGY_FILES,
+    canonical_strategy_digest,
+)
 GATE_A_RAW = (ROOT / "docs" / "audit" /
               "baseline_9s_delta_5000_raw.json")
 P14 = (ROOT / "research" / "results" /
@@ -44,29 +48,13 @@ PRODUCT_SNAP = (ROOT / "data" / "history" /
 ARTIFACT = (ROOT / "research" / "results" /
             "phase17_oos_feasibility.json")
 
-STRATEGY_FILES = [
-    "core/execution/entry_model.py",
-    "core/setup/trade_setup_builder.py",
-    "core/setup/decision_engine.py",
-    "core/execution/execution_engine.py",
-    "core/risk/risk_engine.py",
-    "core/backtesting/accounting.py",
-    "backtesting/backtester.py",
-    "core/paper_trading/paper_trading_engine.py",
-    "config/risk_settings.py",
-]
-
-
 def load(path):
     with io.open(str(path), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def strategy_hash():
-    joined = "".join(
-        hashlib.sha256((ROOT / n).read_bytes()).hexdigest()
-        for n in STRATEGY_FILES)
-    return hashlib.sha256(joined.encode()).hexdigest()
+    return canonical_strategy_digest(ROOT)[0]
 
 
 def dataset_hash(rows):

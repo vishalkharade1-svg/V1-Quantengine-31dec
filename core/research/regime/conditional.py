@@ -130,7 +130,13 @@ def _finding_status(cell, rel_edge, split_effect, delta_threshold,
 def _statement(cell, status, rel_edge, global_exp):
     params = {k: v for k, v in (cell.config_params or {}).items()
               if k in ("entry_model", "rr", "stop_mode", "target_mode",
-                       "entry_offset_atr", "expiry", "confirmation_distance")}
+                       "entry_offset_atr", "expiry", "confirmation_distance",
+                       "atr_period", "volume_filter_min_ratio",
+                       "volume_filter_lookback", "volatility_regime_filter",
+                       "regime_filter", "commission_bps_per_side",
+                       "slippage_bps_per_side", "spread_bps_full")}
+    params.update({k: v for k, v in (cell.config_params or {}).items()
+                   if k in ("mean_reversion_period", "mean_reversion_z_threshold")})
     cfg_desc = ", ".join(
         "%s=%s" % (k, v) for k, v in sorted(params.items())
     ) or "candidate"

@@ -221,16 +221,37 @@ class PostCostRR:
     reason: str
 
 
+def live_rr_within_preserved_bounds(
+    rr: float,
+    bounds: tuple[float, float],
+    exit_mode: str = "FIXED_TARGET",
+) -> bool:
+    """Check the pre-existing live symbol R:R range without active lookup."""
+    try:
+        rr_f = float(rr)
+        minimum, maximum = float(bounds[0]), float(bounds[1])
+    except (IndexError, TypeError, ValueError, OverflowError):
+        return False
+    if (str(exit_mode or "FIXED_TARGET").upper() != "FIXED_TARGET"
+            or not all(math.isfinite(value)
+                       for value in (rr_f, minimum, maximum))
+            or minimum > maximum):
+        return False
+    return minimum <= rr_f <= maximum
+
+
 
 def post_cost_trailing(*, direction: str, entry: float, stop: float,
                        quantity: float, commission: float,
                        slippage: float, target: float = 0.0,
-                       symbol: str | None = None) -> PostCostRR:
+                       symbol: str | None = None, policy=None,
+                       strategy_id: str | None = None,
+                       rr_bounds: tuple[float, float] | None = None) -> PostCostRR:
     """Validate a trailing-managed fill without confusing plan R:R with exit R.
 
     When an authored target is present, it remains the *qualification
     reference* even though trailing management may close earlier or later.
-    The post-cost target R:R must satisfy the active instrument policy at
+    The quoted target R:R must match the active strategy policy at
     entry. This does not promise or enforce a minimum realized R on exit.
     Target-less trailing trades retain the initial-stop-survival check only;
     callers must not treat them as having a planned target R:R.
@@ -264,6 +285,7 @@ def post_cost_trailing(*, direction: str, entry: float, stop: float,
             direction=side, entry=entry_f, stop=stop_f, target=target_f,
             quantity=quantity_f, commission=commission_f,
             slippage=slippage_f, exit_mode="FIXED_TARGET", symbol=symbol,
+            policy=policy, strategy_id=strategy_id, rr_bounds=rr_bounds,
         )
         if not verdict.allowed:
             return PostCostRR(verdict.risk, verdict.reward, verdict.rr,
@@ -278,7 +300,9 @@ def post_cost_trailing(*, direction: str, entry: float, stop: float,
 def post_cost_rr(*, direction: str, entry: float, stop: float,
                  target: float, quantity: float, commission: float,
                  slippage: float, exit_mode: str = "FIXED_TARGET",
-                 symbol: str | None = None) -> PostCostRR:
+                 symbol: str | None = None, policy=None,
+                 strategy_id: str | None = None,
+                 rr_bounds: tuple[float, float] | None = None) -> PostCostRR:
     """Validate R:R from the ACTUAL post-cost entry.
 
     Cost convention (explicit, frozen): ``commission`` + ``slippage``
@@ -304,10 +328,9 @@ def post_cost_rr(*, direction: str, entry: float, stop: float,
        undefined otherwise).
     5. No mutation occurs here: this function is pure and returns
        ``actual_entry`` for the caller to apply AFTER acceptance.
-    6. Post-cost ``rr`` below the ACTIVE minimum-R policy
-       (``trading_policy()`` for the fill symbol, global or
-       exact-instrument override) is REFUSED; exactly at the
-       minimum is accepted per the existing inclusive boundary.
+    6. The quoted target geometry must match the selected active strategy
+       target. Cost erosion is reported from the actual entry and does not
+       redefine the selected initial-risk target.
     """
     from core.backtesting.accounting import (
         directional_geometry_ok,
@@ -355,6 +378,24 @@ def post_cost_rr(*, direction: str, entry: float, stop: float,
         return _refuse(0.0, 0.0, 0.0, entry_f,
                        "quantity must be positive")
 
+    from core.backtesting.accounting import order_rr, risk_reward_allowed
+    quoted_rr = order_rr(entry_f, stop_f, target_f)
+    quoted_allowed = (
+        live_rr_within_preserved_bounds(quoted_rr, rr_bounds)
+        if quoted_rr is not None and rr_bounds is not None
+        else quoted_rr is not None and risk_reward_allowed(
+            quoted_rr, exit_mode="FIXED_TARGET", symbol=symbol,
+            policy=policy, strategy_id=strategy_id)
+    )
+    if not quoted_allowed:
+        reason = (
+            "quoted target is outside preserved live bounds"
+            if rr_bounds is not None
+            else "quoted target does not match selected strategy R:R"
+        )
+        return _refuse(0.0, 0.0, quoted_rr or 0.0, entry_f,
+                       reason)
+
     one_way = (commission_f + slippage_f) / 2.0
     if side == "BULLISH":
         actual_entry = entry_f + one_way / quantity_f
@@ -376,20 +417,10 @@ def post_cost_rr(*, direction: str, entry: float, stop: float,
     if exit_mode == "TRAILING_STOP":
         return _refuse(risk, reward, rr, actual_entry,
                        "trailing-stop mode has no fixed target R:R")
-    from core.backtesting.accounting import risk_reward_allowed
-    gate_mode = "FIXED_TARGET" if exit_mode == "TRAILING_STOP" else exit_mode
-    if not risk_reward_allowed(rr, exit_mode=gate_mode, symbol=symbol):
-        from core.risk.trading_policy import trading_policy
-        policy = trading_policy(symbol)
-        minimum = float(policy.min_rr)
-        maximum = float(policy.max_rr)
-        if rr < minimum:
-            reason = "post-cost R:R %.4f below minimum %.1f" % (rr, minimum)
-        elif rr > maximum:
-            reason = "post-cost R:R %.4f above maximum %.1f" % (rr, maximum)
-        else:
-            reason = "fixed-target R:R policy rejected"
-        return _refuse(risk, reward, rr, actual_entry, reason)
+    if (rr_bounds is not None
+            and not live_rr_within_preserved_bounds(rr, rr_bounds)):
+        return _refuse(risk, reward, rr, actual_entry,
+                       "post-cost R:R is outside preserved live bounds")
     return PostCostRR(risk=risk, reward=reward, rr=rr,
                       actual_entry=actual_entry, allowed=True,
                       reason="post-cost R:R accepted")

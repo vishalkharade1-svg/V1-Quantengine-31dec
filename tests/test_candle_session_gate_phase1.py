@@ -45,6 +45,14 @@ class TestCandleSessionGate(unittest.TestCase):
         self.assertFalse(decision.accepted)
         self.assertFalse(decision.ready)
 
+    def test_boolean_start_cannot_synchronize(self):
+        gate = CandleSessionGate("1m")
+        gate.on_connected()
+        decision = gate.observe_candle_start(True)
+        self.assertFalse(decision.accepted)
+        self.assertFalse(decision.ready)
+        self.assertEqual(decision.reason, "candle start is unavailable")
+
 
 if __name__ == "__main__":
     unittest.main()

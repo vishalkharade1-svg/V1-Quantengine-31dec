@@ -1,0 +1,164 @@
+{
+ "control_metrics_headline": {
+  "expectancy": -0.04461174953617392,
+  "net_profit": -1.026070239332,
+  "profit_factor": 0.5162031910209736,
+  "total_modeled_costs": 1.443939679332,
+  "total_trades": 23
+ },
+ "decomposition": {
+  "control_bearish_subset": {
+   "all_bullish": false,
+   "by_exit": {
+    "INITIAL_STOP": 5,
+    "TAKE_PROFIT": 1,
+    "TRAILING_STOP": 3
+   },
+   "directions": [
+    "BEARISH"
+   ],
+   "expectancy": -0.082566,
+   "n": 9,
+   "net": -0.743095,
+   "profit_factor": 0.455819,
+   "win_rate_pct": 44.4
+  },
+  "control_bothdir_base": {
+   "all_bullish": false,
+   "by_exit": {
+    "INITIAL_STOP": 11,
+    "TAKE_PROFIT": 3,
+    "TRAILING_STOP": 9
+   },
+   "directions": [
+    "BEARISH",
+    "BULLISH"
+   ],
+   "expectancy": -0.044612,
+   "n": 23,
+   "net": -1.02607,
+   "profit_factor": 0.516203,
+   "win_rate_pct": 43.5
+  },
+  "control_bullish_subset": {
+   "all_bullish": true,
+   "by_exit": {
+    "INITIAL_STOP": 6,
+    "TAKE_PROFIT": 2,
+    "TRAILING_STOP": 6
+   },
+   "directions": [
+    "BULLISH"
+   ],
+   "expectancy": -0.020212,
+   "n": 14,
+   "net": -0.282975,
+   "profit_factor": 0.625368,
+   "win_rate_pct": 42.9
+  },
+  "primary_longonly_base": {
+   "all_bullish": true,
+   "by_exit": {
+    "INITIAL_STOP": 7,
+    "TAKE_PROFIT": 2,
+    "TRAILING_STOP": 6
+   },
+   "directions": [
+    "BULLISH"
+   ],
+   "expectancy": -0.019718,
+   "n": 15,
+   "net": -0.295772,
+   "profit_factor": 0.614949,
+   "win_rate_pct": 40.0
+  },
+  "primary_vs_control_bullish_entry_overlap": {
+   "control_bullish_n": 14,
+   "primary_n": 15,
+   "shared_entry_times": 14
+  },
+  "stressed_longonly": {
+   "all_bullish": true,
+   "by_exit": {
+    "INITIAL_STOP": 7,
+    "TAKE_PROFIT": 2,
+    "TRAILING_STOP": 6
+   },
+   "directions": [
+    "BULLISH"
+   ],
+   "expectancy": -0.107857,
+   "n": 15,
+   "net": -1.617853,
+   "profit_factor": 0.11133,
+   "win_rate_pct": 20.0
+  }
+ },
+ "evidence": "docs/research/entry_precision_v1.json",
+ "note": "Perturbed-twin, walk-forward and reproduction gates were not run under the preregistration (single primary + control + stress twin); they fail as not-satisfied. Sample-size, performance and stress gates fail on measured results regardless.",
+ "qualification_primary": {
+  "gates": [
+   {
+    "detail": "True",
+    "gate": "spec_and_data_integrity",
+    "passed": true
+   },
+   {
+    "detail": "timing class CLASS_B_HISTORICAL_FINALIZED (A/B required)",
+    "gate": "timing_class",
+    "passed": true
+   },
+   {
+    "detail": "15 closed trades, 19935 bars processed",
+    "gate": "sample_size",
+    "passed": false
+   },
+   {
+    "detail": "total modeled costs 1.081702890693 (zero-cost results never qualify)",
+    "gate": "costs_modelled",
+    "passed": true
+   },
+   {
+    "detail": "net=-0.295772075693 expectancy=-0.019718138379533335 profit_factor=0.6149494275516962",
+    "gate": "performance_after_costs",
+    "passed": false
+   },
+   {
+    "detail": "stressed-cost twin net=-1.61785338654 expectancy=-0.107856892436",
+    "gate": "robustness_cost_stress",
+    "passed": false
+   },
+   {
+    "detail": "second-half perturbed twin net=0.0 expectancy=0.0",
+    "gate": "period_robustness",
+    "passed": false
+   },
+   {
+    "detail": "candidates_generated=3; profit_factor=0.6149494275516962 (searches over 20 candidates require PF >= 1.2)",
+    "gate": "multiple_testing",
+    "passed": true
+   },
+   {
+    "detail": "walk-forward folds=0 completed=False",
+    "gate": "out_of_sample_walk_forward",
+    "passed": false
+   },
+   {
+    "detail": "reproduction verdict NOT_RUN",
+    "gate": "reproducibility",
+    "passed": false
+   }
+  ],
+  "policy_version": "autonomous-qualification/2",
+  "qualified": false
+ },
+ "schema": "quantengine.entry_precision_assessment.v1",
+ "stressed_metrics_headline": {
+  "expectancy": -0.107856892436,
+  "net_profit": -1.61785338654,
+  "profit_factor": 0.11133017347467658,
+  "total_modeled_costs": 2.40378420154,
+  "total_trades": 15
+ },
+ "verdict": "NOT QUALIFIED"
+}

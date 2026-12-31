@@ -13,7 +13,7 @@ class CandleMapper:
 
     # -------------------------------------------------
 
-    def map(self, data):
+    def map(self, data, closed=True):
 
         return Candle(
 
@@ -28,6 +28,8 @@ class CandleMapper:
             close=float(data["close"]),
 
             volume=float(data["volume"]),
+
+            closed=bool(closed),
 
         )
 

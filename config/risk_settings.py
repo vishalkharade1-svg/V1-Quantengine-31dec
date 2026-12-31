@@ -455,7 +455,7 @@ MIN_CONFIDENCE = 80
 # risk_reward_allowed(), the decision engine, and the
 # policy_override context manager.
 # -------------------------------------------------
-TRADING_MIN_RISK_REWARD = 1.0      # active minimum RR (1:1)
+TRADING_MIN_RISK_REWARD = 6.0      # active minimum RR (6:1)
 TRADING_MAX_RISK_REWARD = 20.0     # active maximum RR (1:20)
 
 # -------------------------------------------------
@@ -467,7 +467,7 @@ MIN_RISK_REWARD = 6.0
 # core.risk.trading_policy, which supports exact instrument overrides from
 # the authenticated frontend/API. These constants remain compatibility
 # defaults for legacy callers only.
-TRADING_MIN_RISK_REWARD = 1.0
+TRADING_MIN_RISK_REWARD = 6.0
 TRADING_MAX_RISK_REWARD = 20.0
 
 EXIT_MODE_FIXED_TARGET = "FIXED_TARGET"

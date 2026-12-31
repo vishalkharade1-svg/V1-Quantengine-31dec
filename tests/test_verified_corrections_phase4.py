@@ -153,8 +153,7 @@ class TestBreakoutResizeRemintsCosts(unittest.TestCase):
             risk_percent=0.01, valid=True, reason="",
             commission=1.2, slippage=0.4,
         )
-        tester._resize_for_actual_entry(order, entry_price)
-        return order
+        return tester._resize_for_actual_entry(order, entry_price), order
 
     def test_resize_remints_costs_from_spec(self):
         from core.risk.costs import CostSpec
@@ -163,20 +162,34 @@ class TestBreakoutResizeRemintsCosts(unittest.TestCase):
         # gives (1.2, 0.4). After resize to qty 1.0 @ 110 (pv 110):
         # commission = 1.0 + 110*0.001 = 1.11, slippage = 2*110*10/10000.
         spec = CostSpec(per_trade=1.0, rate=0.001, slippage_bps=10.0)
-        order = self._resized_order(self._backtester_with_spec(spec), 110.0)
+        order, original = self._resized_order(
+            self._backtester_with_spec(spec), 110.0)
         self.assertAlmostEqual(order.quantity, 1.0)
-        # Costs follow the ACTUAL fill notional (1.0 x 110). The booked
-        # position_value still reflects the setup entry here because the
-        # caller-side `order.entry = entry_price` update runs after
-        # resize in the real fill path (pinned by breakout tests).
+        self.assertAlmostEqual(order.entry, 110.0)
+        self.assertAlmostEqual(order.position_value, 110.0)
         self.assertAlmostEqual(order.commission, 1.11)
         self.assertAlmostEqual(order.slippage, 0.22)
+        self.assertEqual(original.quantity, 2.0)
+        self.assertEqual(original.entry, 100.0)
 
     def test_no_spec_preserves_legacy_costs(self):
-        order = self._resized_order(self._backtester_with_spec(None), 110.0)
-        self.assertAlmostEqual(order.quantity, 1.0)
-        self.assertAlmostEqual(order.commission, 1.2)
-        self.assertAlmostEqual(order.slippage, 0.4)
+        tester = self._backtester_with_spec(None)
+        order = SimpleNamespace(
+            quantity=2.0, entry=100.0, stop_loss=90.0,
+            position_value=200.0, risk_amount=20.0,
+            commission=0.0, slippage=0.0,
+        )
+        candidate = tester._resize_for_actual_entry(order, 110.0)
+        self.assertAlmostEqual(candidate.quantity, 1.0)
+        self.assertAlmostEqual(candidate.commission, 0.0)
+        self.assertAlmostEqual(candidate.slippage, 0.0)
+        with self.assertRaisesRegex(ValueError, "cost calculator unavailable"):
+            tester._resize_for_actual_entry(
+                SimpleNamespace(
+                    quantity=2.0, entry=100.0, stop_loss=90.0,
+                    position_value=200.0, risk_amount=20.0,
+                    commission=1.2, slippage=0.4,
+                ), 110.0)
 
 
 class TestRestartRecovery(unittest.TestCase):
@@ -218,7 +231,7 @@ class TestRestartRecovery(unittest.TestCase):
                             snapshot_path=path)
         return second.startup_check(dry_run=False)
 
-    def test_restart_match_resumes_without_halt(self):
+    def test_restart_active_snapshot_requires_recovery(self):
         import tempfile
 
         trade = {"direction": "LONG", "entry": 100.0, "stop_loss": 90.0,
@@ -227,7 +240,7 @@ class TestRestartRecovery(unittest.TestCase):
             path = self._journal(tmp, trade)
             verdict = self._restart(
                 path, [{"side": "LONG", "quantity": 2.0, "entry": 100.0}])
-        self.assertEqual(verdict["verdict"], "MATCH")
+        self.assertEqual(verdict["verdict"], "MISMATCH")
 
     def test_restart_quantity_mismatch_halts(self):
         import tempfile

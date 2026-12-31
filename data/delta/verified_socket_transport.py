@@ -1,6 +1,8 @@
 """Fail-closed verified Global Delta public-candle socket transport.
 
-Phase-2 migration target (not yet production-wired):
+Opt-in route (``QE_PAPER_VERIFIED_TRANSPORT=1`` in ``paper_main``): the
+``VerifiedSocketPump`` owns the socket recv loop and reconnect backoff; the
+saved local market-data profile still selects the verified REST path.
 
     Global Delta WebSocket
       -> normalized events (DeltaPublicEventStream)
@@ -19,7 +21,7 @@ Safety contract:
   revokes readiness via ``CandleSessionGate``; delivery resumes only after
   a fresh forming baseline plus exactly one continuous rollover.
 * Production connection is refused until Global evidence is verified:
-  ``require_global_evidence_bundle`` must point at a capture bundle for
+  ``DELTA_GLOBAL_EVIDENCE_BUNDLE`` must point at a capture bundle for
   ``wss://public-socket.delta.exchange`` that passes
   ``scripts/verify_delta_global_evidence.py`` for the requested symbols.
   Until then every network entry point raises ``RuntimeError`` fail-closed.
@@ -32,12 +34,16 @@ This module does not open any socket at import time.
 from __future__ import annotations
 
 import json
+import random
+import threading
+import time
 from collections import Counter
 from collections.abc import Callable, Iterable
 from typing import Any
 
 from core.common.timestamp import normalize_timestamp_or_none
 from core.history.candle import Candle
+from data.candle_builder import TIMEFRAME_SECONDS
 from data.delta.candle_session_gate import CandleSessionGate
 from data.delta.market_state_store import (
     AuthoritativeMarketState,
@@ -193,6 +199,11 @@ class VerifiedSocketTransport:
         self._on_closed_candle = on_closed_candle
         self._socket: Any | None = None
         self.connected = False
+        self._subscription_acknowledged = {symbol: False for symbol in normalized}
+        self._trade_subscription_acknowledged = {symbol: False for symbol in normalized}
+        self._last_market_event_at = {symbol: None for symbol in normalized}
+        self._last_heartbeat_at = None
+        self._last_connected_at = None
 
     # -- evidence-gated lifecycle --------------------------------------
 
@@ -228,6 +239,10 @@ class VerifiedSocketTransport:
             raise
         self._socket = socket
         self.connected = True
+        self._last_connected_at = int(time.time())
+        self._last_heartbeat_at = None
+        self._subscription_acknowledged = {symbol: False for symbol in self.symbols}
+        self._trade_subscription_acknowledged = {symbol: False for symbol in self.symbols}
         for gate in self._gates.values():
             gate.on_connected()
         self._stats["connects"] += 1
@@ -236,6 +251,8 @@ class VerifiedSocketTransport:
         socket, self._socket = self._socket, None
         was_connected = self.connected
         self.connected = False
+        self._subscription_acknowledged = {symbol: False for symbol in self.symbols}
+        self._trade_subscription_acknowledged = {symbol: False for symbol in self.symbols}
         for gate in self._gates.values():
             gate.on_disconnected()
         if socket is not None:
@@ -264,6 +281,26 @@ class VerifiedSocketTransport:
         if channel in {"heartbeat", "subscribed", "success", "pong", "ping",
                        "subscriptions"}:
             self._stats["control_frames"] += 1
+            self._stats["control:" + channel] += 1
+            stamp = normalize_timestamp_or_none(receipt_timestamp)
+            if channel == "heartbeat":
+                self._last_heartbeat_at = stamp
+            if channel == "subscriptions" and isinstance(frame.get("channels"), list):
+                acknowledged = set()
+                trade_acknowledged = set()
+                for item in frame["channels"]:
+                    if (isinstance(item, dict) and item.get("name") == "candlestick_" + self.resolution
+                            and isinstance(item.get("symbols"), list)):
+                        acknowledged.update(s for s in item["symbols"] if isinstance(s, str))
+                    if (isinstance(item, dict) and item.get("name") == "trades"
+                            and isinstance(item.get("symbols"), list)):
+                        trade_acknowledged.update(s for s in item["symbols"] if isinstance(s, str))
+                self._subscription_acknowledged = {
+                    symbol: symbol in acknowledged for symbol in self.symbols
+                }
+                self._trade_subscription_acknowledged = {
+                    symbol: symbol in trade_acknowledged for symbol in self.symbols
+                }
             return {"delivered": False, "reason": "control frame observed"}
         symbol = frame.get("sy")
         if not isinstance(symbol, str) or symbol not in self.subscription._adapters:
@@ -271,6 +308,8 @@ class VerifiedSocketTransport:
             return {"delivered": False, "reason": "unowned symbol"}
         adapter = self.subscription._adapters[symbol]
         result = adapter.stream.ingest(frame, receipt_timestamp=receipt_timestamp)
+        if result.status == "APPLIED":
+            self._last_market_event_at[symbol] = normalize_timestamp_or_none(receipt_timestamp)
         # Session-gate resynchronization on every candle start observation.
         if isinstance(channel, str) and channel.startswith("candlestick_"):
             start = normalize_timestamp_or_none(frame.get("cst"))
@@ -371,6 +410,14 @@ class VerifiedSocketTransport:
             "symbols": list(self.symbols),
             "resolution": self.resolution,
             "endpoint": self.endpoint,
+            "last_connected_at": self._last_connected_at,
+            "last_heartbeat_at": self._last_heartbeat_at,
+            "symbol_health": {
+                symbol: {"subscription_acknowledged": self._subscription_acknowledged[symbol],
+                         "trade_subscription_acknowledged": self._trade_subscription_acknowledged[symbol],
+                         "last_valid_market_event_at": self._last_market_event_at[symbol]}
+                for symbol in self.symbols
+            },
             "gates": {
                 symbol: gate.status() for symbol, gate in self._gates.items()
             },
@@ -379,3 +426,160 @@ class VerifiedSocketTransport:
                 for symbol, dispatcher in self._dispatchers.items()
             },
         }
+
+
+class VerifiedSocketPump:
+    """Production recv pump + 6D seam adapter for VerifiedSocketTransport.
+
+    Owns the socket thread: evidence-gated connect -> subscribe ->
+    recv loop feeding ingest -> on transport failure, close + bounded
+    backoff + reconnect/resubscribe (session gates re-arm on every
+    connect, so delivery resumes only after post-connect resync).
+    Implements the manager seam: subscribe/unsubscribe/close/poll.
+    The symbol universe is fixed at construction (the evidence bundle
+    is symbol-scoped); subscribing an unlisted symbol fails closed.
+    """
+
+    def __init__(
+        self,
+        symbols,
+        *,
+        resolution: str = "1m",
+        endpoint: str = GLOBAL_PUBLIC_SOCKET,
+        evidence_bundle: str | None = None,
+        socket_factory=None,
+        history_fetcher=None,
+        on_dispatch_record=None,
+        backoff_base_seconds: float = 1.0,
+        backoff_cap_seconds: float = 30.0,
+        sleeper=None,
+        jitter=None,
+        clock=None,
+    ):
+        self._handlers = {}
+        # The manager receives closed candles once per bar even when the
+        # socket receives more frequent forming updates.
+        self.expected_delivery_idle_seconds = TIMEFRAME_SECONDS.get(resolution, 60) + 30
+        self._lock = threading.RLock()
+        self._stop = threading.Event()
+        self._thread = None
+        self._backoff_base_seconds = float(backoff_base_seconds)
+        self._backoff_cap_seconds = float(backoff_cap_seconds)
+        self._sleeper = sleeper or time.sleep
+        self._jitter = jitter or random.random
+        self._clock = clock or time.time
+        self._transport = VerifiedSocketTransport(
+            list(symbols), self._route_closed,
+            resolution=resolution, endpoint=endpoint,
+            evidence_bundle=evidence_bundle, socket_factory=socket_factory,
+            history_fetcher=history_fetcher,
+            on_dispatch_record=on_dispatch_record,
+        )
+        self._stats: Counter[str] = Counter()
+
+    @property
+    def transport(self):
+        return self._transport
+
+    def _route_closed(self, candle):
+        handler = self._handlers.get(getattr(candle, "symbol", ""))
+        if handler is None:
+            self._stats["unrouted"] += 1
+            return
+        handler[0](candle)
+
+    def subscribe(self, symbol, on_candle, on_down):
+        if not callable(on_candle) or not callable(on_down):
+            raise ValueError("verified socket pump requires callable callbacks")
+        if symbol not in self._transport.symbols:
+            raise ValueError(
+                "symbol %r is not in the verified socket universe" % (symbol,))
+        with self._lock:
+            self._handlers[symbol] = (on_candle, on_down)
+            if self._thread is not None and self._thread.is_alive():
+                return
+            try:
+                self._transport.connect()
+            except Exception:
+                self._handlers.pop(symbol, None)
+                raise
+            self._stop.clear()
+            self._thread = threading.Thread(
+                target=self._pump_loop, name="qe-verified-socket-pump",
+                daemon=True)
+            self._thread.start()
+
+    def unsubscribe(self, symbol):
+        with self._lock:
+            self._handlers.pop(symbol, None)
+        # The venue subscription remains until close (fixed universe);
+        # frames for removed symbols count as unrouted in _route_closed.
+
+    def poll(self):
+        return None
+
+    def close(self):
+        self._stop.set()
+        try:
+            self._transport.close()
+        except Exception:
+            pass
+        thread = self._thread
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=5)
+        self._thread = None
+
+    def stats(self):
+        base = self._transport.stats()
+        base.update({
+            "pump": dict(self._stats),
+            "pump_running": bool(self._thread and self._thread.is_alive()),
+        })
+        return base
+
+    def _pump_loop(self):
+        delay = self._backoff_base_seconds
+        while not self._stop.is_set():
+            socket = self._transport._socket
+            if socket is None:
+                # Not connected (mid-reconnect or a previously failed
+                # reconnect attempt).  Bounded backoff, then one connect
+                # attempt; only a stop request or missing verified
+                # evidence ends the loop.  A failed attempt retries.
+                if self._stop.is_set():
+                    break
+                backoff = min(self._backoff_cap_seconds, delay)
+                self._sleeper(backoff * (0.5 + 0.5 * self._jitter()))
+                delay = min(self._backoff_cap_seconds, delay * 2)
+                if self._stop.is_set():
+                    break
+                try:
+                    self._transport.connect()
+                except GlobalEvidenceMissing:
+                    self._stats["evidence_missing_on_reconnect"] += 1
+                    break
+                except Exception:
+                    self._stats["reconnect_failures"] += 1
+                    continue
+                self._stats["reconnects"] += 1
+                delay = self._backoff_base_seconds
+                continue
+            try:
+                raw = socket.recv()
+            except Exception as exc:
+                if self._stop.is_set():
+                    break
+                self._stats["recv_errors"] += 1
+                self._stats["recv_error:%s" % type(exc).__name__] += 1
+                self._transport.close()
+                continue
+            try:
+                frame = json.loads(raw) if isinstance(raw, (str, bytes)) else raw
+            except Exception:
+                self._stats["malformed_frames"] += 1
+                continue
+            try:
+                self._transport.ingest(
+                    frame, receipt_timestamp=int(self._clock()))
+            except Exception:
+                self._stats["ingest_errors"] += 1

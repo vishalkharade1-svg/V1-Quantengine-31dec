@@ -79,16 +79,15 @@ class PolicyOverrideCase(unittest.TestCase):
         trading_policy_manager().set_instrument(
             self.SYMBOL, {"min_rr": float(minimum)})
 
-    def test_default_minimum_is_one(self):
+    def test_default_minimum_is_six(self):
         from core.risk.trading_policy import trading_policy
-        self.assertEqual(trading_policy(self.SYMBOL).min_rr, 1.0)
-        self.assertEqual(trading_policy("UNKNOWN-SYM").min_rr, 1.0)
+        self.assertEqual(trading_policy(self.SYMBOL).min_rr, 6.0)
+        self.assertEqual(trading_policy("UNKNOWN-SYM").min_rr, 6.0)
 
     def test_gross_gate_follows_override(self):
         from core.backtesting.accounting import risk_reward_allowed
-        # RR 6.5: accepted under default 1R, refused under min 7R.
-        # Refusal at 6.5 with min 7R proves the live read (a hardcoded
-        # 6R floor would accept 6.5).
+        # RR 6.5 is accepted at the mandatory 6R default and refused
+        # under the stricter instrument override of 7R.
         self.assertTrue(risk_reward_allowed(6.5, symbol=self.SYMBOL))
         self.set_min(7.0)
         self.assertFalse(risk_reward_allowed(6.5, symbol=self.SYMBOL))
@@ -125,8 +124,8 @@ class PolicyOverrideCase(unittest.TestCase):
         self.assertEqual(order2.status, "PENDING")
 
     def test_legacy_path_follows_override(self):
-        # Same-candle legacy fill (no registry order): RR 2.0 fills
-        # by default, refused under min 7R.
+        # Same-candle legacy fill (no registry order): RR 6.5 clears
+        # the 6R default, but not the stricter 7R override.
         from backtesting.backtester import Backtester
         from core.backtesting.trade_simulator import TradeSimulator
         from core.risk.order_intent import OrderIntent
@@ -141,7 +140,7 @@ class PolicyOverrideCase(unittest.TestCase):
             context = pipeline.context
             context.order = OrderIntent(
                 direction="BULLISH", entry=100.0, stop_loss=90.0,
-                take_profit=120.0, quantity=1.0, commission=0.0,
+                take_profit=165.0, quantity=1.0, commission=0.0,
                 slippage=0.0, confidence=85.0, score=85.0,
                 symbol=self.SYMBOL, valid=True, setup_id="LEG-1")
             context.replay_index = 1

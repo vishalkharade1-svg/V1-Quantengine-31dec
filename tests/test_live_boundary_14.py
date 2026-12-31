@@ -30,6 +30,7 @@ pins that keep the live path fail-closed.
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
 from core.exchanges.contract_registry import ContractRegistry
 from core.exchanges.delta.delta_contract import DeltaContract
@@ -159,6 +160,9 @@ class TestLiveContractBoundary(unittest.TestCase):
             state="ELIGIBLE",
             metadata={"verified_contract_kind": "LINEAR",
                       "verified_contract_multiplier": "1.0",
+                      "verified_contract_tick_size": "0.5",
+                      "verified_contract_quantity_step": "0.001",
+                      "verified_contract_minimum_quantity": "0.001",
                       "verified_venue_source": "venue-docs",
                       "verified_venue_verified_at": "2026-01-01"})
         availability = contract_spec_from_instrument(instrument)
@@ -266,11 +270,11 @@ class TestLiveContractBoundary(unittest.TestCase):
 class TestLiveEconomicsBoundary(unittest.TestCase):
     def test_cost_eroded_live_order_refused(self):
         executor, exchange = live_executor()
-        # Gross 1.0 admits the new trading policy, but costs must not
-        # erode post-cost R:R below the new 1.0 minimum.
+        # Gross 7.0 satisfies the preserved live range, but costs
+        # erode post-cost R:R below its existing 6.0 lower bound.
         order = compliant_intent(entry=100.0, stop_loss=90.0,
-                                 take_profit=110.0, quantity=1.0,
-                                 commission=12.0, slippage=0.0)
+                                 take_profit=170.0, quantity=1.0,
+                                 commission=100.0, slippage=0.0)
         result = executor.execute(order, safety=armed())
         self.assertFalse(result["success"])
         self.assertIn("post-cost", result["reason"])
@@ -280,6 +284,17 @@ class TestLiveEconomicsBoundary(unittest.TestCase):
         executor, exchange = live_executor()
         order = compliant_intent(commission=3.0, slippage=2.0)
         result = executor.execute(order, safety=armed())
+        self.assertTrue(result["success"])
+        self.assertEqual(len(exchange.placed), 1)
+
+    def test_costed_live_order_does_not_resolve_active_strategy_policy(self):
+        executor, exchange = live_executor()
+        order = compliant_intent(commission=3.0, slippage=2.0)
+        with patch(
+            "core.risk.trading_policy.trading_policy",
+            side_effect=AssertionError("active strategy policy was consulted"),
+        ):
+            result = executor.execute(order, safety=armed())
         self.assertTrue(result["success"])
         self.assertEqual(len(exchange.placed), 1)
 

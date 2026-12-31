@@ -32,7 +32,7 @@ python -m main
 python main.py
 ```
 
-Expected: `QuantEngine Started`, `Mode: PAPER TRADING`, `Runtime: Phase 6E RealTimeEngine`, `Paper-only: dry_run=True`, `Control API: disabled`, `Waiting for live candles...`
+Expected: `QuantEngine Started`, `Mode: PAPER TRADING`, `Runtime: Phase 6E RealTimeEngine`, `Paper-only: dry_run=True`, `Control API: disabled`, and a PAPER candle status that reports `DISABLED` or the explicitly selected verified transport. A disabled transport must not be described as an active live-candle feed.
 
 ## Control (when enabled)
 

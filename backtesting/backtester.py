@@ -17,6 +17,11 @@ Pipeline execution is entirely event-driven.
 
 from config import risk_settings
 
+from copy import copy
+from decimal import Decimal
+from numbers import Real
+import math
+
 from core.events.candle_event import CandleEvent
 from core.common.logging_config import get_logger
 from core.execution.entry_mode import active_entry_modes
@@ -42,6 +47,10 @@ from core.backtesting.accounting import (
 from core.risk.risk_engine import kill_switch_active
 
 log = get_logger(__name__)
+
+
+class BacktestCancelled(Exception):
+    """Raised when a cooperative cancel check stops a replay between candles."""
 
 
 class Backtester:
@@ -164,6 +173,8 @@ class Backtester:
 
         self._pending_max_directions = {}
 
+        self._fill_halted_reason = None
+
     # ==================================================
     # Lifecycle
     # ==================================================
@@ -181,6 +192,8 @@ class Backtester:
         self._pending_max_bar = 0
 
         self._pending_max_directions = {}
+
+        self._fill_halted_reason = None
 
         self.pipeline.reset()
 
@@ -200,13 +213,21 @@ class Backtester:
         self,
         candles,
         journal=None,
+        cancel_check=None,
+        progress_callback=None,
     ):
 
         self.reset()
 
         context = self.pipeline.context
 
-        for candle in candles:
+        total_candles = len(candles) if hasattr(candles, "__len__") else 0
+        for index, candle in enumerate(candles):
+            if cancel_check is not None and cancel_check():
+                raise BacktestCancelled(
+                    "backtest replay cancelled between candles")
+            if progress_callback is not None:
+                progress_callback(index + 1, total_candles)
 
             # ---------------------------------------------
             # New pipeline cycle
@@ -277,6 +298,9 @@ class Backtester:
             # ---------------------------------------------
 
             self._execute_signal(candle)
+
+            if self._fill_halted_reason:
+                break
 
             before = self.simulator.registry.count()
 
@@ -531,7 +555,8 @@ class Backtester:
         if order_registry is not None:
 
             if self._process_pending_orders(
-                candle, order_registry, bar
+                candle, order_registry, bar,
+                policy_capture=getattr(context, "policy_capture", None),
             ):
                 return
 
@@ -636,7 +661,8 @@ class Backtester:
             frozen_rr_blocked = (
                 legacy_rr is None
                 or not risk_reward_allowed(legacy_rr, exit_mode=exit_mode,
-                                           symbol=getattr(order, "symbol", None))
+                                           symbol=getattr(order, "symbol", None),
+                                           strategy_id=getattr(order, "strategy_id", ""))
             )
 
         if frozen_rr_blocked:
@@ -678,6 +704,7 @@ class Backtester:
         candle,
         order_registry,
         bar,
+        policy_capture=None,
     ):
 
         """
@@ -718,6 +745,9 @@ class Backtester:
 
         filled = False
 
+        if self._fill_halted_reason:
+            return False
+
         low = getattr(candle, "low", None)
 
         high = getattr(candle, "high", None)
@@ -726,6 +756,8 @@ class Backtester:
             order_registry.pending(),
             key=lambda o: -float(getattr(o, "score", 0.0)),
         ):
+
+            fill_candidate = order
 
             # ---- 1. skip ineligible ----------------------------
 
@@ -874,6 +906,46 @@ class Backtester:
                         entry_price = self._next_bar_open_price(
                             candle
                         )
+                        if entry_price is None:
+                            self._reject_pre_fill_order(
+                                order_registry, order,
+                                "MISSING_OR_INVALID_NEXT_BAR_OPEN",
+                            )
+                            continue
+                        frozen_entry_policy = frozen_runtime_requested()
+                        validation_target = float(order.take_profit or 0.0)
+                        active_policy = None
+                        if not frozen_entry_policy:
+                            try:
+                                from core.risk.trading_policy import trading_policy
+                                from core.backtesting.accounting import selected_target_price
+                                # Prefer the policy captured for this run:
+                                # re-reading the live singleton mid-replay
+                                # would let operator edits after submit
+                                # silently change a supposedly captured
+                                # experiment. Fall back to the live lookup
+                                # only for uncaptured legacy replays.
+                                if policy_capture is not None and \
+                                        str(getattr(policy_capture, "strategy_id", "") or "") \
+                                        == str(getattr(order, "strategy_id", "") or ""):
+                                    active_policy = policy_capture.policy
+                                else:
+                                    active_policy = trading_policy(
+                                        getattr(order, "strategy_id", "")
+                                    )
+                                validation_target = selected_target_price(
+                                    getattr(order, "direction", ""), entry_price,
+                                    float(order.stop_loss or 0.0), active_policy,
+                                )
+                            except (TypeError, ValueError) as exc:
+                                log.error(
+                                    "ORDER_SKIPPED_SELECTED_RR_POLICY_OR_TARGET "
+                                    "setup_id=%s order_id=%s reason=%s",
+                                    getattr(order, "setup_id", "") or "",
+                                    getattr(order, "order_id", "") or "",
+                                    self._stable_error(exc),
+                                )
+                                continue
 
                         # Erosion gate (configurable active policy): the
                         # market fill moved the entry AFTER the creation
@@ -885,7 +957,7 @@ class Backtester:
                         # toward expiry/invalidation) and the erosion is
                         # logged. Stops/targets are never moved to
                         # manufacture compliance. No hardcoded floor: the
-                        # bound is trading_policy() for this symbol
+                        # bound is the effective policy for this stable strategy ID
                         # (global or exact-instrument override).
                         # Phase 13 fix (gap-semantics hole): the
                         # unsigned ratio alone cannot see a fill
@@ -898,7 +970,7 @@ class Backtester:
                             getattr(order, "direction", ""),
                             entry_price,
                             float(order.stop_loss or 0.0),
-                            float(order.take_profit or 0.0),
+                            validation_target,
                         ):
 
                             log.error(
@@ -909,7 +981,7 @@ class Backtester:
                                 getattr(order, "order_id", "") or "",
                                 entry_price,
                                 float(order.stop_loss or 0.0),
-                                float(order.take_profit or 0.0),
+                                validation_target,
                             )
 
                             continue
@@ -917,10 +989,10 @@ class Backtester:
                         actual_rr = order_rr(
                             entry_price,
                             float(order.stop_loss or 0.0),
-                            float(order.take_profit or 0.0),
+                            validation_target,
                         )
 
-                        if frozen_runtime_requested():
+                        if frozen_entry_policy:
                             # Frozen OOS replay semantics (Phase-14 era
                             # artifacts): the runtime policy layer does
                             # not apply; erosion is skipped below the era
@@ -945,36 +1017,39 @@ class Backtester:
 
                                 continue
                         else:
-                            # BREAKOUT_CONTINUATION fills through this gate under
-                            # the same active minimum-R policy as every other
-                            # path: the actual executable entry must satisfy
-                            # trading_policy() for the order's symbol after
-                            # the next-bar-open move.
-                            from core.risk.trading_policy import trading_policy
+                            # Re-derive the selected target from actual entry
+                            # and the original stop risk before validating the
+                            # executable candidate.
                             order_symbol = getattr(order, "symbol", "")
-                            active_policy = trading_policy(order_symbol)
-                            policy_min_rr = float(active_policy.min_rr)
-                            policy_max_rr = float(active_policy.max_rr)
                             if actual_rr is None or not risk_reward_allowed(
-                                actual_rr, exit_mode="FIXED_TARGET", symbol=order_symbol
+                                actual_rr, exit_mode="FIXED_TARGET", symbol=order_symbol,
+                                policy=active_policy,
+                                strategy_id=getattr(order, "strategy_id", ""),
                             ):
 
                                 log.error(
                                     "ORDER_SKIPPED_RR_EROSION "
                                     "setup_id=%s order_id=%s "
-                                    "actual_rr=%s min_rr=%.2f max_rr=%.2f",
+                                    "actual_rr=%s selected=0.5:%s",
                                     getattr(order, "setup_id", "") or "",
                                     getattr(order, "order_id", "") or "",
                                     actual_rr,
-                                    policy_min_rr,
-                                    policy_max_rr,
+                                    active_policy.rr_denominator,
                                 )
 
                                 continue
 
-                        self._resize_for_actual_entry(order, entry_price)
-
-                        order.entry = entry_price
+                        try:
+                            fill_candidate = self._resize_for_actual_entry(
+                                order, entry_price
+                            )
+                        except Exception as exc:
+                            self._reject_pre_fill_order(
+                                order_registry, order,
+                                "ACTUAL_ENTRY_SIZING_OR_COST_FAILURE: "
+                                + self._stable_error(exc),
+                            )
+                            continue
 
                         # Stage 4: the market fill moved the entry
                         # AFTER the creation gates ran (decision + risk
@@ -984,22 +1059,22 @@ class Backtester:
                         # `risk_reward` keeps the gated order-time
                         # value; `actual_risk_reward` records what
                         # the fill gave.
-                        order.actual_risk_reward = realized_rr(
-                            getattr(order, "direction", ""),
+                        fill_candidate.actual_risk_reward = realized_rr(
+                            getattr(fill_candidate, "direction", ""),
                             entry_price,
-                            float(order.stop_loss or 0.0),
-                            float(order.take_profit or 0.0),
+                            float(fill_candidate.stop_loss or 0.0),
+                            float(fill_candidate.take_profit or 0.0),
                         )
 
-                        order.terminal_bar = bar
+                        fill_candidate.terminal_bar = bar
 
-                        order.filled_bar = bar
+                        fill_candidate.filled_bar = bar
 
-                        order.waited_bars = max(
+                        fill_candidate.waited_bars = max(
                             bar
                             - (
                                 getattr(
-                                    order, "eligible_from_bar", None
+                                    fill_candidate, "eligible_from_bar", None
                                 )
                                 or bar
                             ),
@@ -1024,8 +1099,8 @@ class Backtester:
                             ),
                             bar,
                             entry_price,
-                            abs(entry_price - order.stop_loss),
-                            float(getattr(order, "actual_risk_reward",
+                            abs(entry_price - fill_candidate.stop_loss),
+                            float(getattr(fill_candidate, "actual_risk_reward",
                                           0.0) or 0.0),
                         )
 
@@ -1089,7 +1164,7 @@ class Backtester:
 
             # ---- 4. entry reachable ----------------------------
 
-            if not self._candle_touches_entry(candle, order):
+            if not self._candle_touches_entry(candle, fill_candidate):
 
                 continue
 
@@ -1146,7 +1221,7 @@ class Backtester:
 
                 continue
 
-            if self.portfolio_gate is not None and not self.portfolio_gate(order):
+            if self.portfolio_gate is not None and not self.portfolio_gate(fill_candidate):
 
                 continue
 
@@ -1170,19 +1245,85 @@ class Backtester:
 
                 continue
 
-            trade = self.simulator.open_trade(
-                order,
-                candle.timestamp,
-                quantity=getattr(order, "quantity", 1.0),
-                commission=getattr(order, "commission", 0.0),
-                slippage=getattr(order, "slippage", 0.0),
-            )
-
-            if trade is None:
-
+            staged_actual_entry = fill_candidate is not order
+            before_trade = getattr(self.simulator, "current_trade", None)
+            before_trade_count = self.simulator.registry.count()
+            simulator_order = fill_candidate if staged_actual_entry else order
+            open_kwargs = {
+                "quantity": getattr(simulator_order, "quantity", 1.0),
+                "commission": getattr(simulator_order, "commission", 0.0),
+                "slippage": getattr(simulator_order, "slippage", 0.0),
+            }
+            if staged_actual_entry:
+                open_kwargs["validated_sizing"] = True
+            try:
+                trade = self.simulator.open_trade(
+                    simulator_order,
+                    candle.timestamp,
+                    **open_kwargs,
+                )
+            except Exception as exc:
+                if self._simulator_proves_no_fill(before_trade, before_trade_count):
+                    self._reject_pre_fill_order(
+                        order_registry, order,
+                        "SIMULATOR_PRE_FILL_EXCEPTION: " + self._stable_error(exc),
+                    )
+                else:
+                    self._mark_unresolved_and_halt(
+                        order_registry, order,
+                        "SIMULATOR_OUTCOME_AMBIGUOUS_AFTER_MUTATION: "
+                        + self._stable_error(exc),
+                    )
                 continue
 
-            order_registry.mark_filled(order, trade)
+            if trade is None:
+                if self._simulator_proves_no_fill(before_trade, before_trade_count):
+                    self._reject_pre_fill_order(
+                        order_registry, order,
+                        "SIMULATOR_REFUSED_BEFORE_TRADE_MUTATION",
+                    )
+                else:
+                    self._mark_unresolved_and_halt(
+                        order_registry, order,
+                        "SIMULATOR_RETURNED_NO_TRADE_AFTER_MUTATION",
+                    )
+                continue
+
+            if staged_actual_entry and not self._trade_matches_candidate(
+                trade, fill_candidate
+            ):
+                self._mark_unresolved_and_halt(
+                    order_registry, order,
+                    "SIMULATOR_TRADE_DOES_NOT_MATCH_VALIDATED_CANDIDATE",
+                )
+                continue
+
+            if staged_actual_entry:
+                try:
+                    self._publish_candidate(order, fill_candidate)
+                except Exception as exc:
+                    self._mark_unresolved_and_halt(
+                        order_registry, order,
+                        "ACTUAL_ENTRY_CANDIDATE_PUBLICATION_AFTER_TRADE: "
+                        + self._stable_error(exc),
+                    )
+                    continue
+
+            try:
+                trade_id = order_registry.mark_filled(order, trade)
+            except Exception as exc:
+                self._mark_unresolved_and_halt(
+                    order_registry, order,
+                    "REGISTRY_FILL_TRANSITION_FAILED: "
+                    + self._stable_error(exc),
+                )
+                continue
+            if not trade_id or getattr(order, "status", None) != FILLED:
+                self._mark_unresolved_and_halt(
+                    order_registry, order,
+                    "REGISTRY_FILL_TRANSITION_NOT_CONFIRMED",
+                )
+                continue
 
             order.trade_id = getattr(trade, "trade_id", None)
 
@@ -1332,112 +1473,237 @@ class Backtester:
         """
         The market fill price for a NEXT_BAR_OPEN order: the OPEN of
         the entry bar (the first price reachable after the trigger
-        close). Falls back to the close only when the candle carries
-        no open (defensive; fabricated tick harnesses).
+        close). Missing or invalid open data returns None so the order
+        cannot be filled from a later-observed close.
         """
 
         open_ = getattr(candle, "open", None)
-
-        if open_ is not None:
-
-            return float(open_)
-
-        close = getattr(candle, "close", None)
-
-        if close is not None:
-
-            return float(close)
-
-        return 0.0
+        if open_ is None or isinstance(open_, bool):
+            return None
+        try:
+            value = float(open_)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return value if math.isfinite(value) and value > 0 else None
 
     def _resize_for_actual_entry(self, order, entry_price):
         """
-        Phase 5B: the BREAKOUT position is re-sized against the
-        ACTUAL entry -- the next-bar OPEN -- so the risk amount
-        RiskEngine froze is expressed over the real
-        |open - stop| distance, not the setup's resting-boundary
-        distance. This is what "real risk-sizing at the open entry"
-        means: a gaped-open fill does not silently multiply the
-        dollar risk inside the trade machinery.
-
-        quantity_actual = risk_amount / |actual_entry - stop|
-
-        Falls back to the order's existing quantity when the actual
-        distance is unusable (degenerate stop, zero risk amount), so
-        a bad fill never produces a zero/insane size.
+        Build a temporary actual-entry candidate. No registered-order
+        fields are changed until sizing, final caps and costs validate.
         """
-
-        if entry_price <= 0:
-
-            return
-
-        stop = float(getattr(order, "stop_loss", 0.0) or 0.0)
+        candidate = copy(order)
+        try:
+            entry_price = float(entry_price)
+            stop = float(getattr(candidate, "stop_loss", 0.0) or 0.0)
+            risk_amount = float(getattr(candidate, "risk_amount", 0.0) or 0.0)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("actual-entry sizing inputs are invalid") from exc
+        if not (math.isfinite(entry_price) and entry_price > 0
+                and math.isfinite(stop) and math.isfinite(risk_amount)
+                and risk_amount > 0):
+            raise ValueError("actual-entry sizing inputs must be finite and valid")
 
         distance = abs(entry_price - stop)
-
-        risk_amount = float(
-            getattr(order, "risk_amount", 0.0) or 0.0
-        )
-
-        if distance <= 0 or risk_amount <= 0:
-
-            return
-
+        if not math.isfinite(distance) or distance <= 0:
+            raise ValueError("actual-entry stop distance must be finite and positive")
         quantity = risk_amount / distance
+        if not math.isfinite(quantity) or quantity <= 0:
+            raise ValueError("actual-entry quantity must be finite and positive")
 
-        if quantity <= 0:
-
-            return
-
-        order.quantity = quantity
-
-        position_value = quantity * entry_price
-
+        candidate.entry = entry_price
+        if not frozen_runtime_requested():
+            from core.risk.trading_policy import trading_policy
+            from core.backtesting.accounting import selected_target_price
+            active_policy = trading_policy(getattr(candidate, "strategy_id", ""))
+            candidate.take_profit = selected_target_price(
+                getattr(candidate, "direction", ""), entry_price, stop,
+                active_policy,
+            )
+        candidate.quantity = quantity
+        candidate.position_value = quantity * entry_price
         balance = (
             self.account.state.equity
             if self.account.state.equity > 0
             else self.account.state.balance
         )
-
         if balance and balance > 0:
+            candidate.risk_percent = risk_amount / balance
 
-            order.risk_percent = risk_amount / balance
+        corrected, reasons = self.simulator.position_manager.audit(candidate)
+        if (not math.isfinite(float(corrected.quantity))
+                or corrected.quantity <= 0
+                or not getattr(corrected, "valid", True)):
+            raise ValueError("actual-entry quantity rejected: "
+                             + ("; ".join(reasons) if reasons else "dust/invalid"))
 
-        order.expected_loss = risk_amount
-
-        order.position_value = position_value
-
-        # 9Q-EXEC-01: Audit after resize — dust, precision, allocation cap via PositionManager
-        try:
-            corrected, reasons = self.simulator.position_manager.audit(order)
-            if corrected.quantity <= 0:
-                # Dust or invalid after resize → discard order (fail-soft)
-                order.quantity = 0
-                order.position_value = 0
-                order.valid = False
-                order.reason = "breakout resize dust/invalid: " + "; ".join(reasons) if reasons else "dust"
-                return
-            order.quantity = corrected.quantity
-            order.position_value = corrected.position_value
+        # PositionManager.audit may return its private _ManagedOrder
+        # adapter for duck-typed orders. Keep our independent candidate
+        # object as the publication payload and copy only audited fields;
+        # this also keeps the candidate's extra lifecycle fields intact.
+        if corrected is not candidate:
+            candidate.quantity = corrected.quantity
+            candidate.position_value = corrected.position_value
             if hasattr(corrected, "valid"):
-                order.valid = corrected.valid
-                order.reason = corrected.reason
-            # Phase 4 verified correction: re-mint costs from the
-            # ACTUAL fill notional (resized quantity x actual entry),
-            # not the setup-quantity notional they were minted from
-            # at order creation. Same CostSpec formula, fresh inputs.
-            # Only when the caller supplied an explicit spec; without
-            # one the order's costs pass through verbatim (legacy).
-            spec = getattr(self, "cost_spec", None)
-            compute = getattr(spec, "compute", None)
-            if callable(compute):
-                commission, slippage = compute(
-                    float(corrected.quantity) * float(entry_price)
-                )
-                order.commission = commission
-                order.slippage = slippage
+                candidate.valid = corrected.valid
+            if hasattr(corrected, "reason"):
+                candidate.reason = corrected.reason
+        candidate.entry = entry_price
+        final_quantity = float(candidate.quantity)
+        final_notional = float(candidate.position_value)
+        manager = self.simulator.position_manager
+        allocation_cap = float(manager.max_allocation)
+        if final_notional > allocation_cap:
+            quantum = Decimal(1).scaleb(-int(manager.quantity_precision))
+            exact_cap_quantity = (
+                Decimal(str(allocation_cap)) / Decimal(str(entry_price))
+            ).quantize(quantum, rounding="ROUND_DOWN")
+            entry_decimal = Decimal(str(entry_price))
+            cap_decimal = Decimal(str(allocation_cap))
+            while exact_cap_quantity > 0 and exact_cap_quantity * entry_decimal > cap_decimal:
+                exact_cap_quantity -= quantum
+            final_quantity = float(exact_cap_quantity)
+            candidate.quantity = final_quantity
+            candidate.position_value = final_quantity * entry_price
+            if final_quantity < float(manager.min_quantity):
+                raise ValueError("final capped quantity is below minimum quantity")
+            final_notional = float(candidate.position_value)
+        if (not math.isfinite(final_quantity) or final_quantity <= 0
+                or not math.isfinite(final_notional) or final_notional <= 0
+                or final_notional != final_quantity * entry_price):
+            raise ValueError("final actual-entry size is inconsistent")
+
+        actual_risk = final_quantity * distance
+        candidate.risk_amount = actual_risk
+        candidate.risk_percent = (
+            actual_risk / balance if balance and balance > 0 else 0.0
+        )
+        candidate.expected_loss = actual_risk
+        candidate.actual_risk_percent = (
+            actual_risk / balance if balance and balance > 0 else 0.0
+        )
+        candidate.expected_profit = (
+            abs(float(getattr(candidate, "take_profit", 0.0) or 0.0)
+                - entry_price) * final_quantity
+        )
+
+        spec = getattr(self, "cost_spec", None)
+        if spec is not None:
+            candidate.commission, candidate.slippage = Backtester._validated_cost_pair(
+                spec, final_notional
+            )
+        else:
+            # Explicit-zero legacy mode is valid only for zero costs. A
+            # nonzero hand-authored amount cannot be proven current at
+            # the actual entry/notional without a calculator.
+            for name in ("commission", "slippage"):
+                value = getattr(candidate, name, 0.0)
+                if isinstance(value, bool):
+                    raise ValueError("unverifiable nonzero %s" % name)
+                try:
+                    numeric = float(value)
+                except (TypeError, ValueError, OverflowError) as exc:
+                    raise ValueError("unverifiable %s" % name) from exc
+                if not math.isfinite(numeric) or numeric < 0 or numeric != 0.0:
+                    raise ValueError("cost calculator unavailable for nonzero %s" % name)
+                setattr(candidate, name, numeric)
+        return candidate
+
+    @staticmethod
+    def _validated_cost_pair(spec, position_value):
+        compute = getattr(spec, "compute", None)
+        if not callable(compute):
+            raise TypeError("cost calculator must expose callable compute(position_value)")
+        result = compute(position_value)
+        if not isinstance(result, (tuple, list)) or len(result) != 2:
+            raise ValueError("cost calculator must return exactly (commission, slippage)")
+        values = []
+        for name, value in zip(("commission", "slippage"), result):
+            if isinstance(value, (bool, complex, str, bytes, bytearray)) or not isinstance(
+                value, (Real, Decimal)
+            ):
+                raise TypeError("%s must be a real numeric scalar" % name)
+            try:
+                converted = float(value)
+            except (TypeError, ValueError, OverflowError) as exc:
+                raise ValueError("%s conversion failed" % name) from exc
+            # Accounting stores costs as binary floats. Do not silently
+            # turn a positive high-precision amount into a zero-cost fill.
+            try:
+                is_negative = value < 0
+                is_positive = value > 0
+            except Exception as exc:
+                raise ValueError("%s sign check failed" % name) from exc
+            if is_negative:
+                raise ValueError("%s must be non-negative" % name)
+            if not math.isfinite(converted):
+                raise ValueError("%s must be finite" % name)
+            if is_positive and converted == 0.0:
+                raise ValueError("%s underflows accounting precision" % name)
+            values.append(converted)
+        return tuple(values)
+
+    @staticmethod
+    def _stable_error(exc):
+        # Exception text can contain caller-supplied configuration or other
+        # sensitive material. Keep refusal reasons stable without echoing it.
+        return type(exc).__name__
+
+    @staticmethod
+    def _publish_candidate(order, candidate):
+        from dataclasses import fields, is_dataclass
+        if not is_dataclass(order) or not is_dataclass(candidate):
+            raise TypeError("registered order candidate must be a dataclass")
+        original = {item.name: getattr(order, item.name) for item in fields(order)}
+        try:
+            for item in fields(order):
+                setattr(order, item.name, getattr(candidate, item.name))
         except Exception:
-            pass
+            for name, value in original.items():
+                setattr(order, name, value)
+            raise
+
+    def _reject_pre_fill_order(self, order_registry, order, reason):
+        try:
+            rejected = order_registry.mark_rejected(order, reason=reason)
+        except Exception as exc:
+            rejected = False
+            reason += "; registry error=" + self._stable_error(exc)
+        if rejected:
+            log.error("BACKTEST_ORDER_REJECTED order_id=%s reason=%s",
+                      getattr(order, "order_id", ""), reason)
+            return True
+        self._mark_unresolved_and_halt(
+            order_registry, order, "REGISTRY_REFUSAL_TRANSITION_FAILED: " + reason
+        )
+        return False
+
+    def _mark_unresolved_and_halt(self, order_registry, order, reason):
+        try:
+            transitioned = order_registry.mark_unresolved(order, reason=reason)
+        except Exception as exc:
+            transitioned = False
+            reason += "; unresolved_transition=" + self._stable_error(exc)
+        if not transitioned:
+            reason += "; registry_state_preserved_for_operator_review"
+        self._fill_halted_reason = reason
+        log.critical("BACKTEST_FILL_LIFECYCLE_UNRESOLVED order_id=%s reason=%s",
+                     getattr(order, "order_id", ""), reason)
+
+    def _simulator_proves_no_fill(self, before_trade, before_count):
+        return (
+            getattr(self.simulator, "current_trade", None) is before_trade
+            and self.simulator.registry.count() == before_count
+        )
+
+    @staticmethod
+    def _trade_matches_candidate(trade, order):
+        for name in ("quantity", "entry", "commission", "slippage"):
+            try:
+                if float(getattr(trade, name)) != float(getattr(order, name)):
+                    return False
+            except (TypeError, ValueError, OverflowError, AttributeError):
+                return False
+        return True
 
     # ==================================================
     # Account Booking

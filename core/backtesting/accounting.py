@@ -64,6 +64,7 @@ for every downstream metric (PerformanceAnalytics, Account, Portfolio).
 _BREAKEVEN_TOL = 0.0
 
 import math
+from decimal import Decimal, InvalidOperation
 
 
 def notional(entry: float, quantity: float) -> float:
@@ -124,10 +125,10 @@ def realized_rr(direction: str, entry: float, stop_loss: float,
     NEGATIVE means the fill is already beyond the target (plan
     exceeded at entry — favorable gap-through-target) or the
     target is on the wrong side (plan broken). Zero risk (or any
-    non-finite leg) yields exactly 0.0 — never NaN/inf. The runtime
-    order-time gates use the active trading-policy bounds (default
-    1:1..1:20); this function measures fills and must never gate
-    them (a live market fill cannot be un-filled).
+    non-finite leg) yields exactly 0.0 — never NaN/inf. Active order-time
+    gates validate the selected strategy target from its explicit policy;
+    this function measures fills and must never gate them (a live market
+    fill cannot be un-filled).
     """
     try:
         entry_f = float(entry)
@@ -187,11 +188,14 @@ def risk_reward_allowed(
     rr: float,
     exit_mode: str = "FIXED_TARGET",
     symbol: str | None = None,
+    policy=None,
+    strategy_id: str | None = None,
 ) -> bool:
-    """Return whether a computed R:R satisfies the runtime policy.
+    """Return whether computed reward/risk equals the active selected 0.5:N.
 
     The frozen research threshold is deliberately not consulted here.
-    Trading policy resolves globally or by exact instrument override.
+    Engine R:R is reward-distance / initial-risk-distance. The selected
+    literal 0.5:N therefore corresponds to a reward/risk multiple of 2*N.
     """
     try:
         rr_f = float(rr)
@@ -204,9 +208,44 @@ def risk_reward_allowed(
         return False  # trailing exits must not be admitted through fixed-R:R gates
     if mode != "FIXED_TARGET":
         return False
-    from core.risk.trading_policy import trading_policy
-    policy = trading_policy(symbol)
-    return float(policy.min_rr) <= rr_f <= float(policy.max_rr)
+    if policy is None:
+        from core.risk.trading_policy import trading_policy
+        try:
+            policy = trading_policy(strategy_id)
+        except (TypeError, ValueError):
+            return False
+    return math.isclose(rr_f, policy.effective_reward_risk,
+                        rel_tol=1e-10, abs_tol=1e-10)
+
+
+def selected_target_price(direction: str, entry: float, initial_stop: float,
+                          policy) -> float:
+    """Derive a fixed target from validated entry, initial stop and 0.5:N."""
+    policy.validate()
+    try:
+        entry_d = Decimal(str(entry))
+        stop_d = Decimal(str(initial_stop))
+        numerator = Decimal(str(policy.rr_numerator))
+        denominator = Decimal(int(policy.rr_denominator))
+    except (InvalidOperation, TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("selected target inputs are invalid") from exc
+    if not all(value.is_finite() for value in (entry_d, stop_d, numerator, denominator)):
+        raise ValueError("selected target inputs must be finite")
+    risk = abs(entry_d - stop_d)
+    side = str(direction or "").upper()
+    if risk <= 0 or numerator != Decimal("0.5") or not 1 <= denominator <= 20:
+        raise ValueError("selected target risk or policy is invalid")
+    distance = risk * denominator / numerator
+    if side == "BULLISH" and stop_d < entry_d:
+        target_d = entry_d + distance
+    elif side == "BEARISH" and stop_d > entry_d:
+        target_d = entry_d - distance
+    else:
+        raise ValueError("directional initial-stop geometry is invalid")
+    target = float(target_d)
+    if not math.isfinite(target) or target <= 0:
+        raise ValueError("selected target must be finite and positive")
+    return target
 
 
 def order_rr(entry: float, stop_loss: float,

@@ -1,7 +1,7 @@
-"""Phase 99: breakout erosion enforces the ACTIVE minimum-R policy (no hard 6R).
+"""Phase 99: breakout erosion enforces the active minimum-R policy.
 
 The backtester BREAKOUT_CONTINUATION erosion gate must read
-trading_policy() for the order's symbol -- global default 1:1..1:20 or an
+trading_policy() for the order's symbol -- global default 6:1..1:20 or an
 exact-instrument override -- and never a hardcoded 6R floor.
 
 Uses the NamespaceDriven harness pattern (hand-minted breakout order with
@@ -99,50 +99,49 @@ class ErosionPolicyCase(unittest.TestCase):
         trading_policy_manager().set_instrument(
             self.OVERRIDE_SYMBOL, {"min_rr": float(minimum)})
 
-    def test_two_r_breakout_fills_under_default_policy(self):
-        # Setup 110/100/130; fill-bar open 110 -> actual RR exactly
-        # 2.0. Default active minimum is 1R: must FILL (the removed
-        # hardcoded 6R floor refused exactly this case).
+    def test_six_and_a_half_r_breakout_fills_under_default_policy(self):
+        # Setup 110/100/175; fill-bar open 110 -> actual RR exactly
+        # 6.5, above the mandatory 6R policy floor.
         sim, order = drive_breakout(
-            entry=110.0, stop=100.0, target=130.0,
+            entry=110.0, stop=100.0, target=175.0,
             fill_open=110.0, fill_high=115.0, fill_low=105.0)
         self.assertEqual(order.status, "FILLED")
         self.assertIsNotNone(sim.current_trade)
         self.assertAlmostEqual(sim.current_trade.entry, 110.0)
-        self.assertAlmostEqual(order.actual_risk_reward, 2.0)
+        self.assertAlmostEqual(order.actual_risk_reward, 6.5)
 
     def test_below_configured_minimum_refused(self):
-        # Same setup; fill-bar open 125 -> actual RR 0.2 < 1R:
+        # Same setup; fill-bar open 125 -> actual RR 2.0 < 6R:
         # refused, order keeps riding, no trade, no mutation.
         sim, order = drive_breakout(
-            entry=110.0, stop=100.0, target=130.0,
+            entry=110.0, stop=100.0, target=175.0,
             fill_open=125.0, fill_high=128.0, fill_low=124.0)
         self.assertIsNone(sim.current_trade)
         self.assertEqual(order.status, "PENDING")
         self.assertEqual(order.entry, 110.0)
 
-    def test_six_r_enforced_when_explicitly_configured(self):
-        # Operator sets min 6R for this instrument: the 2R fill above
+    def test_stricter_minimum_enforced_when_explicitly_configured(self):
+        # Operator sets min 7R for this instrument: the 6.5R fill above
         # is now refused...
-        self.set_min_rr(6.0)
+        self.set_min_rr(7.0)
         sim, order = drive_breakout(
-            entry=110.0, stop=100.0, target=130.0,
+            entry=110.0, stop=100.0, target=175.0,
             fill_open=110.0, fill_high=115.0, fill_low=105.0)
         self.assertIsNone(sim.current_trade)
         self.assertEqual(order.status, "PENDING")
-        # ...while an exact-6R fill is still accepted.
+        # ...while an exact-7R fill is still accepted.
         sim2, order2 = drive_breakout(
-            entry=100.0, stop=90.0, target=160.0,
+            entry=100.0, stop=90.0, target=170.0,
             fill_open=100.0, fill_high=105.0, fill_low=95.0)
         self.assertEqual(order2.status, "FILLED")
         self.assertIsNotNone(sim2.current_trade)
 
     def test_favorable_gap_cannot_exceed_configured_maximum_rr(self):
-        # The setup is 2R at 110, but a favorable gap to 101 with a stop at
-        # 100 creates 29R. The max-R gate must reject it rather than letting
+        # The setup is 6.5R at 110, but a favorable gap to 101 with a stop at
+        # 100 creates 74R. The max-R gate must reject it rather than letting
         # the erosion path enforce only the minimum.
         sim, order = drive_breakout(
-            entry=110.0, stop=100.0, target=130.0,
+            entry=110.0, stop=100.0, target=175.0,
             fill_open=101.0, fill_high=103.0, fill_low=100.5)
         self.assertIsNone(sim.current_trade)
         self.assertEqual(order.status, "PENDING")

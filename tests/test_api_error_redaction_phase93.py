@@ -34,3 +34,50 @@ def test_json_safe_exception_branch_redacts(monkeypatch):
     # path is taken, a configured secret must never survive it.
     out = _json_safe(RuntimeError("failed with AS-SECRET-MARKER-456 inside"))
     assert "AS-SECRET-MARKER-456" not in str(out)
+
+
+def test_json_safe_terminates_on_cyclic_graphs():
+    # Real MarketState objects reference their surroundings; _json_safe
+    # must terminate (its contract is "never raises") instead of
+    # recursing forever and taking down the whole data section.
+    from dataclasses import dataclass, field
+    from types import SimpleNamespace
+
+    cyclic_dict = {"symbol": "BTCUSDT"}
+    cyclic_dict["self"] = cyclic_dict
+    out = _json_safe(cyclic_dict)
+    assert out["symbol"] == "BTCUSDT"
+    assert out["self"] is None
+
+    node = SimpleNamespace(name="root")
+    node.parent = node
+    out = _json_safe(node)
+    assert out["name"] == "root"
+    assert out["parent"] is None
+
+    @dataclass
+    class MarketLike:
+        symbol: str = "BTCUSDT"
+        peer: object = field(default=None, repr=False)
+
+    market = MarketLike()
+    market.peer = market
+    out = _json_safe(market)
+    assert out["symbol"] == "BTCUSDT"
+    assert out["peer"] is None
+
+
+def test_json_safe_shared_references_still_serialize():
+    shared = {"v": 1}
+    out = _json_safe({"a": shared, "b": shared})
+    assert out == {"a": {"v": 1}, "b": {"v": 1}}
+
+
+def test_json_safe_deep_nesting_truncates_instead_of_recursing():
+    value = current = {}
+    for _ in range(500):
+        nxt = {}
+        current["n"] = nxt
+        current = nxt
+    out = _json_safe(value)  # must terminate
+    assert isinstance(out, dict)

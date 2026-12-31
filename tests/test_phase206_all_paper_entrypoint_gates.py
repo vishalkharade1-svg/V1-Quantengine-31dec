@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import threading
 from types import SimpleNamespace
 
 from core.history.candle import Candle
@@ -19,8 +20,8 @@ def candle(symbol="BTCUSDT", timestamp=None, *, closed=True, high=102):
 
 
 class PipelineSpy:
-    def __init__(self):
-        self.context = SimpleNamespace(market=SimpleNamespace(symbol="BTCUSDT"))
+    def __init__(self, symbol="BTCUSDT"):
+        self.context = SimpleNamespace(market=SimpleNamespace(symbol=symbol))
         self.calls = []
 
     def on_candle(self, event):
@@ -29,7 +30,8 @@ class PipelineSpy:
 
 def test_gated_paper_trading_engine_rejects_stale_before_pipeline():
     engine = GatedPaperTradingEngine.__new__(GatedPaperTradingEngine)
-    engine.pipeline = PipelineSpy()
+    pipeline = PipelineSpy()
+    engine._pipeline = pipeline
     engine.market_data_max_age_seconds = 5
     engine.market_data_expected_symbol = "BTCUSDT"
     engine.market_data_now_provider = lambda: NOW
@@ -37,14 +39,15 @@ def test_gated_paper_trading_engine_rejects_stale_before_pipeline():
     engine.rejected_market_data_candles = 0
 
     assert engine.run_candle(candle(timestamp=int(NOW.timestamp()) - 30)) is False
-    assert engine.pipeline.calls == []
+    assert pipeline.calls == []
     assert engine.rejected_market_data_candles == 1
     assert "MARKET_DATA_STALE" in engine.market_data_gate_decisions[-1].reason_codes
 
 
 def test_gated_paper_trading_engine_rejects_wrong_symbol_before_pipeline():
     engine = GatedPaperTradingEngine.__new__(GatedPaperTradingEngine)
-    engine.pipeline = PipelineSpy()
+    pipeline = PipelineSpy()
+    engine._pipeline = pipeline
     engine.market_data_max_age_seconds = 5
     engine.market_data_expected_symbol = "BTCUSDT"
     engine.market_data_now_provider = lambda: NOW
@@ -52,8 +55,45 @@ def test_gated_paper_trading_engine_rejects_wrong_symbol_before_pipeline():
     engine.rejected_market_data_candles = 0
 
     assert engine.run_candle(candle(symbol="ETHUSDT")) is False
-    assert engine.pipeline.calls == []
+    assert pipeline.calls == []
     assert "SYMBOL_MISMATCH" in engine.market_data_gate_decisions[-1].reason_codes
+
+
+def test_gated_paper_engine_requires_independent_expected_symbol():
+    engine = GatedPaperTradingEngine.__new__(GatedPaperTradingEngine)
+    pipeline = PipelineSpy(symbol=None)
+    engine._pipeline = pipeline
+    engine.market_data_max_age_seconds = 5
+    engine.market_data_expected_symbol = None
+    engine.market_data_now_provider = lambda: NOW
+    engine.market_data_gate_decisions = []
+    engine.rejected_market_data_candles = 0
+
+    # The incoming candle's symbol cannot supply its own expected identity.
+    assert engine.run_candle(candle(symbol="BTCUSDT")) is False
+    assert pipeline.calls == []
+    assert engine.rejected_market_data_candles == 1
+    assert engine.market_data_gate_decisions[-1].reason_codes == (
+        "EXPECTED_SYMBOL_REQUIRED",
+    )
+
+
+def test_gated_paper_engine_uses_public_pipeline_identity_when_not_configured():
+    engine = GatedPaperTradingEngine.__new__(GatedPaperTradingEngine)
+    pipeline = PipelineSpy(symbol="BTCUSDT")
+    engine._pipeline = pipeline
+    engine.market_data_max_age_seconds = 5
+    engine.market_data_expected_symbol = None
+    engine.market_data_now_provider = lambda: NOW
+    engine.market_data_gate_decisions = []
+    engine.rejected_market_data_candles = 0
+    engine._closed = False
+    engine._run_lock = threading.RLock()
+    engine._run_candle = lambda _candle: True
+
+    assert engine.run_candle(candle()) is True
+    assert engine.market_data_gate_decisions[-1].reason_codes == ("PAPER_DATA_ACCEPTED",)
+    assert engine.rejected_market_data_candles == 0
 
 
 def test_gated_verified_runtime_blocks_stale_before_paper_sink():
@@ -107,7 +147,8 @@ def test_gated_verified_runtime_accepts_fresh_subscribed_candle():
 
 def test_gated_paper_engine_clock_failure_fails_closed():
     engine = GatedPaperTradingEngine.__new__(GatedPaperTradingEngine)
-    engine.pipeline = PipelineSpy()
+    pipeline = PipelineSpy()
+    engine._pipeline = pipeline
     engine.market_data_max_age_seconds = 5
     engine.market_data_expected_symbol = "BTCUSDT"
     def broken_clock():
@@ -117,7 +158,7 @@ def test_gated_paper_engine_clock_failure_fails_closed():
     engine.rejected_market_data_candles = 0
 
     assert engine.run_candle(candle()) is False
-    assert engine.pipeline.calls == []
+    assert pipeline.calls == []
     assert engine.market_data_gate_decisions[-1].reason_codes == ("MARKET_DATA_GATE_ERROR",)
 
 
@@ -128,3 +169,17 @@ def test_gated_entrypoint_constructor_rejects_nonfinite_age_tolerance():
             pipeline=PipelineSpy(), event_bus=None,
             market_data_max_age_seconds=float("nan"),
         )
+
+
+def test_gated_entrypoint_constructors_reject_boolean_age_tolerances():
+    import pytest
+    for value in (True, False):
+        with pytest.raises(ValueError, match="finite and non-negative"):
+            GatedPaperTradingEngine(
+                pipeline=PipelineSpy(), event_bus=None,
+                market_data_max_age_seconds=value,
+            )
+        with pytest.raises(ValueError, match="finite and non-negative"):
+            GatedVerifiedPaperRuntime(
+                ["BTCUSDT"], market_data_max_age_seconds=value,
+            )

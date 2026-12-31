@@ -1,0 +1,336 @@
+ D .vscode/mcp.json
+ M BUILD_MANIFEST.sha256
+ M backtesting/backtester.py
+ M config/risk_settings.py
+ M config/settings.py
+ M config/trading_profile.py
+ M core/backtesting/accounting.py
+ M core/backtesting/trade.py
+ M core/backtesting/trade_simulator.py
+ M core/exchanges/delta/delta_environments.py
+ M core/exchanges/delta/delta_history.py
+ M core/exchanges/delta/delta_rest.py
+ M core/exchanges/market_data_validation.py
+ M core/exchanges/paper_data_quality_gate.py
+ M core/execution/economics.py
+ M core/execution/order_executor.py
+ M core/execution/order_registry.py
+ M core/live/broker_engine.py
+ M core/live/reconciler.py
+ M core/monitoring/api_server.py
+ M core/monitoring/dashboard.html
+ M core/monitoring/service.py
+ M core/options/position.py
+ M core/paper_trading/paper_trading_engine.py
+ M core/pipeline/institutional_pipeline.py
+ M core/pipeline/pipeline_context.py
+ M core/research/acquisition/accumulator.py
+ M core/research/acquisition/feasibility.py
+ M core/research/acquisition/provenance.py
+ M core/research/acquisition/quality.py
+ M core/research/analyzer/experiment_metrics.py
+ M core/research/counterfactual/__init__.py
+ M core/research/counterfactual/counterfactual_config.py
+ M core/research/counterfactual/counterfactual_runner.py
+ M core/research/counterfactual/opportunity_simulator.py
+ M core/research/discovery/candidate_space.py
+ M core/research/discovery/discovery_runner.py
+ M core/research/expiry_squeeze/__init__.py
+ M core/research/expiry_squeeze/recorder.py
+ M core/research/features/feature_analyzer.py
+ M core/research/intelligence/parameter_insights.py
+ M core/research/lab/counterfactual.py
+ M core/research/lab/experiment_config.py
+ M core/research/lab/metrics.py
+ M core/research/lab/simulated_trade.py
+ M core/research/ml/analyzer.py
+ M core/research/ml/split.py
+ M core/research/oos/engine.py
+ M core/research/oos/oos_types.py
+ M core/research/oos/period.py
+ M core/research/oos/report.py
+ M core/research/oos/validator.py
+ M core/research/oos_validation/execution.py
+ M core/research/oos_validation/periods.py
+ M core/research/oos_validation/report.py
+ M core/research/readiness/oos_execution_readiness.py
+ M core/research/regime/conditional.py
+ M core/research/researcher/experiments.py
+ M core/research/researcher/providers.py
+ M core/research/strategy_identity.py
+ M core/risk/contract_spec_factory.py
+ M core/risk/costs.py
+ M core/risk/order_intent.py
+ M core/risk/risk_engine.py
+ M core/risk/trading_policy.py
+ M core/runtime/gated_paper_entrypoints.py
+ M core/runtime/paper_main.py
+ M core/runtime/paper_runtime.py
+ M core/runtime/pipeline_registry.py
+ M core/runtime/realtime_engine.py
+ M core/scanning/symbol_pipeline.py
+ M core/setup/decision_engine.py
+ M core/setup/setup_candidate.py
+ M core/setup/trade_setup_builder.py
+ M core/validation/walk_forward.py
+ M data/delta/candle_session_gate.py
+ M data/delta/market_events.py
+ M data/delta/market_state_store.py
+ M data/delta/public_event_stream.py
+ M data/delta/verified_socket_transport.py
+ M data/delta/verified_strategy_dispatch.py
+ M data/realtime/stream_worker.py
+ M data/realtime/subscription_manager.py
+ M data/realtime/verified_replay.py
+ M data/runtime/risk_policy_overrides.json
+ M docs/phase10/runbook.md
+ M docs/research/PHASE208_EXPIRY_SQUEEZE_RECORDER.md
+ M main.py
+ M scripts/audit_phase64_strategy_recertification.py
+ M scripts/build_phase17_artifact.py
+ M scripts/build_phase18_artifact.py
+ M scripts/build_phase19_artifact.py
+ M scripts/build_phase30_oos_evidence.py
+ M scripts/recertify_strategy_digest.py
+ M tests/strategy_identity_evidence.py
+ M tests/test_api_error_redaction_phase93.py
+ M tests/test_api_server_9pf.py
+ M tests/test_backtester_breakout.py
+ M tests/test_breakout_policy_erosion_phase99.py
+ M tests/test_candle_session_gate_phase1.py
+ M tests/test_contract_spec_factory_phase2.py
+ M tests/test_counterfactual_simulation.py
+ M tests/test_delta_market_events_phase1.py
+ M tests/test_execution_ack_12.py
+ M tests/test_execution_lifecycle.py
+ M tests/test_hardening_stage123.py
+ M tests/test_level4_rr_exit_policy.py
+ M tests/test_live_boundary_14.py
+ M tests/test_oos_feasibility_17.py
+ M tests/test_oos_validation_18.py
+ M tests/test_option_position_exposure_phase462.py
+ M tests/test_paper_main_runtime.py
+ M tests/test_paper_runtime_boundary_certification.py
+ M tests/test_phase158_snapshot_neutrality.py
+ M tests/test_phase203_market_data_validation.py
+ M tests/test_phase204_paper_data_quality_gate.py
+ M tests/test_phase205_paper_runtime_quality_gate.py
+ M tests/test_phase206_all_paper_entrypoint_gates.py
+ M tests/test_phase207_realtime_orchestrator_gate_config.py
+ M tests/test_phase208_canonical_realtime_gate.py
+ M tests/test_phase30_oos_evidence.py
+ M tests/test_phase32_acquisition_accumulator.py
+ M tests/test_policy_authority_guard_phase100.py
+ M tests/test_policy_symbol_threading_phase132.py
+ M tests/test_realtime_chain_11c.py
+ M tests/test_research_intelligence_9e.py
+ M tests/test_research_ml_9g.py
+ M tests/test_researcher_9l.py
+ M tests/test_researcher_9m.py
+ M tests/test_researcher_9n.py
+ M tests/test_researcher_9o.py
+ M tests/test_runtime_report_9pc.py
+ M tests/test_stage123_operational.py
+ M tests/test_stage4_paper_certification.py
+ M tests/test_stage4_soak.py
+ M tests/test_trading_policy.py
+ M tests/test_verified_contract_phase5.py
+ M tests/test_verified_corrections_phase4.py
+ M tests/test_verified_public_candle_transport.py
+ M tests/test_verified_socket_transport_phase2.py
+ M tests/test_verified_strategy_dispatch_phase5.py
+ M tests/test_verified_transport_replay_phase24.py
+ M tests/test_versioned_economics_phase6.py
+ M tests/test_walk_forward.py
+?? .openchamber/
+?? backup_quantengine.ps1
+?? config/paper_contract_terms.json
+?? core/exchanges/local_credential_vault.py
+?? core/identity/canonical_instrument.py
+?? core/indicators/technical_series.py
+?? core/local_market_data_profile.py
+?? core/local_paper_account_profile.py
+?? core/local_platform_backup.py
+?? core/local_platform_control.py
+?? core/monitoring/paper_workstation.py
+?? core/monitoring/processed_candle_history.py
+?? core/monitoring/research_archive_summary.py
+?? core/monitoring/research_backtest_service.py
+?? core/monitoring/workstation_application_api.py
+?? core/monitoring/workstation_permissions.py
+?? core/options/delta_public_chain.py
+?? core/options/public_workstation.py
+?? core/paper_trading/operator_acl.py
+?? core/paper_trading/operator_auth.py
+?? core/paper_trading/paper_lifecycle_store.py
+?? core/paper_trading/paper_read_views.py
+?? core/paper_trading/quote_fill_model.py
+?? core/paper_trading/verified_contract_terms.py
+?? core/pipeline/stage_observations.py
+?? core/research/discovery/campaign_registry.py
+?? core/research/discovery/candidate_registry.py
+?? core/research/discovery/hypothesis_templates.py
+?? core/research/evaluation/
+?? core/research/expiry_squeeze/aggregation.py
+?? core/research/expiry_squeeze/bse_contract_master.py
+?? core/research/expiry_squeeze/features.py
+?? core/research/expiry_squeeze/labels.py
+?? core/research/expiry_squeeze/provider.py
+?? core/research/expiry_squeeze/replay.py
+?? core/research/expiry_squeeze/session_policy.py
+?? core/research/journal/opportunity_archive.py
+?? core/research/researcher/agent_roles.py
+?? core/risk/paper_rr_floor.py
+?? core/risk/strategy_audit.py
+?? core/risk/strategy_registry.py
+?? core/runtime/paper_entry_gate.py
+?? core/runtime/paper_lifecycle_coordinator.py
+?? core/runtime/paper_position_monitor.py
+?? core/setup/strategy_key.py
+?? data/candle_alignment.py
+?? data/candle_history_coverage.py
+?? data/delta/closed_candle_delivery_journal.py
+?? data/delta/india_public_evidence.py
+?? data/delta/raw_candle_journal.py
+?? data/realtime/verified_india_candle_transport.py
+?? data/realtime/verified_rest_candle_transport.py
+?? diagnose_quantengine.ps1
+?? docs/frontend_update/
+?? docs/production/
+?? docs/research/AI_STRATEGY_DISCOVERY_ACCEPTANCE.md
+?? docs/research/SENSEX_CAUSAL_REPLAY_READINESS.md
+?? reports/CURRENT_STRATEGY_IDENTITY_OBSERVATION.json
+?? reports/candle_delivery_recent_20261226.json
+?? reports/delta_global_candle_window_check_20261225.json
+?? reports/delta_global_contract_catalog_20261225.json
+?? reports/delta_global_contract_specs_20261225.json
+?? reports/delta_global_multiplex_20261226.json
+?? reports/delta_global_multiplex_30min_latest.json
+?? reports/delta_global_multiplex_resubscribe_20261226.json
+?? reports/delta_global_product_details_20261226.json
+?? reports/delta_global_rest_followup_20261225.json
+?? reports/delta_global_ws_replay_summary_20261225.json
+?? reports/delta_history_boundaries_20261226.json
+?? reports/delta_india_public_candles_20261221T072910640516Z.json
+?? reports/delta_india_public_candles_trades_20261221T073101101410Z.json
+?? reports/diagnostic_replay_20261221T091202Z_c270e18d.json
+?? reports/diagnostic_replay_20261221T091321Z_84f2268f.json
+?? reports/diagnostic_replay_20261221T091429Z_5ab5d25c.json
+?? reports/market_data_runtime_observation_20261224.csv
+?? reports/market_data_runtime_observation_20261225.csv
+?? reports/market_data_window_20261224.csv
+?? reports/paper_public_rest_followup_20261228/
+?? reports/paper_public_rest_observation_20261228/
+?? reports/recorded_candle_restart_20261225.json
+?? reports/recorded_paper_stages_20261226.json
+?? reports/ws_capture_20261225/
+?? reports/ws_capture_20261225_extended/
+?? reports/ws_replay_20261225/
+?? scripts/check_delta_history_windows.py
+?? scripts/check_delta_multiplex_candles.py
+?? scripts/check_delta_product_details.py
+?? scripts/local_platform_data.py
+?? scripts/observe_paper_public_rest.py
+?? scripts/paper_operator_admin.py
+?? scripts/recover_local_paper_admin.py
+?? scripts/replay_india_public_candles.py
+?? scripts/run_local_paper.py
+?? scripts/summarize_candle_deliveries.py
+?? scripts/summarize_paper_public_rest.py
+?? scripts/verify_recorded_candle_restart.py
+?? scripts/verify_recorded_paper_stages.py
+?? start_quantengine.ps1
+?? stop_quantengine.ps1
+?? tests/dashboard_account_permissions_smoke.js
+?? tests/dashboard_auto_refresh_smoke.js
+?? tests/dashboard_candle_chart_smoke.js
+?? tests/dashboard_capability_destinations_smoke.js
+?? tests/dashboard_chart_continuity_smoke.js
+?? tests/dashboard_command_center_smoke.js
+?? tests/dashboard_display_values_smoke.js
+?? tests/dashboard_equity_series_smoke.js
+?? tests/dashboard_exchange_connections_smoke.js
+?? tests/dashboard_historical_archive_summary_smoke.js
+?? tests/dashboard_local_market_profile_smoke.js
+?? tests/dashboard_local_readiness_smoke.js
+?? tests/dashboard_login_recovery_smoke.js
+?? tests/dashboard_market_storage_smoke.js
+?? tests/dashboard_market_transport_smoke.js
+?? tests/dashboard_operations_smoke.js
+?? tests/dashboard_paper_account_smoke.js
+?? tests/dashboard_paper_evaluation_smoke.js
+?? tests/dashboard_public_options_smoke.js
+?? tests/dashboard_research_compare_smoke.js
+?? tests/dashboard_runtime_freshness_smoke.js
+?? tests/dashboard_runtime_product_identity_smoke.js
+?? tests/dashboard_saved_chart_history_smoke.js
+?? tests/dashboard_security_audit_smoke.js
+?? tests/dashboard_shell_smoke.js
+?? tests/dashboard_table_sort_smoke.js
+?? tests/dashboard_technical_panels_smoke.js
+?? tests/dashboard_terminal_instrument_smoke.js
+?? tests/paper_quote_fixture.py
+?? tests/test_bse_contract_master_import.py
+?? tests/test_candle_alignment.py
+?? tests/test_canonical_instrument_master_phase1d.py
+?? tests/test_cost_resize_failure_m4.py
+?? tests/test_delta_history_boundaries.py
+?? tests/test_delta_public_option_catalog.py
+?? tests/test_delta_region_profiles.py
+?? tests/test_exchange_workstation_phase2.py
+?? tests/test_expiry_squeeze_aggregation.py
+?? tests/test_expiry_squeeze_features.py
+?? tests/test_expiry_squeeze_replay.py
+?? tests/test_expiry_squeeze_service_archive.py
+?? tests/test_expiry_squeeze_session_policy.py
+?? tests/test_india_public_evidence.py
+?? tests/test_intrabar_execution_semantics_m3.py
+?? tests/test_local_admin_recovery.py
+?? tests/test_local_diagnostic_backtest_service.py
+?? tests/test_local_exchange_credential_vault_phase2.py
+?? tests/test_local_first_run_setup_phase1.py
+?? tests/test_local_market_data_profile_phase1.py
+?? tests/test_local_paper_account_profile.py
+?? tests/test_local_platform_backup.py
+?? tests/test_local_public_product_universe.py
+?? tests/test_oos_execution_input_validation_phase1.py
+?? tests/test_oos_temporal_validation_phase1.py
+?? tests/test_opportunity_archive.py
+?? tests/test_outcome_boundary_m6.py
+?? tests/test_paper_adapter_routing.py
+?? tests/test_paper_lifecycle_capture_unavailable.py
+?? tests/test_paper_lifecycle_writer_fencing_phase1d.py
+?? tests/test_paper_operator_auth_phase1d.py
+?? tests/test_paper_policy_lifecycle_store.py
+?? tests/test_paper_position_monitor.py
+?? tests/test_paper_quote_fill_model.py
+?? tests/test_paper_rr_floor.py
+?? tests/test_paper_runtime_h3_lifecycle.py
+?? tests/test_paper_strategy_evaluation_gate.py
+?? tests/test_paper_verified_contract_terms.py
+?? tests/test_paper_workstation_readonly.py
+?? tests/test_pipeline_stage_observations.py
+?? tests/test_processed_candle_history.py
+?? tests/test_processed_chart_runtime.py
+?? tests/test_public_option_workstation.py
+?? tests/test_research_agent_roles.py
+?? tests/test_research_campaign_registry.py
+?? tests/test_research_candidate_registry.py
+?? tests/test_research_feasibility_validation_phase1.py
+?? tests/test_research_hypothesis_templates.py
+?? tests/test_research_provenance_validation_phase1.py
+?? tests/test_research_quality_integrity_phase1.py
+?? tests/test_research_ranking.py
+?? tests/test_research_replay_provenance.py
+?? tests/test_researcher_provider_advisory.py
+?? tests/test_rest_subscription_health.py
+?? tests/test_strategy_configuration_workstation_api.py
+?? tests/test_strategy_identity_cross_platform_phase9.py
+?? tests/test_strategy_registry_phase1b.py
+?? tests/test_strategy_rr_policy_m10.py
+?? tests/test_technical_series.py
+?? tests/test_verified_india_candle_transport.py
+?? tests/test_verified_rest_candle_transport_phase2.py
+?? tests/test_walkforward_overlap_m4.py
+?? tests/test_workstation_application_api_phase1.py
+?? tests/test_workstation_research_backtest_api.py

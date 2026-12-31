@@ -1,0 +1,84 @@
+{
+  "capture_complete": true,
+  "content_identity": "42932164de7b0b0a91fff05acbc5a8d47ca61aaf66f0c20a63830aeed6a09ef9",
+  "control_frames": 1,
+  "endpoint": "wss://public-socket.delta.exchange",
+  "frames": [
+    {
+      "classification": "control_or_unrequested",
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "ETHUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "ETHUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798188766276652700
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798188720000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798188720001036,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798188779739104200
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798188780000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798188780001075,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798188839763389200
+    }
+  ],
+  "include_control_frames": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "malformed_frames": 0,
+  "max_frames": 500,
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "schema": "quantengine.delta-public-capture.v1",
+  "started_unix": 1798188764.3122396,
+  "symbol": "ETHUSDT",
+  "timeout_seconds": 130
+}

@@ -211,6 +211,21 @@ class TestSampleAndRR(unittest.TestCase):
         decision, _ = decide_final(agg)
         self.assertEqual(decision, "OOS_BLOCKED")
 
+    def test_final_decision_rejects_inconsistent_aggregate_counts(self):
+        from core.research.oos_validation.report import decide_final
+        invalid = (
+            {"total_completed_trades": 60, "survived": 1,
+             "tested_periods": 0},
+            {"total_completed_trades": 60, "survived": 7,
+             "tested_periods": 6},
+            {"total_completed_trades": 60, "survived": 5,
+             "tested_periods": 6, "rejected": 0,
+             "inconclusive": 0, "unavailable": 0},
+        )
+        for aggregate in invalid:
+            with self.subTest(aggregate=aggregate), self.assertRaises(ValueError):
+                decide_final(aggregate)
+
     def test_period_gate_needs_ten_trades(self):
         from core.research.oos_validation.report import classify_period
         status, _ = classify_period({"orders": 5, "completed_trades": 0,
@@ -221,6 +236,152 @@ class TestSampleAndRR(unittest.TestCase):
                                       "wins": 0, "losses": 0,
                                       "gross_pnl": 0.0})
         self.assertEqual(status0, "UNAVAILABLE")
+
+    def test_settled_period_uses_net_pnl_after_costs(self):
+        from core.research.oos_validation.report import classify_period
+        base = {"orders": 12, "completed_trades": 10,
+                "wins": 8, "losses": 2, "gross_pnl": 100.0}
+        self.assertEqual(classify_period(dict(base, net_pnl=-1.0))[0],
+                         "REJECTED")
+        self.assertEqual(classify_period(dict(base, net_pnl=1.0))[0],
+                         "PROMISING")
+
+    def test_settled_period_without_net_economics_is_inconclusive(self):
+        from core.research.oos_validation.report import classify_period
+        status, reason = classify_period({
+            "orders": 12, "completed_trades": 10, "wins": 8,
+            "losses": 2, "gross_pnl": 100.0})
+        self.assertEqual(status, "INCONCLUSIVE")
+        self.assertIn("net economics unavailable", reason)
+
+    def test_settled_period_rejects_nonfinite_net_economics(self):
+        from core.research.oos_validation.report import classify_period
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                classify_period({"orders": 12, "completed_trades": 10,
+                                 "wins": 8, "losses": 2, "net_pnl": value})
+        for amount in (False, "12.5", b"12.5", bytearray(b"12.5")):
+            with self.subTest(amount=amount), self.assertRaises(ValueError):
+                classify_period({"orders": 12, "completed_trades": 10,
+                                 "wins": 8, "losses": 2,
+                                 "net_pnl": amount})
+
+    def test_aggregate_net_pnl_requires_complete_finite_period_values(self):
+        from core.research.oos_validation.report import aggregate_results
+        periods = [{"net_pnl": 2.5}, {"net_pnl": -1.0}]
+        self.assertEqual(aggregate_results(periods)["net_pnl"], 1.5)
+        self.assertIsNone(aggregate_results([periods[0], {}])["net_pnl"])
+        self.assertIsNone(aggregate_results([{"net_pnl": "2.5"}])["net_pnl"])
+        self.assertIsNone(aggregate_results([
+            {"net_pnl": 1e308}, {"net_pnl": 1e308}])["net_pnl"])
+
+    def test_aggregate_gross_pnl_rejects_nonfinite_and_overflow(self):
+        from core.research.oos_validation.report import aggregate_results
+        for value in (True, False, "2.5", b"2.5", float("nan"),
+                      float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                aggregate_results([{"gross_pnl": value}])
+        with self.assertRaises(ValueError):
+            aggregate_results([{"gross_pnl": 1e308}, {"gross_pnl": 1e308}])
+        with self.assertRaises(ValueError):
+            aggregate_results([{"gross_pnl": 1.0}, {"gross_pnl": False}])
+
+    def test_oos_pnl_aggregation_preserves_small_cancellation_terms(self):
+        from core.research.oos_validation.report import aggregate_results
+        periods = [
+            {"gross_pnl": 1e16, "net_pnl": 1e16},
+            {"gross_pnl": 1.0, "net_pnl": 1.0},
+            {"gross_pnl": -1e16, "net_pnl": -1e16},
+        ]
+        result = aggregate_results(periods)
+        self.assertEqual(result["gross_pnl"], 1.0)
+        self.assertEqual(result["net_pnl"], 1.0)
+
+    def test_oos_report_numeric_compatibility_defaults_and_repeatability(self):
+        from decimal import Decimal
+        from fractions import Fraction
+        from core.research.oos_validation.report import (
+            aggregate_results, classify_period,
+        )
+        self.assertEqual(classify_period({})[0], "UNAVAILABLE")
+        self.assertEqual(classify_period({
+            "orders": 10, "completed_trades": 10, "wins": 8,
+            "losses": 2, "net_pnl": Decimal("1.25")})[0], "PROMISING")
+        periods = [
+            {"gross_pnl": 3, "net_pnl": Fraction(1, 2),
+             "status": "PROMISING"},
+            {"gross_pnl": None, "net_pnl": 0.25,
+             "status": "INCONCLUSIVE"},
+        ]
+        first = aggregate_results(periods)
+        self.assertEqual(first["gross_pnl"], 3.0)
+        self.assertEqual(first["net_pnl"], 0.75)
+        self.assertEqual(first["inconclusive"], 1)
+        self.assertEqual(aggregate_results(periods), first)
+        self.assertEqual(aggregate_results([{}])["inconclusive"], 1)
+        self.assertIsNone(aggregate_results([])["net_pnl"])
+        self.assertEqual(aggregate_results([])["total_periods"], 0)
+
+    def test_oos_amounts_require_recognized_numeric_types(self):
+        from core.research.oos_validation.report import aggregate_results
+
+        class FloatConvertible:
+            def __float__(self):
+                return 1.0
+
+        with self.assertRaises(ValueError):
+            aggregate_results([{"gross_pnl": FloatConvertible()}])
+        self.assertEqual(aggregate_results([{
+            "gross_pnl": 1, "net_pnl": 0.5}])["gross_pnl"], 1.0)
+
+    def test_mixed_invalid_net_and_nonstring_status_values_fail_safely(self):
+        from core.research.oos_validation.report import aggregate_results
+        self.assertIsNone(aggregate_results([
+            {"net_pnl": 1.0}, {"net_pnl": False}])["net_pnl"])
+        for status in ("PASS", [], None):
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                aggregate_results([{"status": status}])
+
+    def test_oos_reporting_rejects_invalid_counts_and_statuses(self):
+        from core.research.oos_validation.report import (
+            aggregate_results, classify_period,
+        )
+        for bad_count in (True, -1, 1.5, "10", b"10"):
+            with self.subTest(bad_count=bad_count), self.assertRaises(ValueError):
+                classify_period({"orders": bad_count, "completed_trades": 0})
+            with self.subTest(aggregate_count=bad_count), self.assertRaises(ValueError):
+                aggregate_results([{"completed_trades": bad_count}])
+        for key in ("wins", "losses"):
+            for funnel in (
+                {"orders": 1, "completed_trades": 1, key: 1.5},
+                {"orders": 12, "completed_trades": 10, key: True},
+            ):
+                with self.subTest(key=key, funnel=funnel), self.assertRaises(ValueError):
+                    classify_period(funnel)
+        with self.assertRaises(ValueError):
+            aggregate_results([{"status": "PASS"}])
+
+    def test_oos_reporting_rejects_impossible_win_loss_totals(self):
+        from core.research.oos_validation.report import (
+            aggregate_results, classify_period,
+        )
+        with self.assertRaises(ValueError):
+            classify_period({"orders": 10, "completed_trades": 10,
+                             "wins": 8, "losses": 3, "net_pnl": 1.0})
+        with self.assertRaises(ValueError):
+            aggregate_results([{"completed_trades": 10, "wins": 8,
+                                "losses": 3}])
+
+    def test_oos_reporting_rejects_more_fills_than_orders(self):
+        from core.research.oos_validation.report import (
+            aggregate_results, classify_period,
+        )
+        with self.assertRaises(ValueError):
+            classify_period({"orders": 2, "completed_trades": 3,
+                             "wins": 2, "losses": 1, "net_pnl": 1.0})
+        with self.assertRaises(ValueError):
+            aggregate_results([{"orders": 2, "completed_trades": 2},
+                               {"orders": 1, "completed_trades": 2}])
 
     def test_actual_fill_rr_unavailable_with_zero_fills(self):
         art = load_artifact()

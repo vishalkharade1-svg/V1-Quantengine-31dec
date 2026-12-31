@@ -9,15 +9,19 @@ execution code.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+import math
 from typing import Any, Literal
 
 from data.delta.market_events import (
     InvalidMarketFrame,
     NormalizedCandle,
+    EventProvenance,
     normalize_candlestick_frame,
     normalize_l1_book_frame,
     normalize_l2_book_frame,
     normalize_trade_frame,
+    _timestamp,
 )
 from data.delta.candle_finality import CandleFinalityTracker
 from data.delta.candle_continuity import CandleContinuityTracker
@@ -93,6 +97,121 @@ class DeltaPublicEventStream:
             closed_candle=closed_candle if channel and str(channel).startswith("candlestick_") else None,
             data_gap_status=data_gap_status if channel and str(channel).startswith("candlestick_") else "UNKNOWN",
         )
+
+    def ingest_rest_candle(
+        self, row: Any, *, symbol: str, resolution: str,
+        receipt_timestamp: Any,
+    ) -> IngestResult:
+        """Normalize one raw public REST row through the same event state.
+
+        REST rows do not carry a provider publish timestamp or close flag.
+        Finality is therefore established only when a later candle start is
+        observed by ``CandleFinalityTracker``. No local clock inference is
+        used to mark a REST row closed.
+        """
+        channel = "history_rest"
+        if not isinstance(row, dict):
+            return self._result("REJECTED", channel, "row is not a mapping")
+        if not isinstance(symbol, str) or not symbol.strip():
+            return self._result("REJECTED", channel, "symbol is missing")
+        if not isinstance(resolution, str) or not resolution.strip():
+            return self._result("REJECTED", channel, "resolution is missing")
+        try:
+            from data.candle_builder import TIMEFRAME_SECONDS
+
+            window = TIMEFRAME_SECONDS.get(resolution)
+            if not isinstance(window, int) or window <= 0:
+                raise ValueError("unsupported resolution")
+            raw_time = row.get("time")
+            if isinstance(raw_time, bool):
+                raise ValueError("candle timestamp is invalid")
+            stamp_value = Decimal(str(raw_time).strip())
+            if (not stamp_value.is_finite()
+                    or stamp_value != stamp_value.to_integral_value()):
+                raise ValueError("candle timestamp is invalid")
+            stamp = int(stamp_value)
+            if stamp <= 0 or stamp % window:
+                raise ValueError("candle timestamp is not bucket aligned")
+
+            def positive(field):
+                value = float(row[field])
+                if not math.isfinite(value) or value <= 0:
+                    raise ValueError("%s must be finite and positive" % field)
+                return value
+
+            open_ = positive("open")
+            high = positive("high")
+            low = positive("low")
+            close = positive("close")
+            if high < max(open_, close) or low > min(open_, close) or high < low:
+                raise ValueError("candle OHLC geometry is impossible")
+            volume = None
+            if "volume" in row and row["volume"] is not None:
+                volume = float(row["volume"])
+                if not math.isfinite(volume) or volume < 0:
+                    raise ValueError("candle volume must be finite and nonnegative")
+            receipt = _timestamp(receipt_timestamp, "receipt timestamp")
+            event = NormalizedCandle(
+                provenance=EventProvenance(
+                    venue=self.venue,
+                    instrument=symbol.strip(),
+                    event_type="CANDLE",
+                    exchange_timestamp=stamp,
+                    receipt_timestamp=receipt,
+                    source_channel=channel,
+                    sequence=None,
+                    provider_publish_timestamp=None,
+                ),
+                resolution=resolution,
+                open=open_, high=high, low=low, close=close,
+                volume=volume,
+                price_basis="TRADED_PRICE",
+                candle_start_timestamp=stamp,
+                closed=False,
+            )
+        except (InvalidOperation, KeyError, TypeError, ValueError,
+                OverflowError) as error:
+            return self._result("REJECTED", channel, str(error))
+
+        applied = self.store.apply_rest_candle(event)
+        if not applied:
+            return self._result("DUPLICATE_OR_OLD", channel,
+                                "duplicate or old REST candle")
+        self.continuity.ingest(event)
+        closed_candle = self.finality.ingest(event)
+        gap_status = self.continuity.status(
+            self.venue, symbol.strip(), resolution,
+        )["status"]
+        self.store.set_gap_status(self.venue, symbol.strip(), gap_status)
+        self.event_store.append(event)
+        return self._result(
+            "APPLIED", channel, closed_candle=closed_candle,
+            data_gap_status=gap_status,
+        )
+
+    def restore_candle(self, event: NormalizedCandle) -> bool:
+        """Rebuild in-memory candle, continuity, and finality state only.
+
+        Used at transport startup from the validated normalized journal; it
+        never appends another record or dispatches a historical candle.
+        """
+        if not isinstance(event, NormalizedCandle):
+            raise TypeError("event must be a normalized candle")
+        applied = (self.store.apply_rest_candle(event)
+                   if event.provenance.source_channel == "history_rest"
+                   else self.store.apply_candle(event))
+        if not applied:
+            return False
+        self.continuity.ingest(event)
+        self.finality.ingest(event)
+        gap_status = self.continuity.status(
+            event.provenance.venue, event.provenance.instrument,
+            event.resolution,
+        )["status"]
+        self.store.set_gap_status(
+            event.provenance.venue, event.provenance.instrument, gap_status,
+        )
+        return True
 
     def repair_historical_candles(
         self, symbol: str, resolution: str, candles, *,

@@ -31,6 +31,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 import sys as _sys
 if str(ROOT) not in _sys.path:
     _sys.path.insert(0, str(ROOT))
+from core.research.strategy_identity import (
+    STRATEGY_FILES,
+    canonical_strategy_digest,
+)
 GATE_A_RAW = ROOT / "docs" / "audit" / "baseline_9s_delta_5000_raw.json"
 P14 = ROOT / "research" / "results" / "phase14_executable_edge_forensics.json"
 P17 = ROOT / "research" / "results" / "phase17_oos_feasibility.json"
@@ -39,29 +43,13 @@ ARTIFACT = ROOT / "research" / "results" / "phase18_oos_validation.json"
 
 GATE_A_END = 1788601440
 
-STRATEGY_FILES = [
-    "core/execution/entry_model.py",
-    "core/setup/trade_setup_builder.py",
-    "core/setup/decision_engine.py",
-    "core/execution/execution_engine.py",
-    "core/risk/risk_engine.py",
-    "core/backtesting/accounting.py",
-    "backtesting/backtester.py",
-    "core/paper_trading/paper_trading_engine.py",
-    "config/risk_settings.py",
-]
-
-
 def load(path):
     with io.open(str(path), encoding="utf-8") as fh:
         return json.load(fh)
 
 
 def strategy_hash():
-    joined = "".join(
-        hashlib.sha256((ROOT / n).read_bytes()).hexdigest()
-        for n in STRATEGY_FILES)
-    return hashlib.sha256(joined.encode()).hexdigest()
+    return canonical_strategy_digest(ROOT)[0]
 
 
 def dataset_hash(rows):
@@ -102,7 +90,7 @@ def main():
     cov = quality["coverage"]
     assert cov["start"] > GATE_A_END
     fresh_check = validate_freshness(rows, GATE_A_END)
-    assert fresh_check["strictly_after"]
+    assert fresh_check["valid"]
 
     # --- genuine OOS execution: 6 independent per-period runs ---
     slices = split_bars(rows, n_periods=6, prefix="OOS")
@@ -130,6 +118,7 @@ def main():
             "wins": funnel["wins"],
             "losses": funnel["losses"],
             "gross_pnl": funnel["gross_pnl"],
+            "net_pnl": funnel["net_pnl"],
             "scenario_pnl": {
                 "structural": scenarios.scenario_structural(
                     funnel["gross_pnl"])["net"],
@@ -155,6 +144,7 @@ def main():
         {"bars": p["observations"], "orders": p["orders"],
          "completed_trades": p["completed_trades"], "wins": p["wins"],
          "losses": p["losses"], "gross_pnl": p["gross_pnl"],
+         "net_pnl": p["net_pnl"],
          "status": p["status"]} for p in per_period
     ])
     decision, decision_reason = decide_final(

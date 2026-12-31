@@ -1,0 +1,8 @@
+{
+  "scope": "isolated production PAPER socket; entries disarmed",
+  "endpoint": "wss://public-socket.delta.exchange",
+  "symbol": "BTCUSDT",
+  "started_utc": "2026-12-25T13:35:25.029969+00:00",
+  "ended_utc": "2026-12-25T13:40:25.378227+00:00",
+  "elapsed_seconds": 300.36
+}

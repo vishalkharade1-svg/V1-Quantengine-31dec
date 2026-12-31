@@ -1,0 +1,234 @@
+{
+ "arms": {
+  "g2_gate_only_genuine5m": {
+   "config_fingerprint": "4ae9eff46a9298adbd62bd7dd62ff5e0e617d2841b6668d670cdc5a2b332bd73",
+   "counter_trend_mentions": 6,
+   "failure_code": null,
+   "feature_vetoes": null,
+   "feature_weights": {},
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_feature_vetoes": {},
+   "htf_gate_version": "direction_aware_v2",
+   "job_id": "8bf9698f-a737-47bc-ba15-e01827441890",
+   "ledger_records": 18786,
+   "metrics": {
+    "expectancy": -0.21367127963791666,
+    "max_drawdown": 1.2820276778275002,
+    "net_profit": -1.2820276778275,
+    "processed_bars": 11461,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.2557328278275,
+    "total_trades": 6,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "94339d0ac4a1ca0894e169050a600fc701ae38cb6fcbec0601474dd94ce86de5",
+   "records_with_contributions": 0,
+   "records_with_snapshot": 9975,
+   "snapshot_sources": {
+    "dataset": 9975
+   },
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788629400,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788760560,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788879600,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.3884008230515
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788912960,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.026535045238000002
+    },
+    {
+     "direction": "BEARISH",
+     "entry_time": 1788971520,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1281863051955
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1789137900,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1206340501365
+    }
+   ],
+   "veto_mentions": 0,
+   "wait_seconds": 187.4
+  },
+  "g2_momentum_veto_genuine5m": {
+   "config_fingerprint": "2f46a6d1d11d4f731b6679ce228c166cdd70a977f4b685c7200863414089e13c",
+   "counter_trend_mentions": 6,
+   "failure_code": null,
+   "feature_vetoes": {
+    "momentum": {
+     "bearish_rsi_above": 55.0,
+     "bullish_rsi_below": 45.0
+    }
+   },
+   "feature_weights": {},
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_feature_vetoes": {
+    "momentum": {
+     "bearish_rsi_above": 55.0,
+     "bullish_rsi_below": 45.0
+    }
+   },
+   "htf_gate_version": "direction_aware_v2",
+   "job_id": "361f2673-431f-4455-a3c6-b4de8ae5f644",
+   "ledger_records": 18786,
+   "metrics": {
+    "expectancy": -0.21367127963791666,
+    "max_drawdown": 1.2820276778275002,
+    "net_profit": -1.2820276778275,
+    "processed_bars": 11461,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.2557328278275,
+    "total_trades": 6,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "ebbcd7a8fc1f70d8a5c2f547cfc36ff99af089eac2d6db5a91d89debb4d59ac6",
+   "records_with_contributions": 0,
+   "records_with_snapshot": 9975,
+   "snapshot_sources": {
+    "dataset": 9975
+   },
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788629400,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788760560,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788879600,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.3884008230515
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788912960,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.026535045238000002
+    },
+    {
+     "direction": "BEARISH",
+     "entry_time": 1788971520,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1281863051955
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1789137900,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1206340501365
+    }
+   ],
+   "veto_mentions": 0,
+   "wait_seconds": 190.9
+  },
+  "g2_scored_all_genuine5m": {
+   "config_fingerprint": "1264b9056cb58d833e1ebe4c3941837f7c9322233e352c7d405773d071ad0aed",
+   "counter_trend_mentions": 6,
+   "failure_code": null,
+   "feature_vetoes": null,
+   "feature_weights": {
+    "momentum": 5.0,
+    "range": 3.0,
+    "trend": 5.0,
+    "volatility": 3.0,
+    "volume": 3.0
+   },
+   "htf_feature_snapshot": "htf-feature-snapshot/2",
+   "htf_feature_vetoes": {},
+   "htf_gate_version": "direction_aware_v2",
+   "job_id": "6197c41d-07f5-4dbc-a749-5cad1cda942e",
+   "ledger_records": 18786,
+   "metrics": {
+    "expectancy": -0.21367127963791666,
+    "max_drawdown": 1.2820276778275002,
+    "net_profit": -1.2820276778275,
+    "processed_bars": 11461,
+    "profit_factor": 0.0,
+    "total_modeled_costs": 0.2557328278275,
+    "total_trades": 6,
+    "win_rate": 0.0
+   },
+   "output_fingerprint": "3c9795f8a853df0c04e934405e327400a494036f6e34eb05d63ab0cef3c35ab3",
+   "records_with_contributions": 9975,
+   "records_with_snapshot": 9975,
+   "snapshot_sources": {
+    "dataset": 9975
+   },
+   "status": "COMPLETED",
+   "trades": [
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788629400,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.27442204095600004
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788760560,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.34384941325
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788879600,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.3884008230515
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1788912960,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.026535045238000002
+    },
+    {
+     "direction": "BEARISH",
+     "entry_time": 1788971520,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1281863051955
+    },
+    {
+     "direction": "BULLISH",
+     "entry_time": 1789137900,
+     "exit_reason": "INITIAL_STOP",
+     "pnl": -0.1206340501365
+    }
+   ],
+   "veto_mentions": 0,
+   "wait_seconds": 186.8
+  }
+ },
+ "bars": 11461,
+ "dataset_sha256": "986fdae1189f5695c710a3315a44fe3c649bed66687a0a18ea73247c338ef2ef",
+ "htf_dataset_sha256": "b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+ "window": [
+  1788601500,
+  1789289160
+ ]
+}

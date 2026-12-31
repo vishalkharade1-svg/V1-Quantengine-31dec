@@ -123,6 +123,80 @@ def resolve_ws_endpoint(environment: object) -> str:
         "UNKNOWN environment refuses endpoint resolution")
 
 
+# --- Explicit regional endpoint profiles (workstation credential routing) ---
+# Verified against official Delta documentation (docs.delta.exchange):
+# India keys work only on api.india.delta.exchange; the global
+# api.delta.exchange host rejects India keys with invalid_api_key.
+DELTA_INDIA_PRODUCTION = "DELTA_INDIA_PRODUCTION"
+DELTA_GLOBAL_PRODUCTION = "DELTA_GLOBAL_PRODUCTION"
+DELTA_TESTNET = "DELTA_TESTNET"
+
+INDIA_PRODUCTION_REST_URL = "https://api.india.delta.exchange"
+INDIA_PRODUCTION_WS_PUBLIC_URL = "wss://public-socket.india.delta.exchange"
+INDIA_PRODUCTION_WS_URL = "wss://socket.india.delta.exchange"
+TESTNET_INDIA_REST_URL = "https://cdn-ind.testnet.deltaex.org"
+TESTNET_INDIA_WS_PUBLIC_URL = "wss://socket-ind-pub.testnet.deltaex.org"
+TESTNET_INDIA_WS_URL = "wss://socket-ind.testnet.deltaex.org"
+GLOBAL_WS_URL = "wss://socket.delta.exchange"
+
+DELTA_PROFILES = {
+    DELTA_INDIA_PRODUCTION: {
+        "storage_environment": DELTA_INDIA_PRODUCTION,
+        "rest_url": INDIA_PRODUCTION_REST_URL,
+        "ws_public_url": INDIA_PRODUCTION_WS_PUBLIC_URL,
+        "ws_url": INDIA_PRODUCTION_WS_URL,
+        "label": "Delta Exchange India Production",
+    },
+    DELTA_GLOBAL_PRODUCTION: {
+        "storage_environment": PRODUCTION,
+        "rest_url": PRODUCTION_REST_URL,
+        "ws_public_url": PRODUCTION_WS_URL,
+        "ws_url": GLOBAL_WS_URL,
+        "label": "Delta Exchange Global Production",
+    },
+    DELTA_TESTNET: {
+        "storage_environment": DELTA_TESTNET,
+        "rest_url": TESTNET_INDIA_REST_URL,
+        "ws_public_url": TESTNET_INDIA_WS_PUBLIC_URL,
+        "ws_url": TESTNET_INDIA_WS_URL,
+        "label": "Delta Demo/Testnet",
+    },
+}
+
+
+def resolve_delta_profile(name):
+    """Resolve a workstation Delta endpoint profile (fail closed).
+
+    Accepts the explicit profile ids plus legacy PRODUCTION/SANDBOX
+    aliases. Legacy PRODUCTION keeps its historical storage key and
+    global endpoint; legacy SANDBOX keeps the global-demo endpoint.
+    Anything else raises EnvironmentError: credentials are never
+    silently routed to a different region's endpoint.
+    """
+    if not isinstance(name, str):
+        raise EnvironmentError("Delta endpoint profile is invalid")
+    key = name.strip().upper()
+    if key == PRODUCTION:
+        profile_id = DELTA_GLOBAL_PRODUCTION
+    elif key == SANDBOX:
+        return {
+            "profile_id": "LEGACY_SANDBOX",
+            "storage_environment": SANDBOX,
+            "rest_url": SANDBOX_REST_URL,
+            "ws_public_url": None,
+            "ws_url": None,
+            "label": "Legacy SANDBOX (global demo endpoint)",
+        }
+    elif key in DELTA_PROFILES:
+        profile_id = key
+    else:
+        raise EnvironmentError(
+            "unsupported Delta endpoint profile %r; select Delta India "
+            "Production, Delta Global Production, or Delta Demo/Testnet"
+            % (name,))
+    return {"profile_id": profile_id, **DELTA_PROFILES[profile_id]}
+
+
 def assert_endpoint_for_environment(environment: object,
                                     url: object) -> str:
     """Fail closed on any endpoint/environment mismatch.

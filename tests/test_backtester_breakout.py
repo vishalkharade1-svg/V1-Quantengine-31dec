@@ -41,13 +41,14 @@ order-block + liquidity fixture from test_execution_lifecycle.
 
 import unittest
 from unittest import mock
+import tempfile
 
 from config import risk_settings
 
 from core.market_state import MarketState
 
 from core.backtesting.trade_simulator import TradeSimulator
-from backtesting.backtester import Backtester
+from backtesting.backtester import BacktestCancelled, Backtester
 
 from core.execution.order_registry import FILLED
 from core.setup.trade_setup_builder import TradeSetupBuilder
@@ -60,6 +61,8 @@ from core.execution.entry_model import (
     EXECUTION_NEXT_BAR_OPEN,
 )
 from core.risk.order_intent import OrderIntent
+from core.risk.trading_policy import TradingPolicyManager
+from core.setup.strategy_key import INSTITUTIONAL_PIPELINE_STRATEGY_ID
 
 from tests.test_execution_lifecycle import (
     FakeIndicators,
@@ -72,6 +75,19 @@ def orders_for(registry, needle):
         o for o in registry.all()
         if needle in getattr(o, "setup_id", "")
     ]
+
+
+def register_test_strategy(manager, denominator=3):
+    definition = manager.register_definition(
+        strategy_id=INSTITUTIONAL_PIPELINE_STRATEGY_ID,
+        name="Institutional pipeline test", strategy_version="1.0.0",
+        symbols=["BTCUSDT"], timeframes=["1m"], status="CONFIGURATION_REQUIRED",
+        denominator=denominator,
+    )
+    definition = manager.transition_status(INSTITUTIONAL_PIPELINE_STRATEGY_ID,
+        "REGISTERED", expected_metadata_version=definition.metadata_version)
+    manager.transition_status(INSTITUTIONAL_PIPELINE_STRATEGY_ID, "PAPER_READY",
+        expected_metadata_version=definition.metadata_version)
 
 
 def orders_for_ob5(registry):
@@ -192,7 +208,8 @@ class EventBus:
         self.pipeline.on_candle(event)
 
 
-def run_world(candles, max_wait_bars=None, entry_mode=None):
+def run_world(candles, max_wait_bars=None, entry_mode=None,
+              cancel_check=None, progress_callback=None):
     """
     Replay candles through the canonical four-engine pipeline
     plus the real Backtester adapter, executing BREAKOUT.
@@ -206,12 +223,16 @@ def run_world(candles, max_wait_bars=None, entry_mode=None):
         risk_settings, "ENTRY_MODE", mode,
     ), mock.patch.object(
         risk_settings, "ACTIVE_ENTRY_MODES", (mode,),
-    ):
+    ), tempfile.TemporaryDirectory() as tmp:
+        manager = TradingPolicyManager(tmp + "/policy.json")
+        register_test_strategy(manager, 3)
         pipeline = WorldPipeline()
         event_bus = EventBus(pipeline)
         simulator = TradeSimulator()
         backtester = Backtester(pipeline, event_bus, simulator)
-        backtester.run(candles)
+        with mock.patch("core.risk.trading_policy._manager", manager):
+            backtester.run(candles, cancel_check=cancel_check,
+                           progress_callback=progress_callback)
         return backtester, simulator, pipeline, pipeline.context.order_registry
 
 
@@ -343,20 +364,17 @@ class TestBreakoutNextBarOpenFill(unittest.TestCase):
             order.risk_amount,
             places=6,
         )
-        # Execution-time RR truth is stamped on the fill.
+        # The selected target is recomputed from actual entry and the
+        # initial stop, preserving selected 0.5:3.
         self.assertAlmostEqual(
-            order.actual_risk_reward, 62.0 / 8.0, places=6
+            order.actual_risk_reward, 6.0, places=6
         )
 
     # -------------------------------------------------
 
-    def test_eroded_open_refuses_fill(self):
-        # Seeded setup is 6.0:1 at creation, but the entry-bar
-        # open at 165 erodes the executable geometry to ~=0.08:1,
-        # below the active 1:1 policy minimum. The fill must be
-        # refused (nothing booked, setup untouched) and the order
-        # must keep riding instead of being force-filled below
-        # the invariant.
+    def test_actual_entry_reanchors_selected_target_to_initial_stop(self):
+        # The same-candle eligible entry is 165. Target distance is
+        # recalculated from that actual entry and the initial stop.
         candles = [
             miss_candle(1),
             break_candle(2),
@@ -367,21 +385,17 @@ class TestBreakoutNextBarOpenFill(unittest.TestCase):
 
         order = orders_for_ob5(registry)[0]
 
-        self.assertIsNone(simulator.current_trade)
-        self.assertEqual(simulator.registry.count(), 0)
-        self.assertEqual(order.status, "PENDING")
-        # Frozen setup economics are intact (no mutation to
-        # manufacture compliance).
-        self.assertAlmostEqual(order.entry, 110.0)
+        self.assertIsNotNone(simulator.current_trade)
+        self.assertEqual(order.status, FILLED)
+        self.assertAlmostEqual(simulator.current_trade.entry, 165.0)
+        self.assertAlmostEqual(simulator.current_trade.take_profit, 555.0)
+        self.assertAlmostEqual(order.actual_risk_reward, 6.0)
+        self.assertAlmostEqual(order.entry, 165.0)
         self.assertAlmostEqual(order.risk_reward, 6.0)
 
-    def test_gap_through_target_refuses_fill(self):
-        # Entry bar opens at 175, THROUGH the 170 target
-        # (low 171 keeps the 100 stop intact, so no
-        # invalidation fires first). The unsigned ratio at
-        # that open is ~0.07 -- but worse, the fill itself
-        # is inverted (LONG filled above its target). It
-        # must be refused, setup untouched.
+    def test_gap_above_setup_target_uses_selected_target_from_actual_entry(self):
+        # The entry open is above the setup-time target. The selected
+        # target is derived from actual entry and the initial stop.
         gap = Candle(open_=175.0, high=176.0, low=171.0,
                      close=172.0, timestamp=3)
         candles = [
@@ -390,21 +404,14 @@ class TestBreakoutNextBarOpenFill(unittest.TestCase):
             gap,
         ]
 
-        with self.assertLogs("backtesting.backtester",
-                             level="ERROR") as logs:
-            b, simulator, pipeline, registry = run_world(candles)
+        b, simulator, pipeline, registry = run_world(candles)
 
         order = orders_for_ob5(registry)[0]
 
-        self.assertIsNone(simulator.current_trade)
-        self.assertEqual(simulator.registry.count(), 0)
-        self.assertEqual(order.status, "PENDING")
-        self.assertAlmostEqual(order.entry, 110.0)
-        # The geometry gate fired (not a touch-skip): the
-        # inverted fill was explicitly refused.
-        self.assertTrue(
-            any("ORDER_SKIPPED_INVERTED_FILL" in line
-                for line in logs.output))
+        self.assertIsNotNone(simulator.current_trade)
+        self.assertAlmostEqual(simulator.current_trade.entry, 175.0)
+        self.assertAlmostEqual(simulator.current_trade.take_profit, 625.0)
+        self.assertEqual(order.status, FILLED)
 
     def test_gap_through_stop_invalidates_first(self):
         # Entry bar opens at 95, through the 100 stop. Any
@@ -510,8 +517,10 @@ class TestShortGapSemantics(unittest.TestCase):
         backtester = Backtester(pipeline, None, simulator)
         context = pipeline.context
         order = OrderIntent(
+            strategy_id=INSTITUTIONAL_PIPELINE_STRATEGY_ID,
             direction="BEARISH", entry=100.0, stop_loss=110.0,
             take_profit=40.0, quantity=1.0, commission=0.0,
+            risk_amount=10.0,
             slippage=0.0, confidence=85.0, score=85.0,
             symbol="TEST", valid=True, setup_id="SHORT-1",
             entry_mode=ENTRY_MODE_BREAKOUT_CONTINUATION,
@@ -523,17 +532,20 @@ class TestShortGapSemantics(unittest.TestCase):
         minted.breakout_trigger_bar = 0
         minted.breakout_trigger_close = 99.0
         context.replay_index = 1
-        with mock.patch.object(
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = TradingPolicyManager(tmp + "/policy.json")
+            register_test_strategy(manager, 3)
+            with mock.patch("core.risk.trading_policy._manager", manager), mock.patch.object(
             risk_settings, "ACTIVE_ENTRY_MODES",
             (ENTRY_MODE_BREAKOUT_CONTINUATION,),
-        ):
-            backtester._execute_signal(entry_bar)
+            ):
+                backtester._execute_signal(entry_bar)
         return backtester, simulator, context, minted
 
-    def test_gap_through_target_refuses_fill(self):
-        # SHORT entry bar opens at 35, through the 40 target
-        # (high 39 keeps the 110 stop intact). Inverted fill
-        # refused; order rides.
+    def test_gap_beyond_selected_short_target_geometry_refuses_fill(self):
+        # SHORT entry at 35 would produce a non-positive selected
+        # target from the 110 initial stop; invalid target geometry
+        # must be refused before simulator handoff.
         bar = SimpleCandle(open_=35.0, high=39.0, low=34.0,
                            close=36.0, timestamp=1)
         with self.assertLogs("backtesting.backtester",
@@ -545,7 +557,7 @@ class TestShortGapSemantics(unittest.TestCase):
         self.assertEqual(registered.status, "PENDING")
         self.assertAlmostEqual(registered.entry, 100.0)
         self.assertTrue(
-            any("ORDER_SKIPPED_INVERTED_FILL" in line
+            any("ORDER_SKIPPED_SELECTED_RR_POLICY_OR_TARGET" in line
                 for line in logs.output))
 
     def test_gap_through_stop_invalidates_first(self):
@@ -567,6 +579,21 @@ class TestShortGapSemantics(unittest.TestCase):
         self.assertIsNotNone(simulator.current_trade)
         self.assertAlmostEqual(
             simulator.current_trade.entry, 100.0)
+
+    def test_missing_entry_open_does_not_fallback_to_close(self):
+        bar = type("CloseOnlyCandle", (), {
+            "high": 105.0, "low": 95.0, "close": 101.0,
+            "timestamp": 1,
+        })()
+        with self.assertLogs("backtesting.backtester", level="ERROR") as logs:
+            _, simulator, context, order = self._drive(bar)
+        self.assertIsNone(simulator.current_trade)
+        self.assertEqual(simulator.registry.count(), 0)
+        registered = context.order_registry.get(order.order_id)
+        self.assertEqual(registered.status, "REJECTED")
+        self.assertTrue(any(
+            "BACKTEST_ORDER_REJECTED" in line
+            for line in logs.output))
 
 
 class SimpleNamespaceDriven:
@@ -595,6 +622,36 @@ class SimpleCandle:
         self.timestamp = timestamp
         self.symbol = "TEST"
         self.timeframe = "1m"
+
+
+class TestBacktesterCancelAndProgress(unittest.TestCase):
+
+    def _candles(self):
+        return [
+            miss_candle(1), miss_candle(2), break_candle(3),
+            open_above_candle(4), win_after_candle(5),
+        ]
+
+    def test_cancel_check_stops_between_candles(self):
+        calls = []
+
+        def cancel_after_two():
+            return len(calls) >= 2
+
+        with self.assertRaises(BacktestCancelled):
+            run_world(
+                self._candles(), cancel_check=cancel_after_two,
+                progress_callback=lambda done, total: calls.append((done, total)))
+        self.assertEqual(calls, [(1, 5), (2, 5)])
+
+    def test_progress_callback_reports_each_candle(self):
+        seen = []
+        run_world(
+            self._candles(),
+            progress_callback=lambda done, total: seen.append((done, total)))
+        self.assertEqual(seen[0], (1, 5))
+        self.assertEqual(seen[-1], (5, 5))
+        self.assertEqual(len(seen), 5)
 
 
 if __name__ == "__main__":

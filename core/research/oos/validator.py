@@ -34,6 +34,7 @@ from core.research.counterfactual.counterfactual_runner import (
 )
 from core.research.oos import constants as _c
 from core.research.oos.oos_types import OosPeriodEvidence
+from core.research.oos.period import strict_decision_bar
 
 
 def _settled(outcome):
@@ -45,8 +46,40 @@ def _mean(xs):
     return sum(xs) / len(xs) if xs else None
 
 
+def _outcome_fits_period(outcome, record, config, candles, boundary):
+    """Prove a counterfactual label completed within this evaluation block."""
+    decision = strict_decision_bar(record)
+    outcome_decision = getattr(outcome, "decision_bar", None)
+    if (decision is None or isinstance(decision, bool)
+            or isinstance(outcome_decision, bool)
+            or outcome_decision != decision):
+        return False, "MISSING_OR_MISMATCHED_DECISION_BAR"
+    result = str(getattr(outcome, "result", "") or "").upper()
+    exit_bar = getattr(outcome, "exit_bar", None)
+    if result in ("WIN", "LOSS"):
+        if (not isinstance(exit_bar, int) or isinstance(exit_bar, bool)
+                or exit_bar <= decision):
+            return False, "MISSING_OR_INVALID_COMPLETED_EXIT"
+        if boundary is None or exit_bar > boundary:
+            return False, "OUTCOME_CROSSES_EVALUATION_BOUNDARY"
+        return True, None
+
+    # A not-reached entry is a complete negative observation only when
+    # its entire configured search window is inside the evaluation block.
+    if (not getattr(outcome, "filled", False)
+            and getattr(outcome, "exit_reason", "") == "ENTRY_NOT_REACHED"):
+        expiry = config.to_config().expiry
+        search_end = (len(candles) - 1 if expiry is None
+                      else min(len(candles) - 1, decision + int(expiry)))
+        if boundary is not None and search_end <= boundary:
+            return True, None
+        return False, "PENDING_ENTRY_WINDOW_CROSSES_EVALUATION_BOUNDARY"
+    return False, "OUTCOME_UNSETTLED_OR_UNRESOLVED"
+
+
 def evaluate_pool(records, candles, base_config, hypothesis, outcome_bars,
-                  gates, runner=None):
+                  gates, runner=None, evaluation_end_bar=None,
+                  require_outcome_boundary=False):
     """Re-evaluate candidate vs frozen baseline over one record pool.
 
     Returns a plain dict of deterministic metrics + a settled status.
@@ -71,12 +104,41 @@ def evaluate_pool(records, candles, base_config, hypothesis, outcome_bars,
 
     runner = runner or CounterfactualRunner(
         candles, baseline_id="baseline")
+    records = list(records)
     cand = runner.run_config(records, cand_cfg)
     base = runner.run_config(records, base_cfg)
+    raw_n = len(records)
+    outcome_exclusions = {}
+    if evaluation_end_bar is not None or require_outcome_boundary:
+        eligible = []
+        for index, record in enumerate(records):
+            if evaluation_end_bar is None:
+                outcome_exclusions["MISSING_OR_INVALID_EVALUATION_BOUNDARY"] = (
+                    outcome_exclusions.get(
+                        "MISSING_OR_INVALID_EVALUATION_BOUNDARY", 0) + 1)
+                continue
+            ok_candidate, candidate_reason = _outcome_fits_period(
+                cand[index], record, cand_cfg, candles, evaluation_end_bar)
+            ok_baseline, baseline_reason = _outcome_fits_period(
+                base[index], record, base_cfg, candles, evaluation_end_bar)
+            if ok_candidate and ok_baseline:
+                eligible.append(index)
+            else:
+                for reason in (candidate_reason, baseline_reason):
+                    if reason:
+                        outcome_exclusions[reason] = outcome_exclusions.get(reason, 0) + 1
+        records = [records[index] for index in eligible]
+        cand = [cand[index] for index in eligible]
+        base = [base[index] for index in eligible]
 
     c_settled = [o for o in cand if _settled(o)]
     b_settled = [o for o in base if _settled(o)]
     n = len(records)
+    boundary_metadata = {
+        "n_raw_opportunities": raw_n,
+        "n_outcome_excluded": raw_n - n,
+        "outcome_exclusion_reasons": dict(sorted(outcome_exclusions.items())),
+    }
     n_filled = sum(1 for o in cand if o.filled)
     n_trades = len(c_settled)
     wins = sum(1 for o in c_settled if (o.result or "").upper() == "WIN")
@@ -158,6 +220,7 @@ def evaluate_pool(records, candles, base_config, hypothesis, outcome_bars,
             "economic_acceptable": False, "sample_sufficient": False,
             "status": _c.PERIOD_STATUSES[-1],
             "reasons": ["no eligible opportunities in this period"],
+            **boundary_metadata,
         }
 
     if not sample_sufficient:
@@ -183,6 +246,7 @@ def evaluate_pool(records, candles, base_config, hypothesis, outcome_bars,
             "economic_acceptable": False, "sample_sufficient": False,
             "status": _c.PERIOD_STATUSES[2],
             "reasons": tuple(reasons),
+            **boundary_metadata,
         }
 
     if baseline_expectancy is None or expectancy is None \
@@ -205,6 +269,7 @@ def evaluate_pool(records, candles, base_config, hypothesis, outcome_bars,
             "economic_acceptable": False, "sample_sufficient": True,
             "status": _c.PERIOD_STATUSES[2],
             "reasons": tuple(reasons),
+            **boundary_metadata,
         }
 
     if loss_expansion:
@@ -244,14 +309,19 @@ def evaluate_pool(records, candles, base_config, hypothesis, outcome_bars,
         "sample_sufficient": True,
         "status": status,
         "reasons": tuple(reasons),
+        **boundary_metadata,
     }
 
 
 def evaluate_period(period_label, records, candles, base_config, hypothesis,
-                    outcome_bars, gates, runner=None):
+                    outcome_bars, gates, runner=None,
+                    evaluation_end_bar=None,
+                    require_outcome_boundary=False):
     """OosPeriodEvidence for one OOS period (frozen container)."""
     m = evaluate_pool(records, candles, base_config, hypothesis,
-                      outcome_bars, gates, runner=runner)
+                      outcome_bars, gates, runner=runner,
+                      evaluation_end_bar=evaluation_end_bar,
+                      require_outcome_boundary=require_outcome_boundary)
     return OosPeriodEvidence(
         period=period_label,
         n_opportunities=m["n_opportunities"],
@@ -276,4 +346,7 @@ def evaluate_period(period_label, records, candles, base_config, hypothesis,
         sample_sufficient=m["sample_sufficient"],
         status=m["status"],
         reasons=m["reasons"],
+        n_raw_opportunities=m.get("n_raw_opportunities", m["n_opportunities"]),
+        n_outcome_excluded=m.get("n_outcome_excluded", 0),
+        outcome_exclusion_reasons=m.get("outcome_exclusion_reasons", {}),
     )

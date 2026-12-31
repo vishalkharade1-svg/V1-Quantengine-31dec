@@ -26,6 +26,14 @@ from typing import Any
 @dataclass(slots=True)
 class OrderIntent:
 
+    strategy_id: str = ""
+
+    strategy_version: str = ""
+
+    policy_version: int = 0
+
+    metadata_version: int = 0
+
     # -------------------------------------------------
     # Trade
     # -------------------------------------------------
@@ -168,6 +176,10 @@ class OrderIntent:
     order_id: str = ""
 
     trade_id: str = ""
+
+    # Opaque PAPER policy-capture reference. This is linkage metadata only;
+    # it is not a policy digest and carries no identity-schema claim.
+    policy_capture_id: str = ""
 
     status: str = "NEW"
 

@@ -1,0 +1,560 @@
+{
+  "schema": "quantengine.delta-public-capture.v1",
+  "endpoint": "wss://public-socket.delta.exchange",
+  "symbol": "ETHUSDT",
+  "started_unix": 1798203876.864916,
+  "timeout_seconds": 1800.0,
+  "max_frames": 100000,
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "include_control_frames": true,
+  "frames": [
+    {
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798203878318278200,
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "ETHUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "ETHUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "classification": "control_or_unrequested"
+    },
+    {
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798203901163294500,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798203840000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798203840002429,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798203959856429500,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798203900000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798203901342496,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 4,
+      "receipt_unix_ns": 1798204019818539000,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798203960000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798203960002359,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 5,
+      "receipt_unix_ns": 1798204079811215800,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204020000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204020001090,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 6,
+      "receipt_unix_ns": 1798204139869514600,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204080000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204080001046,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 7,
+      "receipt_unix_ns": 1798204200538140000,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204140000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204140002010,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 8,
+      "receipt_unix_ns": 1798204259809193900,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204200000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204200660786,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 9,
+      "receipt_unix_ns": 1798204319817386700,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204260000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204260000970,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 10,
+      "receipt_unix_ns": 1798204379815857500,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204320000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204320001249,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 11,
+      "receipt_unix_ns": 1798204439812140100,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204380000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204380001600,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 12,
+      "receipt_unix_ns": 1798204500464159900,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204440000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204440001386,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 13,
+      "receipt_unix_ns": 1798204559824249500,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204500000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204500654445,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 14,
+      "receipt_unix_ns": 1798204619816483100,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204560000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204560001433,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 15,
+      "receipt_unix_ns": 1798204679813575900,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204620000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204620001216,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 16,
+      "receipt_unix_ns": 1798204739825307400,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204680000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204680001519,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 17,
+      "receipt_unix_ns": 1798204800425889500,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204740000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204740001744,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 18,
+      "receipt_unix_ns": 1798204860492827100,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204800000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204800613445,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 19,
+      "receipt_unix_ns": 1798204919891649900,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204860000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204860001533,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 20,
+      "receipt_unix_ns": 1798204980067095100,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204920000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204920001448,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 21,
+      "receipt_unix_ns": 1798205039814885800,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798204980000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798204980001234,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 22,
+      "receipt_unix_ns": 1798205100457418800,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205040000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205040001282,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 23,
+      "receipt_unix_ns": 1798205159823931000,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205100000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205100633271,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 24,
+      "receipt_unix_ns": 1798205219870672500,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205160000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205160001129,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 25,
+      "receipt_unix_ns": 1798205279829237600,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205220000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205220053075,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 26,
+      "receipt_unix_ns": 1798205340081515500,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205280000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205280002455,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 27,
+      "receipt_unix_ns": 1798205400332232400,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205340000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205340001486,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 28,
+      "receipt_unix_ns": 1798205459835987200,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205400000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205400002051,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 29,
+      "receipt_unix_ns": 1798205519835362100,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205460000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205460002707,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 30,
+      "receipt_unix_ns": 1798205579868904400,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205520000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205520002090,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    },
+    {
+      "receipt_ordinal": 31,
+      "receipt_unix_ns": 1798205639844758200,
+      "frame": {
+        "c": 1573.75,
+        "cst": 1798205580000000,
+        "h": 1573.75,
+        "l": 1573.75,
+        "o": 1573.75,
+        "res": "1m",
+        "sy": "ETHUSDT",
+        "ts": 1798205580051766,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "classification": "requested_public_data"
+    }
+  ],
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "control_frames": 1,
+  "malformed_frames": 0,
+  "capture_complete": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "content_identity": "69ab7cbc7dc40e430783dc09f20470d53d9e964e98747310b56ed62b6d6d4f62"
+}

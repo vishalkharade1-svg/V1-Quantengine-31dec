@@ -1,0 +1,93 @@
+{
+  "scope": "historical reader observation, not active app or live stream",
+  "samples": 29,
+  "first_sample_utc": "2026-12-25T16:04:20+00:00",
+  "last_sample_utc": "2026-12-25T16:34:20+00:00",
+  "max_sample_gap_seconds": 68,
+  "symbols": {
+    "BTCUSDT": {
+      "count_min": 184,
+      "count_max": 214,
+      "last_count": 214,
+      "first_latest_utc": "2026-12-25T16:03:00+00:00",
+      "last_latest_utc": "2026-12-25T16:33:00+00:00",
+      "unique_latest": 28,
+      "errors": 0,
+      "empty": 0,
+      "incomplete": 29,
+      "wider_retries": 0,
+      "rejected": 0,
+      "internal_gap_samples": 0
+    },
+    "DOGEUSDT": {
+      "count_min": 240,
+      "count_max": 240,
+      "last_count": 240,
+      "first_latest_utc": "2026-12-25T16:03:00+00:00",
+      "last_latest_utc": "2026-12-25T16:33:00+00:00",
+      "unique_latest": 28,
+      "errors": 0,
+      "empty": 0,
+      "incomplete": 0,
+      "wider_retries": 29,
+      "rejected": 0,
+      "internal_gap_samples": 0
+    },
+    "ETHUSDT": {
+      "count_min": 145,
+      "count_max": 175,
+      "last_count": 175,
+      "first_latest_utc": "2026-12-25T16:03:00+00:00",
+      "last_latest_utc": "2026-12-25T16:33:00+00:00",
+      "unique_latest": 28,
+      "errors": 0,
+      "empty": 0,
+      "incomplete": 29,
+      "wider_retries": 0,
+      "rejected": 0,
+      "internal_gap_samples": 0
+    },
+    "PAXGUSDT": {
+      "count_min": 240,
+      "count_max": 240,
+      "last_count": 240,
+      "first_latest_utc": "2026-12-25T16:03:00+00:00",
+      "last_latest_utc": "2026-12-25T16:33:00+00:00",
+      "unique_latest": 28,
+      "errors": 0,
+      "empty": 0,
+      "incomplete": 0,
+      "wider_retries": 29,
+      "rejected": 0,
+      "internal_gap_samples": 0
+    },
+    "SOLUSDT": {
+      "count_min": 16,
+      "count_max": 46,
+      "last_count": 46,
+      "first_latest_utc": "2026-12-25T16:03:00+00:00",
+      "last_latest_utc": "2026-12-25T16:33:00+00:00",
+      "unique_latest": 28,
+      "errors": 0,
+      "empty": 0,
+      "incomplete": 29,
+      "wider_retries": 0,
+      "rejected": 0,
+      "internal_gap_samples": 0
+    },
+    "XRPUSDT": {
+      "count_min": 240,
+      "count_max": 240,
+      "last_count": 240,
+      "first_latest_utc": "2026-12-25T16:03:00+00:00",
+      "last_latest_utc": "2026-12-25T16:33:00+00:00",
+      "unique_latest": 28,
+      "errors": 0,
+      "empty": 0,
+      "incomplete": 0,
+      "wider_retries": 29,
+      "rejected": 0,
+      "internal_gap_samples": 0
+    }
+  }
+}

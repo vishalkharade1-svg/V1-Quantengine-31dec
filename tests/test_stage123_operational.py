@@ -650,9 +650,9 @@ class TestDeterminism(unittest.TestCase):
             payload = {k: getattr(risk_settings, k) for k in keys}
             return json.dumps(payload, sort_keys=True)
         self.assertEqual(fingerprint(), fingerprint())
-        self.assertIn('"TRADING_MIN_RISK_REWARD": 1.0', fingerprint())
+        self.assertIn('"TRADING_MIN_RISK_REWARD": 6.0', fingerprint())
         self.assertIn('"TRADING_MAX_RISK_REWARD": 20.0', fingerprint())
-        # Legacy MIN_RISK_REWARD=6.0 remains for audit provenance only.
+        # The historical and active minimum both preserve the required 6:1.
 
 
 # --------------------------------------------------

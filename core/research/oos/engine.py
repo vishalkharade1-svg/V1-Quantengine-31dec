@@ -48,6 +48,7 @@ from core.research.oos.oos_types import (
 )
 from core.research.oos.period import (
     partition,
+    strict_decision_bar,
 )
 from core.research.oos.report import build_report
 from core.research.oos.robustness import classify
@@ -207,6 +208,17 @@ class OosValidationEngine:
             baseline_id="baseline")
 
         oos_periods = int(self.gates["oos_periods"])
+        finite_expiries = [
+            base_config.get("expiry"),
+            *(h.params.get("expiry") for h in hypotheses
+            if not h.seven_e_no_go
+            ),
+        ]
+        entry_expiry = None
+        if (finite_expiries and all(
+                isinstance(value, int) and not isinstance(value, bool)
+                and value > 0 for value in finite_expiries)):
+            entry_expiry = max(finite_expiries)
         partition_obj = partition(
             opportunities,
             oos_periods=oos_periods,
@@ -216,6 +228,7 @@ class OosValidationEngine:
             min_oos_opportunities_per_period=int(
                 self.gates["min_oos_opportunities_per_period"]),
             outcome_bars=outcome_bars,
+            expiry=entry_expiry,
         )
 
         obs_map = None
@@ -459,8 +472,13 @@ class OosValidationEngine:
 def _evaluate_period(records, candles, base_config, h, outcome_bars,
                      gates, period_label):
     """Per-period evidence via the frozen 9C replay (fixed label)."""
+    end_bars = [strict_decision_bar(record) for record in records]
+    end_bars = [bar for bar in end_bars if bar is not None]
     return evaluate_period(period_label, records, candles, base_config,
-                           h, outcome_bars, gates)
+                           h, outcome_bars, gates,
+                           evaluation_end_bar=max(end_bars)
+                           if end_bars else None,
+                           require_outcome_boundary=True)
 
 
 def _robustness_dict(robustness):

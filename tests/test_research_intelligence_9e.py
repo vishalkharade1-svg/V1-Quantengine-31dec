@@ -468,6 +468,25 @@ class InsightsTest(unittest.TestCase):
         bundles = [(_Cfg({"rr": 2.0}), _metrics(), "e2")] * 2
         self.assertEqual(parameter_insights(bundles, params=["rr"]), [])
 
+    def test_parameter_insight_canonicalizes_structured_values(self):
+        bundles = [
+            (_Cfg({"regime_filter": {"dimension": "trend_vs_range",
+                                     "label": ["TREND"]}}),
+             _metrics(expectancy=0.5), "trend-a"),
+            (_Cfg({"regime_filter": {"label": ["TREND"],
+                                     "dimension": "trend_vs_range"}}),
+             _metrics(expectancy=0.7), "trend-b"),
+            (_Cfg({"regime_filter": {"dimension": "trend_vs_range",
+                                     "label": ["RANGE"]}}),
+             _metrics(expectancy=-0.2), "range-a"),
+        ]
+        insights = parameter_insights(bundles, params=["regime_filter"])
+        self.assertEqual(len(insights), 1)
+        self.assertEqual(len(insights[0].rows), 2)
+        trend = next(row for row in insights[0].rows
+                     if row["value"]["label"] == ["TREND"])
+        self.assertEqual(trend["experiment_ids"], ["trend-a", "trend-b"])
+
     def test_directional_breakdown_groups_directions(self):
         bd = directional_breakdown([
             ("exp-A", {"ALL": _metrics(),

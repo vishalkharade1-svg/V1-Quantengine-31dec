@@ -1,0 +1,845 @@
+{
+  "scope": "isolated replay of recorded public frames; entries disarmed",
+  "results": [
+    {
+      "symbol": "BTCUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": false,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "BTCUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": true,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": false,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": true,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": false,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": true,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": false,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": true,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": false,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": true,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": false,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 0,
+          "failed": 0,
+          "paused": 5,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "source": "wss://public-socket.delta.exchange",
+      "evaluation_requested_in_replay": true,
+      "entry_armed": false,
+      "closed_delivered": 5,
+      "route_errors": 0,
+      "reconcile_errors": 0,
+      "stage_observations": {
+        "TradeSetupBuilder": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "DecisionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "ExecutionEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        },
+        "RiskEngine": {
+          "completed": 5,
+          "failed": 0,
+          "paused": 0,
+          "disabled": 0,
+          "validation_skipped": 0,
+          "accepted_candidates": 0,
+          "rejected_candidates": 0,
+          "risk_intents": 0,
+          "reasons": {},
+          "observation_errors": 0,
+          "last_candle_timestamp": 1798189140
+        }
+      },
+      "paper_adapter_calls": 0,
+      "paper_report": {
+        "orders_placed": 0,
+        "trades_closed": 0,
+        "equity_start": 2000.0,
+        "equity_end": 2000.0
+      }
+    }
+  ]
+}

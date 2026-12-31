@@ -3,8 +3,8 @@
 Proves, against production code (no mocks of the units under test):
 - CostSpec is the single production cost formula; defaults are
   explicit zero-cost; research ladders untouched.
-- the frozen research MIN_RISK_REWARD remains 6.0 (kept for audit), while runtime uses 1.0‑20.0
-  DecisionEngine/RiskEngine use the 1:1..1:20 trading policy;
+- the required 6.0 R:R floor applies to runtime policy as well as the
+  frozen research threshold; DecisionEngine/RiskEngine use 6:1..20:1;
   RiskEngine revalidates (defense in depth); tick-grid boundaries hold.
 - Dead config (trading profiles) is never read by production.
 """
@@ -121,33 +121,29 @@ class TestCostAuthority(unittest.TestCase):
 
 
 class TestRiskRewardAuthority(unittest.TestCase):
-    def test_runtime_policy_is_one_to_twenty(self):
+    def test_runtime_policy_is_six_to_twenty(self):
         from core.risk.trading_policy import trading_policy
         policy = trading_policy("TEST")
-        self.assertEqual(policy.min_rr, 1.0)
+        self.assertEqual(policy.min_rr, 6.0)
         self.assertEqual(policy.max_rr, 20.0)
-        # The frozen research threshold remains a separate research artifact.
-        self.assertTrue(
-        1.0 <= risk_settings.MIN_RISK_REWARD <= 20.0,
-        "frozen-era constant kept for audit"
-    )
+        self.assertEqual(risk_settings.MIN_RISK_REWARD, 6.0)
 
     def test_no_shadow_on_engine(self):
         self.assertFalse(hasattr(DecisionEngine, "MIN_RISK_REWARD"))
 
     def test_below_runtime_minimum_rejects(self):
-        c = candidate(entry=100.0, stop=90.0, tp=109.9)  # rr = 0.99
+        c = candidate(entry=100.0, stop=90.0, tp=159.9)  # rr = 5.99
         engine, context = decide([c])
         self.assertEqual(context.decision.all(), [])
         self.assertEqual(engine.rejected[0].reasons, ["Risk Reward"])
 
-    def test_one_to_one_boundary_accepts(self):
-        c = candidate(entry=100.0, stop=90.0, tp=110.0)  # rr = 1.0
+    def test_six_to_one_boundary_accepts(self):
+        c = candidate(entry=100.0, stop=90.0, tp=160.0)  # rr = 6.0
         _, context = decide([c])
         self.assertEqual(len(context.decision.all()), 1)
 
     def test_mid_range_accepts(self):
-        c = candidate(entry=100.0, stop=90.0, tp=150.0)  # rr = 5.0
+        c = candidate(entry=100.0, stop=90.0, tp=180.0)  # rr = 8.0
         _, context = decide([c])
         self.assertEqual(len(context.decision.all()), 1)
 
@@ -163,17 +159,17 @@ class TestRiskRewardAuthority(unittest.TestCase):
         self.assertEqual(engine.rejected[0].reasons, ["Risk Reward"])
 
     def test_tick_grid_boundary(self):
-        # 1.0R on-tick passes; one tick below the configured minimum fails.
-        ok = candidate(entry=100.0, stop=90.0, tp=110.0)
+        # 6.0R on-tick passes; one tick below the configured minimum fails.
+        ok = candidate(entry=100.0, stop=90.0, tp=160.0)
         _, ctx_ok = decide([ok])
         self.assertEqual(len(ctx_ok.decision.all()), 1)
-        short = candidate(entry=100.0, stop=90.0, tp=109.5)
+        short = candidate(entry=100.0, stop=90.0, tp=159.5)
         eng, ctx_short = decide([short])
         self.assertEqual(ctx_short.decision.all(), [])
         self.assertEqual(eng.rejected[0].reasons, ["Risk Reward"])
 
     def test_risk_engine_revalidates(self):
-        good = candidate(entry=100.0, stop=90.0, tp=150.0)  # rr = 5.0
+        good = candidate(entry=100.0, stop=90.0, tp=160.0)  # rr = 6.0
         order = size_order(good)
         self.assertIsInstance(order, OrderIntent)
         self.assertTrue(order)
@@ -183,14 +179,14 @@ class TestRiskRewardAuthority(unittest.TestCase):
         self.assertIsNone(size_order(bad))
 
     def test_risk_engine_ignores_lying_rr_field(self):
-        # Prices imply rr = 5.0 but the signal field claims 99. The gate
+        # Prices imply rr = 6.0 but the signal field claims 99. The gate
         # must use prices, never the self-reported field, and the order must
         # carry the authoritative computed ratio.
-        c = candidate(entry=100.0, stop=90.0, tp=150.0)
+        c = candidate(entry=100.0, stop=90.0, tp=160.0)
         c.risk_reward = 99.0
         order = size_order(c)
         self.assertIsInstance(order, OrderIntent)
-        self.assertAlmostEqual(order.risk_reward, 5.0)
+        self.assertAlmostEqual(order.risk_reward, 6.0)
 
 
 class FakePositions:
@@ -236,7 +232,7 @@ class TestReconcilerStartup(unittest.TestCase):
         self.assertTrue(rec.halt_new_orders)
         self.assertEqual(rec.drifts[-1]["kind"], "UNEXPECTED_POSITION")
 
-    def test_snapshot_match_arms(self):
+    def test_active_snapshot_requires_state_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "state.json")
             rec = Reconciler(executor=FakePositions([exch()]),
@@ -246,8 +242,10 @@ class TestReconcilerStartup(unittest.TestCase):
             rec2 = Reconciler(executor=FakePositions([exch()]),
                               snapshot_path=path)
             out = rec2.startup_check(dry_run=False)
-            self.assertEqual(out["verdict"], "MATCH")
-            self.assertFalse(rec2.halt_new_orders)
+            self.assertEqual(out["verdict"], "MISMATCH")
+            self.assertTrue(rec2.halt_new_orders)
+            self.assertEqual(
+                rec2.drifts[-1]["kind"], "STARTUP_RECOVERY_REQUIRED")
 
     def test_snapshot_open_but_exchange_flat_halts(self):
         # Crash with an open position, exchange stopped out while the
@@ -264,7 +262,8 @@ class TestReconcilerStartup(unittest.TestCase):
             out = rec2.startup_check(dry_run=False)
             self.assertEqual(out["verdict"], "MISMATCH")
             self.assertTrue(rec2.halt_new_orders)
-            self.assertEqual(rec2.drifts[-1]["kind"], "MISSING_POSITION")
+            self.assertEqual(
+                rec2.drifts[-1]["kind"], "STARTUP_RECOVERY_REQUIRED")
 
     def test_corrupt_snapshot_degrades_to_no_snapshot(self):
         with tempfile.TemporaryDirectory() as tmp:

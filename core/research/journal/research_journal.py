@@ -28,6 +28,7 @@ fabricated.
 ====================================================
 """
 
+import copy as _copy
 from dataclasses import dataclass, field
 
 from core.common.logging_config import get_logger
@@ -327,6 +328,7 @@ class ResearchJournal:
             ),
             bar=bar,
             timestamp=ts,
+            htf_snapshot=_copy.deepcopy(getattr(cand, "htf_snapshot", None)),
         )
 
         payload = {"direction": direction, "entry_mode": strategy}

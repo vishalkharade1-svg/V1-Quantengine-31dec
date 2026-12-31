@@ -1,0 +1,48 @@
+# Fly.io persistent worker configuration (staging/production owner-approved only).
+# DO NOT deploy without owner authorization and account credentials.
+# Region "bom" (Mumbai) chosen for India market-data latency; verify current
+# Fly region availability/pricing at deploy time.
+app = "quantengine-worker"
+primary_region = "bom"
+
+[build]
+  dockerfile = "../../Dockerfile"
+
+[mounts]
+  source = "quantengine_data"
+  destination = "/data"
+
+[[services]]
+  internal_port = 8788
+  force_https = true
+  protocol = "tcp"
+
+  [[services.ports]]
+    port = 8788
+    handlers = ["http"]
+
+  [[services.ports]]
+    port = 8789
+    handlers = ["http"]
+
+[[services.http_checks]]
+  path = "/api/workstation/v1/setup/status"
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "60s"
+
+[env]
+  LOCALAPPDATA = "/data"
+  QUANTENGINE_HOME = "/data"
+  PAPER_OPERATOR_AUTH_DB = "/data/operator-auth/operators.sqlite3"
+  PAPER_WORKSTATION_APP_API_ENABLED = "True"
+  PAPER_LOCAL_DEVELOPMENT_AUTH = "True"
+  EXECUTION_MODE = "PAPER"
+  PAPER_MODE = "True"
+  LIVE_MODE = "False"
+  ALLOW_LIVE = "False"
+  LIVE_EXECUTE = "False"
+
+[vm]
+  size = "shared-cpu-1x"
+  memory = "1gb"

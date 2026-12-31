@@ -1,0 +1,84 @@
+{
+  "capture_complete": true,
+  "content_identity": "d38b681af0430ecd07a84ffc87ce4c932b5d6136a05f8277e2bf8ecc7aa904e8",
+  "control_frames": 1,
+  "endpoint": "wss://public-socket.delta.exchange",
+  "frames": [
+    {
+      "classification": "control_or_unrequested",
+      "frame": {
+        "channels": [
+          {
+            "name": "trades",
+            "symbols": [
+              "SOLUSDT"
+            ]
+          },
+          {
+            "name": "candlestick_1m",
+            "symbols": [
+              "SOLUSDT"
+            ]
+          }
+        ],
+        "type": "subscriptions"
+      },
+      "receipt_ordinal": 1,
+      "receipt_unix_ns": 1798188766295005300
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798188720000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798188720000966,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 2,
+      "receipt_unix_ns": 1798188779794416300
+    },
+    {
+      "classification": "requested_public_data",
+      "frame": {
+        "c": 59.32,
+        "cst": 1798188780000000,
+        "h": 59.32,
+        "l": 59.32,
+        "o": 59.32,
+        "res": "1m",
+        "sy": "SOLUSDT",
+        "ts": 1798188780001978,
+        "type": "candlestick_1m",
+        "v": 0.0
+      },
+      "receipt_ordinal": 3,
+      "receipt_unix_ns": 1798188839858633500
+    }
+  ],
+  "include_control_frames": true,
+  "limitations": [
+    "Public receipt order is not a documented exchange sequence.",
+    "No candle frame is considered closed without an evidenced finality rule.",
+    "Absence of frames during this bounded capture is not proof of channel absence."
+  ],
+  "malformed_frames": 0,
+  "max_frames": 500,
+  "observed_channels": [
+    "candlestick_1m",
+    "subscriptions"
+  ],
+  "requested_channels": [
+    "trades",
+    "candlestick_1m"
+  ],
+  "schema": "quantengine.delta-public-capture.v1",
+  "started_unix": 1798188764.312675,
+  "symbol": "SOLUSDT",
+  "timeout_seconds": 130
+}

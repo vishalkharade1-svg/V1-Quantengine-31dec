@@ -1,0 +1,2005 @@
+{
+ "analysis": {
+  "summary": {
+   "base_net_deltas": [
+    0.23205667256800006,
+    -0.0018355430620000668,
+    -0.82903795462575,
+    0.0
+   ],
+   "h1_promotion_criteria_met": false,
+   "pooled_net_delta": -0.598817,
+   "pooled_trades_off": 38,
+   "pooled_trades_on": 40,
+   "positive_units": 1
+  },
+  "units": {
+   "BTC-WA": {
+    "base": {
+     "added": 4,
+     "added_detail": [
+      [
+       1789383900,
+       "BULLISH",
+       -0.18875832540600002,
+       "INITIAL_STOP"
+      ],
+      [
+       1789495380,
+       "BULLISH",
+       -0.211228206475,
+       "INITIAL_STOP"
+      ],
+      [
+       1789818240,
+       "BULLISH",
+       0.39577244052000005,
+       "TAKE_PROFIT"
+      ],
+      [
+       1789831800,
+       "BULLISH",
+       -0.130211161366,
+       "INITIAL_STOP"
+      ]
+     ],
+     "dd_off": 3.267258835168832,
+     "dd_on": 3.5045347705950007,
+     "exp_delta": 0.01743690109049176,
+     "exp_off": -0.012059942698884617,
+     "exp_on": 0.0053769583916071445,
+     "mean_hold_OFF": 423.8,
+     "mean_hold_ON": 383.1,
+     "net_delta": 0.23205667256800006,
+     "net_off": -0.15677925508550003,
+     "net_on": 0.07527741748250003,
+     "pf_off": 0.9548320678076673,
+     "pf_on": 1.0207105032625723,
+     "regime_OFF": {
+      "RANGE": [
+       1,
+       -0.211023
+      ],
+      "TRANSITION+HIVOL": [
+       2,
+       -0.327108
+      ],
+      "TREND": [
+       3,
+       -0.613575
+      ],
+      "TREND+HIVOL": [
+       7,
+       0.994926
+      ]
+     },
+     "regime_ON": {
+      "RANGE": [
+       1,
+       -0.211023
+      ],
+      "TRANSITION+HIVOL": [
+       2,
+       -0.327108
+      ],
+      "TREND": [
+       5,
+       -0.414017
+      ],
+      "TREND+HIVOL": [
+       5,
+       1.157636
+      ],
+      "UNKNOWN+HIVOL": [
+       1,
+       -0.130211
+      ]
+     },
+     "removed": 3,
+     "removed_detail": [
+      [
+       1789337160,
+       "BEARISH",
+       -0.016907204361000003,
+       "INITIAL_STOP"
+      ],
+      [
+       1789493760,
+       "BULLISH",
+       -0.145803392094,
+       "INITIAL_STOP"
+      ],
+      [
+       1789819740,
+       "BULLISH",
+       -0.20377132884000004,
+       "INITIAL_STOP"
+      ]
+     ],
+     "shared": 10,
+     "substituted_pairs": 3,
+     "trades_off": 13,
+     "trades_on": 14
+    },
+    "stressed": {
+     "added": 4,
+     "added_detail": [
+      [
+       1789383900,
+       "BULLISH",
+       -0.24464716868,
+       "INITIAL_STOP"
+      ],
+      [
+       1789495380,
+       "BULLISH",
+       -0.30745143550000004,
+       "INITIAL_STOP"
+      ],
+      [
+       1789818240,
+       "BULLISH",
+       0.1798855856,
+       "TAKE_PROFIT"
+      ],
+      [
+       1789831800,
+       "BULLISH",
+       -0.15849295748,
+       "INITIAL_STOP"
+      ]
+     ],
+     "dd_off": 4.1549821248199805,
+     "dd_on": 4.512735524100208,
+     "exp_delta": 0.003676926773131875,
+     "exp_off": -0.09609129078384619,
+     "exp_on": -0.09241436401071432,
+     "mean_hold_OFF": 423.8,
+     "mean_hold_ON": 383.1,
+     "net_delta": -0.04461431595999987,
+     "net_off": -1.2491867801900005,
+     "net_on": -1.2938010961500004,
+     "pf_off": 0.7190773491769129,
+     "pf_on": 0.7230276572315332,
+     "regime_OFF": {
+      "RANGE": [
+       1,
+       -0.280852
+      ],
+      "TRANSITION+HIVOL": [
+       2,
+       -0.527424
+      ],
+      "TREND": [
+       3,
+       -0.853418
+      ],
+      "TREND+HIVOL": [
+       7,
+       0.412507
+      ]
+     },
+     "regime_ON": {
+      "RANGE": [
+       1,
+       -0.280852
+      ],
+      "TRANSITION+HIVOL": [
+       2,
+       -0.527424
+      ],
+      "TREND": [
+       5,
+       -0.933885
+      ],
+      "TREND+HIVOL": [
+       5,
+       0.606852
+      ],
+      "UNKNOWN+HIVOL": [
+       1,
+       -0.158493
+      ]
+     },
+     "removed": 3,
+     "removed_detail": [
+      [
+       1789337160,
+       "BEARISH",
+       -0.019216433580000004,
+       "INITIAL_STOP"
+      ],
+      [
+       1789493760,
+       "BULLISH",
+       -0.17512877132000002,
+       "INITIAL_STOP"
+      ],
+      [
+       1789819740,
+       "BULLISH",
+       -0.29174645520000003,
+       "INITIAL_STOP"
+      ]
+     ],
+     "shared": 10,
+     "substituted_pairs": 3,
+     "trades_off": 13,
+     "trades_on": 14
+    },
+    "window": [
+     1789289160,
+     1789856880
+    ]
+   },
+   "BTC-WB": {
+    "base": {
+     "added": 1,
+     "added_detail": [
+      [
+       1790280960,
+       "BEARISH",
+       -1.631496453132,
+       "INITIAL_STOP"
+      ]
+     ],
+     "dd_off": 2.185856521119149,
+     "dd_on": 2.187692064181192,
+     "exp_delta": -0.0002039492291111139,
+     "exp_off": 0.08909075965072222,
+     "exp_on": 0.0888868104216111,
+     "mean_hold_OFF": 302.7,
+     "mean_hold_ON": 320.3,
+     "net_delta": -0.0018355430620000668,
+     "net_off": 0.8018168368565,
+     "net_on": 0.7999812937944999,
+     "pf_off": 1.2158424093582079,
+     "pf_on": 1.2152419426461296,
+     "regime_OFF": {
+      "TREND": [
+       2,
+       -0.161245
+      ],
+      "TREND+HIVOL": [
+       7,
+       0.963062
+      ]
+     },
+     "regime_ON": {
+      "TREND": [
+       2,
+       -0.161245
+      ],
+      "TREND+HIVOL": [
+       7,
+       0.961226
+      ]
+     },
+     "removed": 1,
+     "removed_detail": [
+      [
+       1790290500,
+       "BEARISH",
+       -1.62966091007,
+       "INITIAL_STOP"
+      ]
+     ],
+     "shared": 8,
+     "substituted_pairs": 1,
+     "trades_off": 9,
+     "trades_on": 9
+    },
+    "stressed": {
+     "added": 1,
+     "added_detail": [
+      [
+       1790280960,
+       "BEARISH",
+       -1.8722306869600003,
+       "INITIAL_STOP"
+      ]
+     ],
+     "dd_off": 2.5994348708202324,
+     "dd_on": 2.6023098931800632,
+     "exp_delta": -0.0003194469288888939,
+     "exp_off": -0.022673918492222306,
+     "exp_on": -0.0229933654211112,
+     "mean_hold_OFF": 302.7,
+     "mean_hold_ON": 320.3,
+     "net_delta": -0.0028750223600000346,
+     "net_off": -0.20406526643000075,
+     "net_on": -0.2069402887900008,
+     "pf_off": 0.9536031002273575,
+     "pf_on": 0.9529801620349085,
+     "regime_OFF": {
+      "TREND": [
+       2,
+       -0.247622
+      ],
+      "TREND+HIVOL": [
+       7,
+       0.043557
+      ]
+     },
+     "regime_ON": {
+      "TREND": [
+       2,
+       -0.247622
+      ],
+      "TREND+HIVOL": [
+       7,
+       0.040681
+      ]
+     },
+     "removed": 1,
+     "removed_detail": [
+      [
+       1790290500,
+       "BEARISH",
+       -1.8693556646000002,
+       "INITIAL_STOP"
+      ]
+     ],
+     "shared": 8,
+     "substituted_pairs": 1,
+     "trades_off": 9,
+     "trades_on": 9
+    },
+    "window": [
+     1789856880,
+     1790427420
+    ]
+   },
+   "ETH-WA": {
+    "base": {
+     "added": 1,
+     "added_detail": [
+      [
+       1789303140,
+       "BULLISH",
+       -0.82903795462575,
+       "INITIAL_STOP"
+      ]
+     ],
+     "dd_off": 2.046990217931125,
+     "dd_on": 2.046990217931125,
+     "exp_delta": -0.09021893996991934,
+     "exp_off": 0.16337038504336274,
+     "exp_on": 0.0731514450734434,
+     "mean_hold_OFF": 548.3,
+     "mean_hold_ON": 502.3,
+     "net_delta": -0.82903795462575,
+     "net_off": 1.6337038504336274,
+     "net_on": 0.8046658958078774,
+     "pf_off": 1.680029277075081,
+     "pf_on": 1.249011539840283,
+     "regime_OFF": {
+      "RANGE+HIVOL": [
+       1,
+       0.192613
+      ],
+      "TREND": [
+       3,
+       0.472591
+      ],
+      "TREND+HIVOL": [
+       4,
+       0.308775
+      ],
+      "UNKNOWN": [
+       2,
+       0.659724
+      ]
+     },
+     "regime_ON": {
+      "RANGE+HIVOL": [
+       1,
+       0.192613
+      ],
+      "TREND": [
+       4,
+       -0.356446
+      ],
+      "TREND+HIVOL": [
+       4,
+       0.308775
+      ],
+      "UNKNOWN": [
+       2,
+       0.659724
+      ]
+     },
+     "removed": 0,
+     "removed_detail": [],
+     "shared": 10,
+     "substituted_pairs": 0,
+     "trades_off": 10,
+     "trades_on": 11
+    },
+    "window": [
+     1789289160,
+     1789856880
+    ]
+   },
+   "ETH-WB": {
+    "base": {
+     "added": 0,
+     "added_detail": [],
+     "dd_off": 0.15326434515236542,
+     "dd_on": 0.15326434515236542,
+     "exp_delta": 0.0,
+     "exp_off": 0.02513717504238359,
+     "exp_on": 0.02513717504238359,
+     "mean_hold_OFF": 1129.2,
+     "mean_hold_ON": 1129.2,
+     "net_delta": 0.0,
+     "net_off": 0.15082305025430154,
+     "net_on": 0.15082305025430154,
+     "pf_off": 1.6103384155510114,
+     "pf_on": 1.6103384155510114,
+     "regime_OFF": {
+      "TREND": [
+       2,
+       -0.143142
+      ],
+      "TREND+HIVOL": [
+       4,
+       0.293965
+      ]
+     },
+     "regime_ON": {
+      "TREND": [
+       2,
+       -0.143142
+      ],
+      "TREND+HIVOL": [
+       4,
+       0.293965
+      ]
+     },
+     "removed": 0,
+     "removed_detail": [],
+     "shared": 6,
+     "substituted_pairs": 0,
+     "trades_off": 6,
+     "trades_on": 6
+    },
+    "window": [
+     1789856880,
+     1790427420
+    ]
+   }
+  }
+ },
+ "dataset_sha256": {
+  "BTCUSDT_1m": "42d62f3f4401f0dabb1a4b7fdf5a1b2c6718931a129722b0a8cd14acd5d216ee",
+  "BTCUSDT_5m": "b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+  "ETHUSDT_1m": "46148effad740288a2b5d16fc596ee0650c596479e1a95c79b35e7e047a25fde",
+  "ETHUSDT_5m": "7bfd48744797937f69972346ec9b1d17d3960ec7aaf0d2b06738c2ea61c1374c"
+ },
+ "units": {
+  "BTC-WA": {
+   "base_OFF": {
+    "config_fingerprint": "589784f9b79722cbea42c549e9c5df97f48e9910b762f3be38a4d0a125d26b77",
+    "failure_code": null,
+    "htf_feature_override": {},
+    "job_id": "7c0833c6-99b0-4a16-aa01-d2d8c1956e50",
+    "ledger_outcomes": {
+     "EXPIRED": 26,
+     "FILLED_CLOSED": 13,
+     "INVALIDATED": 18,
+     "ORDER_NOT_CREATED": 2620,
+     "REJECTED": 12969
+    },
+    "ledger_records": 15646,
+    "metrics": {
+     "expectancy": -0.012059942698884617,
+     "max_drawdown": 3.267258835168832,
+     "net_profit": -0.15677925508550003,
+     "processed_bars": 9393,
+     "profit_factor": 0.9548320678076673,
+     "total_modeled_costs": 0.8937879750855,
+     "total_trades": 13,
+     "win_rate": 7.6923076923076925
+    },
+    "output_fingerprint": "176a368b90d3ae89a1ce507c13d9d962ac4bfc96d5d544397d96160163d2e7e5",
+    "override_mentions": 0,
+    "records_with_snapshot": 9953,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 47,
+      "direction": "BULLISH",
+      "entry": 76681.5,
+      "entry_time": 1789303380,
+      "exit_price": 76546.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.254173281647
+     },
+     {
+      "bars_held": 188,
+      "direction": "BEARISH",
+      "entry": 76813.0,
+      "entry_time": 1789337160,
+      "exit_price": 77362.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.016907204361000003
+     },
+     {
+      "bars_held": 15,
+      "direction": "BULLISH",
+      "entry": 77756.5,
+      "entry_time": 1789366500,
+      "exit_price": 77584.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.20078869265100002
+     },
+     {
+      "bars_held": 2,
+      "direction": "BULLISH",
+      "entry": 77666.5,
+      "entry_time": 1789369560,
+      "exit_price": 77603.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.30813627621600004
+     },
+     {
+      "bars_held": 104,
+      "direction": "BULLISH",
+      "entry": 77758.5,
+      "entry_time": 1789371720,
+      "exit_price": 77570.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.21102265063349998
+     },
+     {
+      "bars_held": 886,
+      "direction": "BULLISH",
+      "entry": 78153.0,
+      "entry_time": 1789393140,
+      "exit_price": 77588.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.13728377021600002
+     },
+     {
+      "bars_held": 3,
+      "direction": "BEARISH",
+      "entry": 76827.0,
+      "entry_time": 1789472460,
+      "exit_price": 76910.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.029792896826
+     },
+     {
+      "bars_held": 28,
+      "direction": "BULLISH",
+      "entry": 77020.5,
+      "entry_time": 1789477380,
+      "exit_price": 76809.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.1556300002555
+     },
+     {
+      "bars_held": 196,
+      "direction": "BEARISH",
+      "entry": 76299.5,
+      "entry_time": 1789482000,
+      "exit_price": 76943.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.018971263421
+     },
+     {
+      "bars_held": 41,
+      "direction": "BULLISH",
+      "entry": 77148.5,
+      "entry_time": 1789493760,
+      "exit_price": 76796.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.145803392094
+     },
+     {
+      "bars_held": 913,
+      "direction": "BEARISH",
+      "entry": 75737.0,
+      "entry_time": 1789504200,
+      "exit_price": 76123.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.7887494068479999
+     },
+     {
+      "bars_held": 2570,
+      "direction": "BULLISH",
+      "entry": 75986.5,
+      "entry_time": 1789584300,
+      "exit_price": 78428.5,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.3142509089235
+     },
+     {
+      "bars_held": 517,
+      "direction": "BULLISH",
+      "entry": 81317.5,
+      "entry_time": 1789819740,
+      "exit_price": 81183.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.20377132884000004
+     }
+    ],
+    "wait_seconds": 161.4
+   },
+   "base_ON": {
+    "config_fingerprint": "a8979f37da8efd84eb24b0c6a10e29a67dcc373fe9aab42e6fff881fedc47f67",
+    "failure_code": null,
+    "htf_feature_override": {
+     "allow_trend_override": true
+    },
+    "job_id": "c5298546-67dc-4ff4-8ddc-d31c958b4a9b",
+    "ledger_outcomes": {
+     "EXPIRED": 29,
+     "FILLED_CLOSED": 14,
+     "INVALIDATED": 22,
+     "ORDER_NOT_CREATED": 2620,
+     "REJECTED": 12969
+    },
+    "ledger_records": 15654,
+    "metrics": {
+     "expectancy": 0.0053769583916071445,
+     "max_drawdown": 3.5045347705950007,
+     "net_profit": 0.07527741748250003,
+     "processed_bars": 9393,
+     "profit_factor": 1.0207105032625723,
+     "total_modeled_costs": 1.1201551475175,
+     "total_trades": 14,
+     "win_rate": 14.285714285714285
+    },
+    "output_fingerprint": "ee55ffde8cdf985a0ab001597223d4af7e9e11461a3fc9cdc882270bfa3b306d",
+    "override_mentions": 64,
+    "records_with_snapshot": 9948,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 47,
+      "direction": "BULLISH",
+      "entry": 76681.5,
+      "entry_time": 1789303380,
+      "exit_price": 76546.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.254173281647
+     },
+     {
+      "bars_held": 15,
+      "direction": "BULLISH",
+      "entry": 77756.5,
+      "entry_time": 1789366500,
+      "exit_price": 77584.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.20078869265100002
+     },
+     {
+      "bars_held": 2,
+      "direction": "BULLISH",
+      "entry": 77666.5,
+      "entry_time": 1789369560,
+      "exit_price": 77603.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.30813627621600004
+     },
+     {
+      "bars_held": 104,
+      "direction": "BULLISH",
+      "entry": 77758.5,
+      "entry_time": 1789371720,
+      "exit_price": 77570.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.21102265063349998
+     },
+     {
+      "bars_held": 112,
+      "direction": "BULLISH",
+      "entry": 77794.0,
+      "entry_time": 1789383900,
+      "exit_price": 77575.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.18875832540600002
+     },
+     {
+      "bars_held": 886,
+      "direction": "BULLISH",
+      "entry": 78153.0,
+      "entry_time": 1789393140,
+      "exit_price": 77588.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.13728377021600002
+     },
+     {
+      "bars_held": 3,
+      "direction": "BEARISH",
+      "entry": 76827.0,
+      "entry_time": 1789472460,
+      "exit_price": 76910.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.029792896826
+     },
+     {
+      "bars_held": 28,
+      "direction": "BULLISH",
+      "entry": 77020.5,
+      "entry_time": 1789477380,
+      "exit_price": 76809.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.1556300002555
+     },
+     {
+      "bars_held": 196,
+      "direction": "BEARISH",
+      "entry": 76299.5,
+      "entry_time": 1789482000,
+      "exit_price": 76943.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.018971263421
+     },
+     {
+      "bars_held": 14,
+      "direction": "BULLISH",
+      "entry": 76912.5,
+      "entry_time": 1789495380,
+      "exit_price": 76796.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.211228206475
+     },
+     {
+      "bars_held": 913,
+      "direction": "BEARISH",
+      "entry": 75737.0,
+      "entry_time": 1789504200,
+      "exit_price": 76123.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.7887494068479999
+     },
+     {
+      "bars_held": 2570,
+      "direction": "BULLISH",
+      "entry": 75986.5,
+      "entry_time": 1789584300,
+      "exit_price": 78428.5,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.3142509089235
+     },
+     {
+      "bars_held": 154,
+      "direction": "BULLISH",
+      "entry": 81260.0,
+      "entry_time": 1789818240,
+      "exit_price": 81497.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.39577244052000005
+     },
+     {
+      "bars_held": 320,
+      "direction": "BULLISH",
+      "entry": 81523.0,
+      "entry_time": 1789831800,
+      "exit_price": 81183.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.130211161366
+     }
+    ],
+    "wait_seconds": 171.2
+   },
+   "dataset_sha256": "42d62f3f4401f0dabb1a4b7fdf5a1b2c6718931a129722b0a8cd14acd5d216ee",
+   "htf_dataset_sha256": "b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+   "stressed_OFF": {
+    "config_fingerprint": "40ff821fea53b2041a3a367ce154c3bdad7298d17a1b1f2d484ccdca073ec90d",
+    "failure_code": null,
+    "htf_feature_override": {},
+    "job_id": "b4c1b08a-f257-4d19-b0f9-812b479e611f",
+    "ledger_outcomes": {
+     "EXPIRED": 26,
+     "FILLED_CLOSED": 13,
+     "INVALIDATED": 18,
+     "ORDER_NOT_CREATED": 2620,
+     "REJECTED": 12969
+    },
+    "ledger_records": 15646,
+    "metrics": {
+     "expectancy": -0.09609129078384619,
+     "max_drawdown": 4.1549821248199805,
+     "net_profit": -1.2491867801900005,
+     "processed_bars": 9393,
+     "profit_factor": 0.7190773491769129,
+     "total_modeled_costs": 1.98619550019,
+     "total_trades": 13,
+     "win_rate": 7.6923076923076925
+    },
+    "output_fingerprint": "5f035682a3a00f845692c72c001663b764675f5e7ca53f1d0e36e0f0701860cb",
+    "override_mentions": 0,
+    "records_with_snapshot": 9953,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 47,
+      "direction": "BULLISH",
+      "entry": 76681.5,
+      "entry_time": 1789303380,
+      "exit_price": 76546.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.35900471366000003
+     },
+     {
+      "bars_held": 188,
+      "direction": "BEARISH",
+      "entry": 76813.0,
+      "entry_time": 1789337160,
+      "exit_price": 77362.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.019216433580000004
+     },
+     {
+      "bars_held": 15,
+      "direction": "BULLISH",
+      "entry": 77756.5,
+      "entry_time": 1789366500,
+      "exit_price": 77584.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.27161444478
+     },
+     {
+      "bars_held": 2,
+      "direction": "BULLISH",
+      "entry": 77666.5,
+      "entry_time": 1789369560,
+      "exit_price": 77603.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.50621816048
+     },
+     {
+      "bars_held": 104,
+      "direction": "BULLISH",
+      "entry": 77758.5,
+      "entry_time": 1789371720,
+      "exit_price": 77570.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.28085203862999997
+     },
+     {
+      "bars_held": 886,
+      "direction": "BULLISH",
+      "entry": 78153.0,
+      "entry_time": 1789393140,
+      "exit_price": 77588.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.15585980048000003
+     },
+     {
+      "bars_held": 3,
+      "direction": "BEARISH",
+      "entry": 76827.0,
+      "entry_time": 1789472460,
+      "exit_price": 76910.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04634158628
+     },
+     {
+      "bars_held": 28,
+      "direction": "BULLISH",
+      "entry": 77020.5,
+      "entry_time": 1789477380,
+      "exit_price": 76809.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.20266711279
+     },
+     {
+      "bars_held": 196,
+      "direction": "BEARISH",
+      "entry": 76299.5,
+      "entry_time": 1789482000,
+      "exit_price": 76943.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.02120546538
+     },
+     {
+      "bars_held": 41,
+      "direction": "BULLISH",
+      "entry": 77148.5,
+      "entry_time": 1789493760,
+      "exit_price": 76796.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.17512877132000002
+     },
+     {
+      "bars_held": 913,
+      "direction": "BEARISH",
+      "entry": 75737.0,
+      "entry_time": 1789504200,
+      "exit_price": 76123.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -2.1168735974399997
+     },
+     {
+      "bars_held": 2570,
+      "direction": "BULLISH",
+      "entry": 75986.5,
+      "entry_time": 1789584300,
+      "exit_price": 78428.5,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.1975417998299993
+     },
+     {
+      "bars_held": 517,
+      "direction": "BULLISH",
+      "entry": 81317.5,
+      "entry_time": 1789819740,
+      "exit_price": 81183.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.29174645520000003
+     }
+    ],
+    "wait_seconds": 163.3
+   },
+   "stressed_ON": {
+    "config_fingerprint": "347bca8ead94a686cc3f4b764acf9c20a750bb5e873f4a7c421ca58d8999e6d8",
+    "failure_code": null,
+    "htf_feature_override": {
+     "allow_trend_override": true
+    },
+    "job_id": "1415c75b-08d8-4bfe-a5bf-ee7ce0805430",
+    "ledger_outcomes": {
+     "EXPIRED": 29,
+     "FILLED_CLOSED": 14,
+     "INVALIDATED": 22,
+     "ORDER_NOT_CREATED": 2620,
+     "REJECTED": 12969
+    },
+    "ledger_records": 15654,
+    "metrics": {
+     "expectancy": -0.09241436401071432,
+     "max_drawdown": 4.512735524100208,
+     "net_profit": -1.2938010961500004,
+     "processed_bars": 9393,
+     "profit_factor": 0.7230276572315332,
+     "total_modeled_costs": 2.48923366115,
+     "total_trades": 14,
+     "win_rate": 14.285714285714285
+    },
+    "output_fingerprint": "7f83a3cb0ccf00b23a81111c19d92b3fd77472d5e51777ff54b73dd934377b8e",
+    "override_mentions": 64,
+    "records_with_snapshot": 9948,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 47,
+      "direction": "BULLISH",
+      "entry": 76681.5,
+      "entry_time": 1789303380,
+      "exit_price": 76546.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.35900471366000003
+     },
+     {
+      "bars_held": 15,
+      "direction": "BULLISH",
+      "entry": 77756.5,
+      "entry_time": 1789366500,
+      "exit_price": 77584.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.27161444478
+     },
+     {
+      "bars_held": 2,
+      "direction": "BULLISH",
+      "entry": 77666.5,
+      "entry_time": 1789369560,
+      "exit_price": 77603.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.50621816048
+     },
+     {
+      "bars_held": 104,
+      "direction": "BULLISH",
+      "entry": 77758.5,
+      "entry_time": 1789371720,
+      "exit_price": 77570.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.28085203862999997
+     },
+     {
+      "bars_held": 112,
+      "direction": "BULLISH",
+      "entry": 77794.0,
+      "entry_time": 1789383900,
+      "exit_price": 77575.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.24464716868
+     },
+     {
+      "bars_held": 886,
+      "direction": "BULLISH",
+      "entry": 78153.0,
+      "entry_time": 1789393140,
+      "exit_price": 77588.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.15585980048000003
+     },
+     {
+      "bars_held": 3,
+      "direction": "BEARISH",
+      "entry": 76827.0,
+      "entry_time": 1789472460,
+      "exit_price": 76910.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04634158628
+     },
+     {
+      "bars_held": 28,
+      "direction": "BULLISH",
+      "entry": 77020.5,
+      "entry_time": 1789477380,
+      "exit_price": 76809.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.20266711279
+     },
+     {
+      "bars_held": 196,
+      "direction": "BEARISH",
+      "entry": 76299.5,
+      "entry_time": 1789482000,
+      "exit_price": 76943.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.02120546538
+     },
+     {
+      "bars_held": 14,
+      "direction": "BULLISH",
+      "entry": 76912.5,
+      "entry_time": 1789495380,
+      "exit_price": 76796.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.30745143550000004
+     },
+     {
+      "bars_held": 913,
+      "direction": "BEARISH",
+      "entry": 75737.0,
+      "entry_time": 1789504200,
+      "exit_price": 76123.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -2.1168735974399997
+     },
+     {
+      "bars_held": 2570,
+      "direction": "BULLISH",
+      "entry": 75986.5,
+      "entry_time": 1789584300,
+      "exit_price": 78428.5,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.1975417998299993
+     },
+     {
+      "bars_held": 154,
+      "direction": "BULLISH",
+      "entry": 81260.0,
+      "entry_time": 1789818240,
+      "exit_price": 81497.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.1798855856
+     },
+     {
+      "bars_held": 320,
+      "direction": "BULLISH",
+      "entry": 81523.0,
+      "entry_time": 1789831800,
+      "exit_price": 81183.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.15849295748
+     }
+    ],
+    "wait_seconds": 167.2
+   },
+   "window": [
+    1789289160,
+    1789856880
+   ]
+  },
+  "BTC-WB": {
+   "base_OFF": {
+    "config_fingerprint": "f3eadfc6c4f0e7f25cb18c0715a5d325dac53c10660923402cb7b664f04d2ca6",
+    "failure_code": null,
+    "htf_feature_override": {},
+    "job_id": "25031289-8ed7-42c9-a119-c832b96a6b04",
+    "ledger_outcomes": {
+     "EXPIRED": 21,
+     "FILLED_CLOSED": 9,
+     "INVALIDATED": 13,
+     "ORDER_NOT_CREATED": 1777,
+     "REJECTED": 16130
+    },
+    "ledger_records": 17950,
+    "metrics": {
+     "expectancy": 0.08909075965072222,
+     "max_drawdown": 2.185856521119149,
+     "net_profit": 0.8018168368565,
+     "processed_bars": 9393,
+     "profit_factor": 1.2158424093582079,
+     "total_modeled_costs": 0.8229944481435,
+     "total_trades": 9,
+     "win_rate": 22.22222222222222
+    },
+    "output_fingerprint": "17f7bde8d3a31c40cd9a5cefbe5e24da1966bcea1af86611ad8c10a75eaa1d36",
+    "override_mentions": 0,
+    "records_with_snapshot": 9966,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 387,
+      "direction": "BEARISH",
+      "entry": 80950.5,
+      "entry_time": 1789955880,
+      "exit_price": 82189.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.1825147770375
+     },
+     {
+      "bars_held": 450,
+      "direction": "BULLISH",
+      "entry": 84841.0,
+      "entry_time": 1789992240,
+      "exit_price": 86524.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.61928491137
+     },
+     {
+      "bars_held": 19,
+      "direction": "BEARISH",
+      "entry": 86400.5,
+      "entry_time": 1790030700,
+      "exit_price": 86500.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.19630176753900003
+     },
+     {
+      "bars_held": 5,
+      "direction": "BEARISH",
+      "entry": 86383.0,
+      "entry_time": 1790033760,
+      "exit_price": 86474.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.150152205393
+     },
+     {
+      "bars_held": 185,
+      "direction": "BEARISH",
+      "entry": 86325.0,
+      "entry_time": 1790035680,
+      "exit_price": 85488.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.897357196575
+     },
+     {
+      "bars_held": 595,
+      "direction": "BEARISH",
+      "entry": 85544.5,
+      "entry_time": 1790056200,
+      "exit_price": 86515.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.18771021696
+     },
+     {
+      "bars_held": 928,
+      "direction": "BULLISH",
+      "entry": 86318.5,
+      "entry_time": 1790097600,
+      "exit_price": 85888.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.0110929533025
+     },
+     {
+      "bars_held": 17,
+      "direction": "BEARISH",
+      "entry": 83373.5,
+      "entry_time": 1790250180,
+      "exit_price": 83510.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.3573924407865
+     },
+     {
+      "bars_held": 138,
+      "direction": "BEARISH",
+      "entry": 84210.0,
+      "entry_time": 1790290500,
+      "exit_price": 84764.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.62966091007
+     }
+    ],
+    "wait_seconds": 163.9
+   },
+   "base_ON": {
+    "config_fingerprint": "cd417ee6a01f9877128f996343da4a391c3d1c905d6f131705e62156e2306d32",
+    "failure_code": null,
+    "htf_feature_override": {
+     "allow_trend_override": true
+    },
+    "job_id": "bf3524bf-11cf-46cc-9a89-1c34a7e95a4e",
+    "ledger_outcomes": {
+     "EXPIRED": 23,
+     "FILLED_CLOSED": 9,
+     "INVALIDATED": 15,
+     "ORDER_NOT_CREATED": 1777,
+     "REJECTED": 16130
+    },
+    "ledger_records": 17954,
+    "metrics": {
+     "expectancy": 0.0888868104216111,
+     "max_drawdown": 2.187692064181192,
+     "net_profit": 0.7999812937944999,
+     "processed_bars": 9393,
+     "profit_factor": 1.2152419426461296,
+     "total_modeled_costs": 0.8238449312055,
+     "total_trades": 9,
+     "win_rate": 22.22222222222222
+    },
+    "output_fingerprint": "4aebc72a07918b93ef201e6bc24ad0b31098b9a767d9e89455f258efc69c1d86",
+    "override_mentions": 74,
+    "records_with_snapshot": 9963,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 387,
+      "direction": "BEARISH",
+      "entry": 80950.5,
+      "entry_time": 1789955880,
+      "exit_price": 82189.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.1825147770375
+     },
+     {
+      "bars_held": 450,
+      "direction": "BULLISH",
+      "entry": 84841.0,
+      "entry_time": 1789992240,
+      "exit_price": 86524.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.61928491137
+     },
+     {
+      "bars_held": 19,
+      "direction": "BEARISH",
+      "entry": 86400.5,
+      "entry_time": 1790030700,
+      "exit_price": 86500.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.19630176753900003
+     },
+     {
+      "bars_held": 5,
+      "direction": "BEARISH",
+      "entry": 86383.0,
+      "entry_time": 1790033760,
+      "exit_price": 86474.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.150152205393
+     },
+     {
+      "bars_held": 185,
+      "direction": "BEARISH",
+      "entry": 86325.0,
+      "entry_time": 1790035680,
+      "exit_price": 85488.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.897357196575
+     },
+     {
+      "bars_held": 595,
+      "direction": "BEARISH",
+      "entry": 85544.5,
+      "entry_time": 1790056200,
+      "exit_price": 86515.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.18771021696
+     },
+     {
+      "bars_held": 928,
+      "direction": "BULLISH",
+      "entry": 86318.5,
+      "entry_time": 1790097600,
+      "exit_price": 85888.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.0110929533025
+     },
+     {
+      "bars_held": 17,
+      "direction": "BEARISH",
+      "entry": 83373.5,
+      "entry_time": 1790250180,
+      "exit_price": 83510.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.3573924407865
+     },
+     {
+      "bars_held": 297,
+      "direction": "BEARISH",
+      "entry": 84212.0,
+      "entry_time": 1790280960,
+      "exit_price": 84764.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.631496453132
+     }
+    ],
+    "wait_seconds": 163.0
+   },
+   "dataset_sha256": "42d62f3f4401f0dabb1a4b7fdf5a1b2c6718931a129722b0a8cd14acd5d216ee",
+   "htf_dataset_sha256": "b3821342b3f5c1b68252ccb029c40eaa747ca35a2ed13bb4adc0910d484cfa60",
+   "stressed_OFF": {
+    "config_fingerprint": "af86401714cb46140767f5d7ed385dc60ebaa2c1af277f3325f183da4b5b8d03",
+    "failure_code": null,
+    "htf_feature_override": {},
+    "job_id": "25068c03-5b21-4612-a400-e97a6a11ed94",
+    "ledger_outcomes": {
+     "EXPIRED": 21,
+     "FILLED_CLOSED": 9,
+     "INVALIDATED": 13,
+     "ORDER_NOT_CREATED": 1777,
+     "REJECTED": 16130
+    },
+    "ledger_records": 17950,
+    "metrics": {
+     "expectancy": -0.022673918492222306,
+     "max_drawdown": 2.5994348708202324,
+     "net_profit": -0.20406526643000075,
+     "processed_bars": 9393,
+     "profit_factor": 0.9536031002273575,
+     "total_modeled_costs": 1.82887655143,
+     "total_trades": 9,
+     "win_rate": 22.22222222222222
+    },
+    "output_fingerprint": "2f411f8a2ed4ea950cbb7bc472a0aaa14ad91b8b5aecbf817149abd373638e93",
+    "override_mentions": 0,
+    "records_with_snapshot": 9966,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 387,
+      "direction": "BEARISH",
+      "entry": 80950.5,
+      "entry_time": 1789955880,
+      "exit_price": 82189.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.26281160175
+     },
+     {
+      "bars_held": 450,
+      "direction": "BULLISH",
+      "entry": 84841.0,
+      "entry_time": 1789992240,
+      "exit_price": 86524.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.4090514585999996
+     },
+     {
+      "bars_held": 19,
+      "direction": "BEARISH",
+      "entry": 86400.5,
+      "entry_time": 1790030700,
+      "exit_price": 86500.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.30155157342000005
+     },
+     {
+      "bars_held": 5,
+      "direction": "BEARISH",
+      "entry": 86383.0,
+      "entry_time": 1790033760,
+      "exit_price": 86474.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.23445415254000002
+     },
+     {
+      "bars_held": 185,
+      "direction": "BEARISH",
+      "entry": 86325.0,
+      "entry_time": 1790035680,
+      "exit_price": 85488.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.7851354734999999
+     },
+     {
+      "bars_held": 595,
+      "direction": "BEARISH",
+      "entry": 85544.5,
+      "entry_time": 1790056200,
+      "exit_price": 86515.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.20457274879999998
+     },
+     {
+      "bars_held": 928,
+      "direction": "BULLISH",
+      "entry": 86318.5,
+      "entry_time": 1790097600,
+      "exit_price": 85888.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.01316761845
+     },
+     {
+      "bars_held": 17,
+      "direction": "BEARISH",
+      "entry": 83373.5,
+      "entry_time": 1790250180,
+      "exit_price": 83510.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.51233883897
+     },
+     {
+      "bars_held": 138,
+      "direction": "BEARISH",
+      "entry": 84210.0,
+      "entry_time": 1790290500,
+      "exit_price": 84764.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.8693556646000002
+     }
+    ],
+    "wait_seconds": 166.2
+   },
+   "stressed_ON": {
+    "config_fingerprint": "d28d049acb0a1bfc2afc11c1b80c68361d75d77a3b13cda921ad3ac722b3de2d",
+    "failure_code": null,
+    "htf_feature_override": {
+     "allow_trend_override": true
+    },
+    "job_id": "d12877e4-c89c-4e27-a175-9ca940f73335",
+    "ledger_outcomes": {
+     "EXPIRED": 23,
+     "FILLED_CLOSED": 9,
+     "INVALIDATED": 15,
+     "ORDER_NOT_CREATED": 1777,
+     "REJECTED": 16130
+    },
+    "ledger_records": 17954,
+    "metrics": {
+     "expectancy": -0.0229933654211112,
+     "max_drawdown": 2.6023098931800632,
+     "net_profit": -0.2069402887900008,
+     "processed_bars": 9393,
+     "profit_factor": 0.9529801620349085,
+     "total_modeled_costs": 1.83076651379,
+     "total_trades": 9,
+     "win_rate": 22.22222222222222
+    },
+    "output_fingerprint": "31f07ac875c14cf28bf00caf8f98f5acb85bb92935b33eba5a1e4696be7c9b1a",
+    "override_mentions": 74,
+    "records_with_snapshot": 9963,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 387,
+      "direction": "BEARISH",
+      "entry": 80950.5,
+      "entry_time": 1789955880,
+      "exit_price": 82189.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.26281160175
+     },
+     {
+      "bars_held": 450,
+      "direction": "BULLISH",
+      "entry": 84841.0,
+      "entry_time": 1789992240,
+      "exit_price": 86524.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 3.4090514585999996
+     },
+     {
+      "bars_held": 19,
+      "direction": "BEARISH",
+      "entry": 86400.5,
+      "entry_time": 1790030700,
+      "exit_price": 86500.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.30155157342000005
+     },
+     {
+      "bars_held": 5,
+      "direction": "BEARISH",
+      "entry": 86383.0,
+      "entry_time": 1790033760,
+      "exit_price": 86474.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.23445415254000002
+     },
+     {
+      "bars_held": 185,
+      "direction": "BEARISH",
+      "entry": 86325.0,
+      "entry_time": 1790035680,
+      "exit_price": 85488.0,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.7851354734999999
+     },
+     {
+      "bars_held": 595,
+      "direction": "BEARISH",
+      "entry": 85544.5,
+      "entry_time": 1790056200,
+      "exit_price": 86515.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.20457274879999998
+     },
+     {
+      "bars_held": 928,
+      "direction": "BULLISH",
+      "entry": 86318.5,
+      "entry_time": 1790097600,
+      "exit_price": 85888.5,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.01316761845
+     },
+     {
+      "bars_held": 17,
+      "direction": "BEARISH",
+      "entry": 83373.5,
+      "entry_time": 1790250180,
+      "exit_price": 83510.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.51233883897
+     },
+     {
+      "bars_held": 297,
+      "direction": "BEARISH",
+      "entry": 84212.0,
+      "entry_time": 1790280960,
+      "exit_price": 84764.0,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.8722306869600003
+     }
+    ],
+    "wait_seconds": 167.4
+   },
+   "window": [
+    1789856880,
+    1790427420
+   ]
+  },
+  "ETH-WA": {
+   "base_OFF": {
+    "config_fingerprint": "b6b2995d9823b2b4574ae33b51ac3c8820bae51d6f11ebf239012cad2011d0fa",
+    "failure_code": null,
+    "htf_feature_override": {},
+    "job_id": "4156e000-aa8f-46bf-9657-9758afabff32",
+    "ledger_outcomes": {
+     "EXPIRED": 33,
+     "FILLED_CLOSED": 10,
+     "INVALIDATED": 25,
+     "ORDER_NOT_CREATED": 3514,
+     "REJECTED": 16235
+    },
+    "ledger_records": 19817,
+    "metrics": {
+     "expectancy": 0.16337038504336274,
+     "max_drawdown": 2.046990217931125,
+     "net_profit": 1.6337038504336274,
+     "processed_bars": 9312,
+     "profit_factor": 1.680029277075081,
+     "total_modeled_costs": 0.7340152475664,
+     "total_trades": 10,
+     "win_rate": 50.0
+    },
+    "output_fingerprint": "8900eed6051a1ff04122c85ba25fe9489df27f2cc46d1141e3af66c6c5ac72d3",
+    "override_mentions": 0,
+    "records_with_snapshot": 9958,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 93,
+      "direction": "BEARISH",
+      "entry": 2511.2,
+      "entry_time": 1789385640,
+      "exit_price": 2492.3,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.6304343194511862
+     },
+     {
+      "bars_held": 149,
+      "direction": "BEARISH",
+      "entry": 2510.75,
+      "entry_time": 1789393680,
+      "exit_price": 2514.45,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.19756918592499398
+     },
+     {
+      "bars_held": 2,
+      "direction": "BULLISH",
+      "entry": 2514.45,
+      "entry_time": 1789402620,
+      "exit_price": 2518.65,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.1926131557242271
+     },
+     {
+      "bars_held": 241,
+      "direction": "BULLISH",
+      "entry": 2525.45,
+      "entry_time": 1789402920,
+      "exit_price": 2595.65,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.40412206263825157
+     },
+     {
+      "bars_held": 2124,
+      "direction": "BEARISH",
+      "entry": 2409.05,
+      "entry_time": 1789498980,
+      "exit_price": 2444.2,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.8007180484067327
+     },
+     {
+      "bars_held": 14,
+      "direction": "BEARISH",
+      "entry": 2426.9,
+      "entry_time": 1789645260,
+      "exit_price": 2431.3,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.24627216952450343
+     },
+     {
+      "bars_held": 1525,
+      "direction": "BULLISH",
+      "entry": 2445.9,
+      "entry_time": 1789647300,
+      "exit_price": 2547.6,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.9059962666508984
+     },
+     {
+      "bars_held": 144,
+      "direction": "BULLISH",
+      "entry": 2555.35,
+      "entry_time": 1789740600,
+      "exit_price": 2602.45,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 1.9029402740914463
+     },
+     {
+      "bars_held": 256,
+      "direction": "BEARISH",
+      "entry": 2621.85,
+      "entry_time": 1789771740,
+      "exit_price": 2630.4,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.1084858178566518
+     },
+     {
+      "bars_held": 935,
+      "direction": "BULLISH",
+      "entry": 2630.5,
+      "entry_time": 1789796160,
+      "exit_price": 2617.1,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04935700640950029
+     }
+    ],
+    "wait_seconds": 116.6
+   },
+   "base_ON": {
+    "config_fingerprint": "f4409aebe0421706a058fdeab9bd56474690ffa634d8f953c84020ec597aa2b3",
+    "failure_code": null,
+    "htf_feature_override": {
+     "allow_trend_override": true
+    },
+    "job_id": "595dce4c-13e6-480a-abac-ff25754cfa54",
+    "ledger_outcomes": {
+     "EXPIRED": 37,
+     "FILLED_CLOSED": 11,
+     "INVALIDATED": 34,
+     "ORDER_NOT_CREATED": 3514,
+     "REJECTED": 16235
+    },
+    "ledger_records": 19831,
+    "metrics": {
+     "expectancy": 0.0731514450734434,
+     "max_drawdown": 2.046990217931125,
+     "net_profit": 0.8046658958078774,
+     "processed_bars": 9312,
+     "profit_factor": 1.249011539840283,
+     "total_modeled_costs": 1.00849421719215,
+     "total_trades": 11,
+     "win_rate": 45.45454545454545
+    },
+    "output_fingerprint": "7a6e2299346537ea2d886178cc242af478f5c26f739af2fd8511c44003703a83",
+    "override_mentions": 52,
+    "records_with_snapshot": 9948,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 42,
+      "direction": "BULLISH",
+      "entry": 2474.75,
+      "entry_time": 1789303140,
+      "exit_price": 2470.25,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.82903795462575
+     },
+     {
+      "bars_held": 93,
+      "direction": "BEARISH",
+      "entry": 2511.2,
+      "entry_time": 1789385640,
+      "exit_price": 2492.3,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.6304343194511862
+     },
+     {
+      "bars_held": 149,
+      "direction": "BEARISH",
+      "entry": 2510.75,
+      "entry_time": 1789393680,
+      "exit_price": 2514.45,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.19756918592499398
+     },
+     {
+      "bars_held": 2,
+      "direction": "BULLISH",
+      "entry": 2514.45,
+      "entry_time": 1789402620,
+      "exit_price": 2518.65,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.1926131557242271
+     },
+     {
+      "bars_held": 241,
+      "direction": "BULLISH",
+      "entry": 2525.45,
+      "entry_time": 1789402920,
+      "exit_price": 2595.65,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.40412206263825157
+     },
+     {
+      "bars_held": 2124,
+      "direction": "BEARISH",
+      "entry": 2409.05,
+      "entry_time": 1789498980,
+      "exit_price": 2444.2,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -1.8007180484067327
+     },
+     {
+      "bars_held": 14,
+      "direction": "BEARISH",
+      "entry": 2426.9,
+      "entry_time": 1789645260,
+      "exit_price": 2431.3,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.24627216952450343
+     },
+     {
+      "bars_held": 1525,
+      "direction": "BULLISH",
+      "entry": 2445.9,
+      "entry_time": 1789647300,
+      "exit_price": 2547.6,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.9059962666508984
+     },
+     {
+      "bars_held": 144,
+      "direction": "BULLISH",
+      "entry": 2555.35,
+      "entry_time": 1789740600,
+      "exit_price": 2602.45,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 1.9029402740914463
+     },
+     {
+      "bars_held": 256,
+      "direction": "BEARISH",
+      "entry": 2621.85,
+      "entry_time": 1789771740,
+      "exit_price": 2630.4,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.1084858178566518
+     },
+     {
+      "bars_held": 935,
+      "direction": "BULLISH",
+      "entry": 2630.5,
+      "entry_time": 1789796160,
+      "exit_price": 2617.1,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04935700640950029
+     }
+    ],
+    "wait_seconds": 117.7
+   },
+   "dataset_sha256": "46148effad740288a2b5d16fc596ee0650c596479e1a95c79b35e7e047a25fde",
+   "htf_dataset_sha256": "7bfd48744797937f69972346ec9b1d17d3960ec7aaf0d2b06738c2ea61c1374c",
+   "window": [
+    1789289160,
+    1789856880
+   ]
+  },
+  "ETH-WB": {
+   "base_OFF": {
+    "config_fingerprint": "40a23bf0209691c0951d1914c93ae38d5693f1d6db6c211bf380e86555cd2824",
+    "failure_code": null,
+    "htf_feature_override": {},
+    "job_id": "4ba9921e-a84c-4365-9524-c76a2cb7307b",
+    "ledger_outcomes": {
+     "EXPIRED": 31,
+     "FILLED_CLOSED": 6,
+     "INVALIDATED": 25,
+     "ORDER_NOT_CREATED": 3884,
+     "REJECTED": 13151
+    },
+    "ledger_records": 17097,
+    "metrics": {
+     "expectancy": 0.02513717504238359,
+     "max_drawdown": 0.15326434515236542,
+     "net_profit": 0.15082305025430154,
+     "processed_bars": 9464,
+     "profit_factor": 1.6103384155510114,
+     "total_modeled_costs": 0.0503258537457,
+     "total_trades": 6,
+     "win_rate": 16.666666666666664
+    },
+    "output_fingerprint": "285f471aa438cbf79d6e888f2cb64b8a188a63173529db0b9da44f6eb6114dca",
+    "override_mentions": 0,
+    "records_with_snapshot": 9953,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 71,
+      "direction": "BULLISH",
+      "entry": 2582.6,
+      "entry_time": 1789909560,
+      "exit_price": 2576.15,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.09384946320599805
+     },
+     {
+      "bars_held": 549,
+      "direction": "BULLISH",
+      "entry": 2592.8,
+      "entry_time": 1789918140,
+      "exit_price": 2692.1,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.39793685861279887
+     },
+     {
+      "bars_held": 71,
+      "direction": "BULLISH",
+      "entry": 2700.15,
+      "entry_time": 1789951560,
+      "exit_price": 2648.45,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.032019598756550166
+     },
+     {
+      "bars_held": 205,
+      "direction": "BULLISH",
+      "entry": 2659.0,
+      "entry_time": 1789963620,
+      "exit_price": 2649.8,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04929281782099923
+     },
+     {
+      "bars_held": 3231,
+      "direction": "BULLISH",
+      "entry": 2677.85,
+      "entry_time": 1789979280,
+      "exit_price": 2652.35,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.03094751737395
+     },
+     {
+      "bars_held": 2648,
+      "direction": "BEARISH",
+      "entry": 2665.5,
+      "entry_time": 1790174520,
+      "exit_price": 2724.45,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04100441120099988
+     }
+    ],
+    "wait_seconds": 133.0
+   },
+   "base_ON": {
+    "config_fingerprint": "9ac39c0ecaf9875fa20cd196f0900d4a591a27a3612a73a51d9325766d6a821f",
+    "failure_code": null,
+    "htf_feature_override": {
+     "allow_trend_override": true
+    },
+    "job_id": "5b0bab35-e80a-4ce1-9a56-f801b2f525e4",
+    "ledger_outcomes": {
+     "EXPIRED": 38,
+     "FILLED_CLOSED": 6,
+     "INVALIDATED": 32,
+     "ORDER_NOT_CREATED": 3884,
+     "REJECTED": 13151
+    },
+    "ledger_records": 17111,
+    "metrics": {
+     "expectancy": 0.02513717504238359,
+     "max_drawdown": 0.15326434515236542,
+     "net_profit": 0.15082305025430154,
+     "processed_bars": 9464,
+     "profit_factor": 1.6103384155510114,
+     "total_modeled_costs": 0.0503258537457,
+     "total_trades": 6,
+     "win_rate": 16.666666666666664
+    },
+    "output_fingerprint": "b9e927067ca974248c506ff241e5a4c5f37723507a5e8488c5a02229d4ff3104",
+    "override_mentions": 88,
+    "records_with_snapshot": 9942,
+    "status": "COMPLETED",
+    "trades": [
+     {
+      "bars_held": 71,
+      "direction": "BULLISH",
+      "entry": 2582.6,
+      "entry_time": 1789909560,
+      "exit_price": 2576.15,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.09384946320599805
+     },
+     {
+      "bars_held": 549,
+      "direction": "BULLISH",
+      "entry": 2592.8,
+      "entry_time": 1789918140,
+      "exit_price": 2692.1,
+      "exit_reason": "TAKE_PROFIT",
+      "pnl": 0.39793685861279887
+     },
+     {
+      "bars_held": 71,
+      "direction": "BULLISH",
+      "entry": 2700.15,
+      "entry_time": 1789951560,
+      "exit_price": 2648.45,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.032019598756550166
+     },
+     {
+      "bars_held": 205,
+      "direction": "BULLISH",
+      "entry": 2659.0,
+      "entry_time": 1789963620,
+      "exit_price": 2649.8,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04929281782099923
+     },
+     {
+      "bars_held": 3231,
+      "direction": "BULLISH",
+      "entry": 2677.85,
+      "entry_time": 1789979280,
+      "exit_price": 2652.35,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.03094751737395
+     },
+     {
+      "bars_held": 2648,
+      "direction": "BEARISH",
+      "entry": 2665.5,
+      "entry_time": 1790174520,
+      "exit_price": 2724.45,
+      "exit_reason": "INITIAL_STOP",
+      "pnl": -0.04100441120099988
+     }
+    ],
+    "wait_seconds": 131.2
+   },
+   "dataset_sha256": "46148effad740288a2b5d16fc596ee0650c596479e1a95c79b35e7e047a25fde",
+   "htf_dataset_sha256": "7bfd48744797937f69972346ec9b1d17d3960ec7aaf0d2b06738c2ea61c1374c",
+   "window": [
+    1789856880,
+    1790427420
+   ]
+  }
+ }
+}

@@ -1,0 +1,145 @@
+{
+  "observed_utc": "2026-12-25T11:17:10.955793+00:00",
+  "endpoint": "https://api.delta.exchange/v2/products/{symbol}",
+  "scope": "public product metadata; missing fields remain unverified",
+  "products": [
+    {
+      "symbol": "BTCUSDT",
+      "status": "RETURNED",
+      "fields": {
+        "id": 139,
+        "symbol": "BTCUSDT",
+        "contract_type": "perpetual_futures",
+        "contract_value": "0.001",
+        "contract_unit_currency": "BTC",
+        "tick_size": "0.5",
+        "settlement_time": null,
+        "settling_asset": {
+          "id": 5,
+          "symbol": "USDT"
+        },
+        "underlying_asset": {
+          "id": 2,
+          "symbol": "BTC"
+        },
+        "state": "live",
+        "trading_status": "operational"
+      }
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "status": "RETURNED",
+      "fields": {
+        "id": 3316,
+        "symbol": "DOGEUSDT",
+        "contract_type": "perpetual_futures",
+        "contract_value": "100",
+        "contract_unit_currency": "DOGE",
+        "tick_size": "0.000001",
+        "settlement_time": null,
+        "settling_asset": {
+          "id": 5,
+          "symbol": "USDT"
+        },
+        "underlying_asset": {
+          "id": 62,
+          "symbol": "DOGE"
+        },
+        "state": "live",
+        "trading_status": "operational"
+      }
+    },
+    {
+      "symbol": "ETHUSDT",
+      "status": "RETURNED",
+      "fields": {
+        "id": 176,
+        "symbol": "ETHUSDT",
+        "contract_type": "perpetual_futures",
+        "contract_value": "0.01",
+        "contract_unit_currency": "ETH",
+        "tick_size": "0.05",
+        "settlement_time": null,
+        "settling_asset": {
+          "id": 5,
+          "symbol": "USDT"
+        },
+        "underlying_asset": {
+          "id": 1,
+          "symbol": "ETH"
+        },
+        "state": "live",
+        "trading_status": "operational"
+      }
+    },
+    {
+      "symbol": "PAXGUSDT",
+      "status": "RETURNED",
+      "fields": {
+        "id": 277715,
+        "symbol": "PAXGUSDT",
+        "contract_type": "perpetual_futures",
+        "contract_value": "0.001",
+        "contract_unit_currency": "PAXG",
+        "tick_size": "0.01",
+        "settlement_time": null,
+        "settling_asset": {
+          "id": 5,
+          "symbol": "USDT"
+        },
+        "underlying_asset": {
+          "id": 161,
+          "symbol": "PAXG"
+        },
+        "state": "live",
+        "trading_status": "operational"
+      }
+    },
+    {
+      "symbol": "SOLUSDT",
+      "status": "RETURNED",
+      "fields": {
+        "id": 5401,
+        "symbol": "SOLUSDT",
+        "contract_type": "perpetual_futures",
+        "contract_value": "1",
+        "contract_unit_currency": "SOL",
+        "tick_size": "0.0001",
+        "settlement_time": null,
+        "settling_asset": {
+          "id": 5,
+          "symbol": "USDT"
+        },
+        "underlying_asset": {
+          "id": 66,
+          "symbol": "SOL"
+        },
+        "state": "live",
+        "trading_status": "operational"
+      }
+    },
+    {
+      "symbol": "XRPUSDT",
+      "status": "RETURNED",
+      "fields": {
+        "id": 187,
+        "symbol": "XRPUSDT",
+        "contract_type": "perpetual_futures",
+        "contract_value": "1",
+        "contract_unit_currency": "XRP",
+        "tick_size": "0.0001",
+        "settlement_time": null,
+        "settling_asset": {
+          "id": 5,
+          "symbol": "USDT"
+        },
+        "underlying_asset": {
+          "id": 4,
+          "symbol": "XRP"
+        },
+        "state": "live",
+        "trading_status": "operational"
+      }
+    }
+  ]
+}

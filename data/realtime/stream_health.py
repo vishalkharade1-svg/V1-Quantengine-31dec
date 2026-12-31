@@ -35,9 +35,13 @@ class StreamHealth:
 
     def stale(self, now=None):
 
+        # A feed that has never been seen is stale by definition: it has
+        # produced no valid market data within any freshness threshold.
+        # (The subscription worker touches health on connect, so a LIVE
+        # worker always has a real last_seen timestamp.)
         if self.last_seen <= 0.0:
 
-            return False
+            return True
 
         now = now if now is not None else self._clock()
 

@@ -1,0 +1,113 @@
+{
+ "account": {
+  "balance": 2000,
+  "equity": 2000,
+  "free_margin": 2000,
+  "realized_pnl": 0.0,
+  "starting_balance": 2000
+ },
+ "candles_fed": 1500,
+ "candles_requested": 1500,
+ "completed_trades": 0,
+ "diag_unresolved": [],
+ "elapsed_seconds": 700.01,
+ "fill_slippage_bps": 5.0,
+ "halted": null,
+ "ledger": {
+  "balance_after_mismatches": 0,
+  "by_type": [
+   [
+    "INITIAL_CAPITAL",
+    1
+   ]
+  ],
+  "entries": 1,
+  "recomputed_final_balance": 2000.0
+ },
+ "lifecycle_counts": {
+  "candles": 1500,
+  "decisions": 0,
+  "lifecycle_resolutions": 0,
+  "orders": 0,
+  "paper_account_ledger": 1,
+  "positions": 0
+ },
+ "open_trade": null,
+ "orders_by_status": [],
+ "positions_by_status": [],
+ "realized_pnl_account": 0.0,
+ "restart": {
+  "balance_restored": 2000,
+  "completed_trades_restored": 0,
+  "open_trade_restored": false,
+  "processed_bars_restored": 1500
+ },
+ "schema": "quantengine.paper_replay_e2e.v1",
+ "scope": "isolated replay of genuine recorded public 1m candles; simulated fills only; entries in this temp store only; owner instance untouched",
+ "source_file": "data\\history\\BTCUSDT_1m_delta_recent14d.json",
+ "stage_observations": {
+  "DecisionEngine": {
+   "accepted_candidates": 14,
+   "completed": 1500,
+   "disabled": 0,
+   "failed": 0,
+   "last_candle_timestamp": 1797424140,
+   "observation_errors": 0,
+   "paused": 0,
+   "reasons": {
+    "Entry Too Far": 5,
+    "Insufficient Risk Width": 135,
+    "Trend Filter": 106,
+    "Weak Market": 119
+   },
+   "rejected_candidates": 280,
+   "risk_intents": 0,
+   "validation_skipped": 0
+  },
+  "ExecutionEngine": {
+   "accepted_candidates": 0,
+   "completed": 1500,
+   "disabled": 0,
+   "failed": 0,
+   "last_candle_timestamp": 1797424140,
+   "observation_errors": 0,
+   "paused": 0,
+   "reasons": {},
+   "rejected_candidates": 0,
+   "risk_intents": 0,
+   "validation_skipped": 0
+  },
+  "RiskEngine": {
+   "accepted_candidates": 0,
+   "completed": 1500,
+   "disabled": 0,
+   "failed": 0,
+   "last_candle_timestamp": 1797424140,
+   "observation_errors": 0,
+   "paused": 0,
+   "reasons": {
+    "CONFIGURED_PAPER_RR_FLOOR": 14
+   },
+   "rejected_candidates": 0,
+   "risk_intents": 0,
+   "validation_skipped": 0
+  },
+  "TradeSetupBuilder": {
+   "accepted_candidates": 0,
+   "completed": 1500,
+   "disabled": 0,
+   "failed": 0,
+   "last_candle_timestamp": 1797424140,
+   "observation_errors": 0,
+   "paused": 0,
+   "reasons": {},
+   "rejected_candidates": 0,
+   "risk_intents": 0,
+   "validation_skipped": 0
+  }
+ },
+ "trade_pnl_keys": [],
+ "trades": [],
+ "window_first_ts": 1797334200,
+ "window_last_ts": 1797424140
+}

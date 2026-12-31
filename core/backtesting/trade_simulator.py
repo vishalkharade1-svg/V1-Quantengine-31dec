@@ -171,6 +171,10 @@ class TradeSimulator:
 
         slippage=0.0,
 
+        policy=None,
+
+        validated_sizing=False,
+
     ):
 
         if self.current_trade is not None:
@@ -180,10 +184,31 @@ class TradeSimulator:
         # Refine the order (rounding, notional cap, dust drop)
         # BEFORE it becomes a position so every mode books the
         # same corrected quantity. manage() never mutates the
-        # caller's order.
+        # caller's order. Backtester actual-entry fills can pass
+        # validated_sizing=True after calculating costs against the
+        # final actual-entry quantity. In that case a second audit is
+        # still performed as a consistency check, but it must not
+        # silently change the candidate after its costs were computed.
         pre_quantity = float(getattr(setup, "quantity", quantity))
 
-        setup = self.position_manager.manage(setup)
+        if validated_sizing:
+            audited, _ = self.position_manager.audit(setup)
+            audited_quantity = float(getattr(audited, "quantity", 0.0))
+            audited_value = float(getattr(audited, "position_value", 0.0))
+            supplied_value = float(getattr(setup, "position_value", 0.0))
+            if (
+                audited_quantity != pre_quantity
+                or audited_value != supplied_value
+                or float(quantity) != pre_quantity
+            ):
+                log.error(
+                    "OPEN_TRADE_BLOCKED_VALIDATED_SIZE_MISMATCH setup_id=%s",
+                    getattr(setup, "setup_id", "") or "",
+                )
+                return None
+            setup = audited
+        else:
+            setup = self.position_manager.manage(setup)
 
         quantity = float(getattr(setup, "quantity", quantity))
 
@@ -287,6 +312,8 @@ class TradeSimulator:
                     quantity=quantity, commission=commission_f,
                     slippage=slippage_f, target=take_profit,
                     symbol=getattr(setup, "symbol", None),
+                    policy=policy,
+                    strategy_id=getattr(setup, "strategy_id", ""),
                 )
             else:
                 verdict = post_cost_rr(
@@ -295,6 +322,8 @@ class TradeSimulator:
                     commission=commission_f, slippage=slippage_f,
                     exit_mode=exit_mode,
                     symbol=getattr(setup, "symbol", None),
+                    policy=policy,
+                    strategy_id=getattr(setup, "strategy_id", ""),
                 )
 
             if not verdict.allowed:
@@ -317,7 +346,9 @@ class TradeSimulator:
         # final_quantity x stop_distance. Otherwise the
         # order's own risk_amount is preserved verbatim
         # (scripted/authored flows carry it independently).
-        if quantity != pre_quantity:
+        if validated_sizing:
+            final_risk_amount = quantity * abs(entry - stop_loss)
+        elif quantity != pre_quantity:
             final_risk_amount = quantity * abs(entry - stop_loss)
         else:
             final_risk_amount = float(
@@ -367,12 +398,18 @@ class TradeSimulator:
 
             order_id=getattr(setup, "order_id", ""),
 
+            policy_capture_id=getattr(setup, "policy_capture_id", ""),
+
             # Phase 4F: the entry model the order was opened under.
             entry_mode=getattr(setup, "entry_mode", ""),
 
             # Phase 6C: the canonical setup identity carried
             # unchanged from the OrderIntent at open time.
             canonical_id=getattr(setup, "canonical_id", ""),
+            strategy_id=getattr(setup, "strategy_id", ""),
+            strategy_version=getattr(setup, "strategy_version", ""),
+            policy_version=int(getattr(setup, "policy_version", 0) or 0),
+            metadata_version=int(getattr(setup, "metadata_version", 0) or 0),
 
         )
 
@@ -567,6 +604,23 @@ class TradeSimulator:
         return stop
 
     # -------------------------------------------------
+
+    def update_observed_price(self, timestamp, price):
+        """Update trailing state using an observed executable price."""
+        trade = self.current_trade
+        if trade is None:
+            return
+        if trade.exit_mode == "TRAILING_STOP" and trade.trailing_enabled:
+            self._update_sequence += 1
+            self._apply_trailing(trade, float(price), timestamp)
+        self._persist_state()
+
+    def close_at_observed_price(self, timestamp, price, reason):
+        """Close at a caller-validated executable quote and classify net P&L."""
+        if self.current_trade is None:
+            return False
+        self._close_trade(timestamp, float(price), result=None, reason=reason)
+        return True
 
     def request_exit(self, timestamp, exit_price, reason="SIGNAL_EXIT"):
         """Close an open trade at the supplied observed price.

@@ -1,0 +1,97 @@
+{
+ "by_direction": {
+  "BEARISH": {
+   "avg_loss": -0.500125,
+   "avg_win": 0.612463,
+   "expectancy": -0.330146,
+   "mean_hold_bars": 338.8,
+   "n": 72,
+   "net": -23.770513,
+   "win_rate": 15.3
+  },
+  "BULLISH": {
+   "avg_loss": -0.271378,
+   "avg_win": 1.320463,
+   "expectancy": 0.063746,
+   "mean_hold_bars": 471.7,
+   "n": 95,
+   "net": 6.055908,
+   "win_rate": 21.1
+  }
+ },
+ "by_exit_reason": {
+  "INITIAL_STOP": {
+   "avg_loss": -0.373978,
+   "avg_win": null,
+   "expectancy": -0.373978,
+   "mean_hold_bars": 398.1,
+   "n": 136,
+   "net": -50.86096,
+   "win_rate": 0.0
+  },
+  "TAKE_PROFIT": {
+   "avg_loss": null,
+   "avg_win": 1.104792,
+   "expectancy": 1.104792,
+   "mean_hold_bars": 483.8,
+   "n": 30,
+   "net": 33.143771,
+   "win_rate": 100.0
+  },
+  "TRAILING_STOP": {
+   "avg_loss": null,
+   "avg_win": 0.002584,
+   "expectancy": 0.002584,
+   "mean_hold_bars": 64.0,
+   "n": 1,
+   "net": 0.002584,
+   "win_rate": 100.0
+  }
+ },
+ "note": "Diagnosis over persisted evidence trades only (Groups1-5 batches). PnL values are net of modelled costs in those runs. MAE/MFE per-trade fields were not persisted in these evidence files; holding/exit decomposition shown instead.",
+ "overall": {
+  "avg_loss": -0.373978,
+  "avg_win": 1.069237,
+  "expectancy": -0.106075,
+  "mean_hold_bars": 412.5,
+  "n": 167,
+  "net": -17.714605,
+  "win_rate": 18.6
+ },
+ "sources": {
+  "batch_v2_configs": [
+   "abl_minus_bos_choch",
+   "abl_minus_breaker_mitigation",
+   "abl_minus_lifecycle",
+   "base_breakout",
+   "base_full",
+   "base_liquidity",
+   "base_mean_reversion",
+   "base_order_block",
+   "base_trend",
+   "fact_gate_trail",
+   "fact_scored_trail",
+   "htf_all",
+   "htf_gate_only",
+   "htf_trend",
+   "htf_trend_momentum"
+  ],
+  "group3_arms": [
+   "g3_gate_only",
+   "g3_trend_override"
+  ],
+  "group4_units": [
+   "BTC-WA",
+   "BTC-WB",
+   "ETH-WA",
+   "ETH-WB"
+  ],
+  "group5_units": [
+   "BTC-WA",
+   "BTC-WB",
+   "ETH-WA",
+   "ETH-WB"
+  ]
+ },
+ "total_trades_persisted": 167
+}

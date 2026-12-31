@@ -18,10 +18,9 @@ canonical Backtester:
        picked by the in-sample metric and used to run the test
        window (out of sample).
     3. No candidates -> plain windowed runs, no selection.
-    4. Aggregate: total OOS trades and net OOS profit are the
-       sums over the test windows.
-    5. Same engine state is never shared between folds (each
-       fold is a fresh engine via the runner).
+    4. Overlapping folds remain separate rolling diagnostics;
+       pooled totals require disjoint windows and a fresh runner factory.
+    5. Legacy runner mode does not claim state independence.
     6. Guard checks: bad train/test sizes and unknown metrics
        raise immediately.
 
@@ -31,7 +30,9 @@ by a parametric fake pipeline whose tp_pct decides win/hold.
 ====================================================
 """
 
+import tempfile
 import unittest
+from unittest import mock
 
 from core.market_state import MarketState
 from core.pipeline.pipeline_context import PipelineContext
@@ -42,6 +43,10 @@ from core.backtesting.trade_simulator import TradeSimulator
 from backtesting.backtester import Backtester
 
 from core.validation.walk_forward import WalkForwardTester
+
+from core.risk import trading_policy as trading_policy_module
+from core.risk.trading_policy import TradingPolicyManager
+from core.setup.strategy_key import INSTITUTIONAL_PIPELINE_STRATEGY_ID
 
 
 class Candle:
@@ -86,6 +91,7 @@ class ParamPipeline:
             take_profit=100.0 + self.tp_pct,
             quantity=1.0,
             symbol=self.symbol,
+            strategy_id=INSTITUTIONAL_PIPELINE_STRATEGY_ID,
             valid=True,
             risk_amount=1.0,
             position_value=100.0,
@@ -145,6 +151,32 @@ class TestWalkForwardTester(unittest.TestCase):
 
     maxDiff = None
 
+    def setUp(self):
+        # Isolate from the operator's persisted policy overrides: the
+        # legacy fill RR gate consults the trading-policy singleton,
+        # whose defaults must not depend on local registration state.
+        self._tmpdir = tempfile.TemporaryDirectory()
+        manager = TradingPolicyManager(self._tmpdir.name + "/policy.json")
+        self._policy_patch = mock.patch.object(
+            trading_policy_module, "_manager", manager)
+        self._policy_patch.start()
+        definition = manager.register_definition(
+            strategy_id=INSTITUTIONAL_PIPELINE_STRATEGY_ID,
+            name="Walk-forward test pipeline", strategy_version="1.0.0",
+            symbols=["TEST"], timeframes=["1m"],
+            status="CONFIGURATION_REQUIRED", denominator=3,
+        )
+        definition = manager.transition_status(
+            INSTITUTIONAL_PIPELINE_STRATEGY_ID, "REGISTERED",
+            expected_metadata_version=definition.metadata_version)
+        manager.transition_status(
+            INSTITUTIONAL_PIPELINE_STRATEGY_ID, "PAPER_READY",
+            expected_metadata_version=definition.metadata_version)
+
+    def tearDown(self):
+        self._policy_patch.stop()
+        self._tmpdir.cleanup()
+
     def test_folds_advance_by_test_size(self):
         history = candle_series(8)
         result = WalkForwardTester(
@@ -184,8 +216,12 @@ class TestWalkForwardTester(unittest.TestCase):
             self.assertAlmostEqual(fold.oos_net_profit, 6.0, places=6)
             self.assertEqual(fold.oos_trades, 2)
 
-        self.assertEqual(result.total_trades, 6)
-        self.assertAlmostEqual(result.net_profit, 18.0, places=6)
+        self.assertIsNone(result.total_trades)
+        self.assertIsNone(result.net_profit)
+        self.assertEqual(result.exposure_sum_trades, 6)
+        self.assertAlmostEqual(result.exposure_sum_net_profit, 18.0, places=6)
+        self.assertEqual(result.aggregate_semantics,
+                         "DISJOINT_RANGES_STATE_INDEPENDENCE_UNVERIFIED")
 
     def test_no_candidates_runs_plain_windows(self):
         history = candle_series(6)
@@ -202,8 +238,12 @@ class TestWalkForwardTester(unittest.TestCase):
             self.assertAlmostEqual(fold.oos_net_profit, 6.0, places=6)
             self.assertEqual(fold.oos_trades, 2)
 
-        self.assertEqual(result.total_trades, 4)
-        self.assertAlmostEqual(result.net_profit, 12.0, places=6)
+        self.assertIsNone(result.total_trades)
+        self.assertIsNone(result.net_profit)
+        self.assertEqual(result.exposure_sum_trades, 4)
+        self.assertAlmostEqual(result.exposure_sum_net_profit, 12.0, places=6)
+        self.assertEqual(result.aggregate_semantics,
+                         "DISJOINT_RANGES_STATE_INDEPENDENCE_UNVERIFIED")
 
     def test_overlapping_step(self):
         history = candle_series(6)
@@ -236,6 +276,83 @@ class TestWalkForwardTester(unittest.TestCase):
                 test_size=4,
                 metric="bogus",
             )
+
+    def test_non_positive_step_rejected(self):
+        for step in (0, -1):
+            with self.subTest(step=step):
+                with self.assertRaisesRegex(ValueError, "step must be positive"):
+                    WalkForwardTester(
+                        runner=make_runner(),
+                        history=candle_series(8),
+                        train_size=4,
+                        test_size=4,
+                        step=step,
+                    )
+
+    def test_fresh_runner_factory_enables_disjoint_aggregate(self):
+        def verifies_exposed_state_is_disjoint(current, previous):
+            return all(item is not prior for item in current for prior in previous)
+
+        result = WalkForwardTester(
+            runner=make_runner(), runner_factory=make_runner,
+            state_isolation_validator=verifies_exposed_state_is_disjoint,
+            history=candle_series(6), train_size=4, test_size=4,
+        ).run()
+        self.assertEqual(result.aggregate_semantics, "DISJOINT_FOLD_SUM")
+        self.assertTrue(result.independent_aggregation_available)
+        self.assertIsNotNone(result.total_trades)
+        self.assertIsNotNone(result.net_profit)
+
+    def test_shared_account_from_distinct_runner_closures_withholds_aggregate(self):
+        shared_account, shared_trades = make_runner()(candle_series(2), None)
+
+        def factory():
+            def runner(_bars, _config=None):
+                return shared_account, shared_trades
+            return runner
+
+        result = WalkForwardTester(
+            runner=factory(), runner_factory=factory,
+            state_isolation_validator=lambda _current, _previous: True,
+            history=candle_series(6), train_size=4, test_size=4,
+        ).run()
+        self.assertFalse(result.independent_aggregation_available)
+        self.assertIsNone(result.total_trades)
+        self.assertIsNone(result.net_profit)
+        self.assertEqual(
+            result.fold_state_independence,
+            "MUTABLE_STATE_REUSE_OR_CONTRACT_FAILURE",
+        )
+
+    def test_reused_runner_factory_cannot_claim_independence(self):
+        runner = make_runner()
+        result_tester = WalkForwardTester(
+            runner=runner, runner_factory=lambda: runner,
+            history=candle_series(6), train_size=4, test_size=4,
+        )
+        with self.assertRaisesRegex(ValueError, "reused runner"):
+            result_tester.run()
+
+    def test_factory_without_state_isolation_contract_withholds_aggregate(self):
+        result = WalkForwardTester(
+            runner=make_runner(), runner_factory=make_runner,
+            history=candle_series(6), train_size=4, test_size=4,
+        ).run()
+        self.assertFalse(result.independent_aggregation_available)
+        self.assertIsNone(result.total_trades)
+        self.assertIsNone(result.net_profit)
+        self.assertEqual(
+            result.fold_state_independence,
+            "ISOLATION_CONTRACT_NOT_PROVIDED",
+        )
+
+    def test_result_exposes_ranges_repeats_and_omitted_tail(self):
+        history = candle_series(7)
+        result = WalkForwardTester(
+            runner=make_runner(), history=history,
+            train_size=4, test_size=4, step=6,
+        ).run()
+        self.assertEqual(result.omitted_test_ranges, ((8, 10),))
 
 
 if __name__ == "__main__":

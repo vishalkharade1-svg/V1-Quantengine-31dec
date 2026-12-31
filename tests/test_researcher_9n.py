@@ -697,12 +697,12 @@ class TestE2E(unittest.TestCase):
     def test_report_ids_stable(self):
         oos = run_oos()
         rep = RecommendationEngine().run(oos)
-        self.assertEqual(rep.report_id, "Ne4c9dc7886")
+        self.assertEqual(rep.report_id, "N1c5c788892")
 
     def test_finding_id_stable(self):
         oos = run_oos()
         rep = RecommendationEngine().run(oos)
-        self.assertEqual(rep.findings[0].recommendation_id, "N7ff6711cff")
+        self.assertEqual(rep.findings[0].recommendation_id, "N58dbb848ac")
 
     def test_robust_finding_chain_locked(self):
         oos = run_oos()
@@ -710,7 +710,7 @@ class TestE2E(unittest.TestCase):
         f = rep.findings[0]
         self.assertEqual(f.recommendation_status,
                          "ROBUST_RESEARCH_FINDING")
-        self.assertEqual(f.oos.oos_report_id, "Me686dca76c")
+        self.assertEqual(f.oos.oos_report_id, "M7f807a031a")
         self.assertEqual(f.oos.final_status, "VALIDATED_RESEARCH_ONLY")
         self.assertEqual(f.oos.periods_survived, 6)
         self.assertEqual(f.oos.sign_consistent_periods, 6)

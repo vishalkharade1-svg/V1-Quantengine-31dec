@@ -42,6 +42,7 @@ from core.backtesting.accounting import (
     directional_geometry_ok,
     order_rr,
     risk_reward_allowed,
+    selected_target_price,
 )
 from core.common.base_engine import BaseEngine
 from core.common.logging_config import get_logger
@@ -57,6 +58,7 @@ from core.order_blocks.zone_freshness import (
 )
 from core.risk.order_intent import OrderIntent
 from core.risk.position_sizer import PositionSizer
+from core.risk.paper_rr_floor import paper_reward_risk_floor_allowed
 from core.risk.account import roll_state_pnl_windows
 from core.risk.costs import from_settings as _production_costs
 from core.research.strategy_identity import (
@@ -183,6 +185,9 @@ class RiskEngine(BaseEngine):
 
     def analyze(self, context):
 
+        # Diagnostics describe this invocation only, including early returns.
+        self.last_rejection_reasons = []
+
         order_registry = getattr(
             context, "order_registry", None
         )
@@ -301,6 +306,22 @@ class RiskEngine(BaseEngine):
                 continue
 
             setup_id = getattr(signal, "setup_id", "") or ""
+            if frozen_runtime_requested() and getattr(context, "policy_capture", None) is None:
+                # Preserve the frozen historical branch exactly; active
+                # strategy identity validation is applied below only to
+                # runtime-policy admission.
+                strategy_id = str(getattr(signal, "strategy_id", "") or
+                                  getattr(context, "strategy_id", "") or "")
+            else:
+                from core.setup.strategy_key import resolve_strategy_id
+                try:
+                    strategy_id = resolve_strategy_id(
+                        getattr(signal, "strategy_id", None),
+                        getattr(context, "strategy_id", None),
+                    )
+                except (TypeError, ValueError):
+                    log.info("ORDER_SKIPPED_STRATEGY_IDENTITY setup_id=%s", setup_id)
+                    continue
 
             # ---------------------------------------------
             # Phase 4G STEP 8 (all-paths): the ATR-based minimum
@@ -426,7 +447,7 @@ class RiskEngine(BaseEngine):
             # directionality: a bullish target below entry can never become
             # valid merely because trailing management is enabled.
             exit_mode = requested_exit_mode
-            if frozen_runtime_requested():
+            if frozen_runtime_requested() and getattr(context, "policy_capture", None) is None:
                 # Frozen OOS replay semantics (Phase-14 era artifacts):
                 # the runtime policy layer does not apply; the era gates
                 # are enforced verbatim (4-arg directional geometry,
@@ -466,13 +487,25 @@ class RiskEngine(BaseEngine):
                     )
                     continue
             else:
-                from core.risk.trading_policy import trading_policy
-                policy = trading_policy(symbol)
+                from core.risk.trading_policy import policy_for_context
+                try:
+                    policy = policy_for_context(strategy_id, context)
+                except (TypeError, ValueError):
+                    log.info("ORDER_SKIPPED_STRATEGY_POLICY setup_id=%s", setup_id)
+                    continue
+                try:
+                    selected_target = selected_target_price(
+                        direction, getattr(signal, "entry", 0.0),
+                        getattr(signal, "stop_loss", 0.0), policy,
+                    )
+                except (TypeError, ValueError):
+                    log.info("ORDER_SKIPPED_SELECTED_TARGET setup_id=%s", setup_id)
+                    continue
                 if not directional_geometry_ok(
                     direction,
                     getattr(signal, "entry", 0.0),
                     getattr(signal, "stop_loss", 0.0),
-                    getattr(signal, "take_profit", 0.0),
+                    selected_target,
                     exit_mode=exit_mode,
                 ):
                     log.info(
@@ -482,18 +515,26 @@ class RiskEngine(BaseEngine):
                         direction,
                         getattr(signal, "entry", 0.0),
                         getattr(signal, "stop_loss", 0.0),
-                        getattr(signal, "take_profit", 0.0),
+                        selected_target,
                     )
                     continue
                 rr_check = order_rr(
                     getattr(signal, "entry", 0.0),
                     getattr(signal, "stop_loss", 0.0),
-                    getattr(signal, "take_profit", 0.0),
+                    selected_target,
                 )
-                if rr_check is None or not risk_reward_allowed(rr_check, exit_mode=risk_settings.EXIT_MODE_FIXED_TARGET, symbol=symbol):
+                if (getattr(context, "paper_cost_capture", None) is not None
+                        and not paper_reward_risk_floor_allowed(rr_check)):
+                    self.last_rejection_reasons.append("CONFIGURED_PAPER_RR_FLOOR")
                     log.info(
-                        "ORDER_SKIPPED_RR setup_id=%s rr=%s min_rr=%.2f max_rr=%.2f",
-                        setup_id, rr_check, policy.min_rr, policy.max_rr,
+                        "ORDER_SKIPPED_CONFIGURED_RR_FLOOR setup_id=%s rr=%s min_rr=%s",
+                        setup_id, rr_check, risk_settings.TRADING_MIN_RISK_REWARD,
+                    )
+                    continue
+                if rr_check is None or not risk_reward_allowed(rr_check, exit_mode=risk_settings.EXIT_MODE_FIXED_TARGET, symbol=symbol, policy=policy, strategy_id=strategy_id):
+                    log.info(
+                        "ORDER_SKIPPED_RR setup_id=%s rr=%s selected=0.5:%s",
+                        setup_id, rr_check, policy.rr_denominator,
                     )
                     continue
                 if policy.trailing_enabled and exit_mode == risk_settings.EXIT_MODE_FIXED_TARGET:
@@ -541,16 +582,49 @@ class RiskEngine(BaseEngine):
                 position.position_value
             )
 
+            capture = getattr(context, "policy_capture", None)
+            if policy is not None:
+                captured_version = str(getattr(capture, "strategy_version", "") or "")
+                captured_policy_version = getattr(capture, "policy_version", 0)
+                captured_metadata_version = getattr(capture, "metadata_version", 0)
+                if (captured_version and isinstance(captured_policy_version, int)
+                        and captured_policy_version > 0
+                        and isinstance(captured_metadata_version, int)
+                        and captured_metadata_version > 0):
+                    strategy_version = captured_version
+                    policy_version = captured_policy_version
+                    metadata_version = captured_metadata_version
+                else:
+                    try:
+                        from core.risk.trading_policy import trading_policy_manager
+                        definition = trading_policy_manager().definition_for(strategy_id)
+                    except (TypeError, ValueError):
+                        log.info("ORDER_SKIPPED_STRATEGY_DEFINITION setup_id=%s", setup_id)
+                        continue
+                    strategy_version = definition.strategy_version
+                    policy_version = definition.policy_version
+                    metadata_version = definition.metadata_version
+            else:
+                # Frozen-era evaluation remains isolated from the active
+                # strategy registry and its selected-policy migration state.
+                strategy_version = ""
+                policy_version = 0
+                metadata_version = 0
+
             expected_profit = (
-                abs(signal.take_profit - signal.entry)
+                abs((selected_target if policy is not None else signal.take_profit) - signal.entry)
                 * position.quantity
             )
 
             intent = OrderIntent(
+                strategy_id=strategy_id,
+                strategy_version=strategy_version,
+                policy_version=policy_version,
+                metadata_version=metadata_version,
                 direction=signal.direction,
                 entry=position.entry_price,
                 stop_loss=signal.stop_loss,
-                take_profit=signal.take_profit,
+                take_profit=(selected_target if policy is not None else signal.take_profit),
                 # Never propagate a self-reported RR field into the
                 # authoritative order.  RR is re-derived from entry/stop/target
                 # above and validated against the selected runtime policy.
@@ -604,6 +678,10 @@ class RiskEngine(BaseEngine):
                 canonical_id=getattr(
                     signal, "canonical_id", ""
                 ) or "",
+                policy_capture_id=getattr(
+                    getattr(context, "policy_capture", None),
+                    "capture_id", "",
+                ),
                 # Phase 5B: the order-execution channel for that
                 # mode (EXECUTION_LIMIT except BREAKOUT_CONTINUATION
                 # -> EXECUTION_NEXT_BAR_OPEN), so the backtester

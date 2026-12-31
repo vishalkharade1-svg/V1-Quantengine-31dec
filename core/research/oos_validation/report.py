@@ -16,6 +16,36 @@ good period is never robustness.
 
 from __future__ import annotations
 
+import math
+from collections.abc import Mapping
+from decimal import Decimal
+from numbers import Real
+
+
+_PERIOD_STATUSES = frozenset({
+    "PROMISING", "VALIDATED", "REJECTED", "INCONCLUSIVE", "UNAVAILABLE",
+})
+
+
+def _count(record, key, *, default=0):
+    value = record.get(key, default)
+    if (not isinstance(value, int) or isinstance(value, bool) or value < 0):
+        raise ValueError("%s must be a non-negative integer" % key)
+    return value
+
+
+def _finite_amount(value, key):
+    if (isinstance(value, bool)
+            or not isinstance(value, (Real, Decimal))):
+        raise ValueError("%s must be a finite number" % key)
+    try:
+        amount = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("%s must be a finite number" % key) from exc
+    if not math.isfinite(amount):
+        raise ValueError("%s must be a finite number" % key)
+    return amount
+
 
 def classify_period(funnel):
     """Classify one executed OOS period.
@@ -27,31 +57,73 @@ def classify_period(funnel):
     >= 10 completed trades and is decided by net economics;
     with < 10 trades the period can never be settled.
     """
-    orders = int(funnel.get("orders", 0) or 0)
-    fills = int(funnel.get("completed_trades", 0) or 0)
+    if not isinstance(funnel, Mapping):
+        raise ValueError("funnel must be a mapping")
+    orders = _count(funnel, "orders")
+    fills = _count(funnel, "completed_trades")
+    wins = _count(funnel, "wins")
+    losses = _count(funnel, "losses")
+    if fills > orders:
+        raise ValueError("completed trades cannot exceed orders")
+    if wins + losses > fills:
+        raise ValueError("wins and losses cannot exceed completed trades")
     if orders == 0 and fills == 0:
         return ("UNAVAILABLE", "no orders or fills in period")
     if fills < 10:
         return ("INCONCLUSIVE", "below 10-trade settling gate")
-    gross = float(funnel.get("gross_pnl", 0.0) or 0.0)
-    wins = int(funnel.get("wins", 0) or 0)
-    losses = int(funnel.get("losses", 0) or 0)
-    if gross > 0 and wins > losses:
+    raw_net = funnel.get("net_pnl")
+    if raw_net is None:
+        return ("INCONCLUSIVE", "settled net economics unavailable")
+    net = _finite_amount(raw_net, "net_pnl")
+    if net > 0 and wins > losses:
         return ("PROMISING", "settled positive but single-period")
-    if gross <= 0:
+    if net <= 0:
         return ("REJECTED", "settled non-positive net")
     return ("INCONCLUSIVE", "settled ambiguous")
 
 
 def aggregate_results(per_period):
     """Aggregate executed per-period funnels (periods preserved)."""
-    total_bars = sum(int(p.get("bars", 0) or 0) for p in per_period)
-    total_orders = sum(int(p.get("orders", 0) or 0) for p in per_period)
-    total_fills = sum(int(p.get("completed_trades", 0) or 0) for p in per_period)
-    wins = sum(int(p.get("wins", 0) or 0) for p in per_period)
-    losses = sum(int(p.get("losses", 0) or 0) for p in per_period)
-    gross = sum(float(p.get("gross_pnl", 0.0) or 0.0) for p in per_period)
+    if not isinstance(per_period, (list, tuple)):
+        raise ValueError("per_period must be a list or tuple")
+    if any(not isinstance(period, Mapping) for period in per_period):
+        raise ValueError("each period must be a mapping")
+    total_bars = sum(_count(p, "bars") for p in per_period)
+    total_orders = sum(_count(p, "orders") for p in per_period)
+    total_fills = sum(_count(p, "completed_trades") for p in per_period)
+    if total_fills > total_orders:
+        raise ValueError("aggregate completed trades cannot exceed orders")
+    wins = sum(_count(p, "wins") for p in per_period)
+    losses = sum(_count(p, "losses") for p in per_period)
+    if wins + losses > total_fills:
+        raise ValueError("aggregate wins and losses cannot exceed completed trades")
+    gross_values = []
+    for period in per_period:
+        raw_gross = period.get("gross_pnl", 0.0)
+        if raw_gross is None:
+            raw_gross = 0.0
+        gross_values.append(_finite_amount(raw_gross, "gross_pnl"))
+    try:
+        gross = math.fsum(gross_values)
+    except OverflowError as exc:
+        raise ValueError("aggregate gross_pnl must be finite") from exc
+    if not math.isfinite(gross):
+        raise ValueError("aggregate gross_pnl must be finite")
+    raw_nets = [p.get("net_pnl") for p in per_period]
+    net_total = None
+    if raw_nets and all(value is not None for value in raw_nets):
+        try:
+            parsed_nets = [_finite_amount(value, "net_pnl") for value in raw_nets]
+            if all(math.isfinite(value) for value in parsed_nets):
+                candidate_total = math.fsum(parsed_nets)
+                if math.isfinite(candidate_total):
+                    net_total = candidate_total
+        except (TypeError, ValueError, OverflowError):
+            pass
     statuses = [p.get("status", "INCONCLUSIVE") for p in per_period]
+    if any(not isinstance(status, str) or status not in _PERIOD_STATUSES
+           for status in statuses):
+        raise ValueError("period status is outside the closed vocabulary")
     survived = sum(1 for s in statuses if s in ("PROMISING", "VALIDATED"))
     rejected = sum(1 for s in statuses if s == "REJECTED")
     inconclusive = sum(1 for s in statuses if s == "INCONCLUSIVE")
@@ -72,6 +144,7 @@ def aggregate_results(per_period):
         "wins": wins,
         "losses": losses,
         "gross_pnl": gross,
+        "net_pnl": net_total,
     }
 
 
@@ -83,13 +156,30 @@ def decide_final(agg, min_total_trades=60, min_surviving=5):
     survival ladder applies. Never promotes on aggregate P/L
     alone.
     """
-    total = int(agg.get("total_completed_trades", 0) or 0)
-    survived = int(agg.get("survived", 0) or 0)
-    tested = int(agg.get("tested_periods", 0) or 0)
-    if total < int(min_total_trades):
+    if not isinstance(agg, Mapping):
+        raise ValueError("aggregate must be a mapping")
+    total = _count(agg, "total_completed_trades")
+    survived = _count(agg, "survived")
+    tested = _count(agg, "tested_periods")
+    minimum_total = _count({"minimum_total": min_total_trades}, "minimum_total")
+    minimum_surviving = _count({"minimum_surviving": min_surviving}, "minimum_surviving")
+    if survived > tested:
+        raise ValueError("survived periods cannot exceed tested periods")
+    if total > 0 and tested == 0:
+        raise ValueError("completed trades require at least one tested period")
+    other_category_keys = ("rejected", "inconclusive", "unavailable")
+    supplied_categories = [key in agg for key in other_category_keys]
+    if any(supplied_categories):
+        if not all(supplied_categories):
+            raise ValueError("aggregate period categories must be supplied together")
+        category_total = survived + sum(
+            _count(agg, key) for key in other_category_keys)
+        if category_total != tested:
+            raise ValueError("aggregate period categories must sum to tested periods")
+    if total < minimum_total:
         return ("OOS_BLOCKED", "only %d completed trades (< %d)" % (
-            total, int(min_total_trades)))
-    if survived >= int(min_surviving) and tested >= 6:
+            total, minimum_total))
+    if survived >= minimum_surviving and tested >= 6:
         return ("VALIDATED_RESEARCH_ONLY", "frozen survival gate met")
     if survived > 0:
         return ("PROMISING", "partial survival without robustness")

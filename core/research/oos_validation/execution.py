@@ -17,9 +17,64 @@ submits orders, never touches live/paper state.
 
 from __future__ import annotations
 
+import math
 import os
+from collections.abc import Mapping
 
 from collections import Counter
+
+
+_OHLCV_FIELDS = ("open", "high", "low", "close", "volume")
+
+
+def _validate_timestamps(rows):
+    """Validate non-empty, strictly ascending unique timestamp mappings."""
+    if not rows:
+        raise ValueError("rows_asc must be non-empty")
+    stamps = []
+    previous = None
+    for index, row in enumerate(rows):
+        if not isinstance(row, Mapping):
+            raise ValueError("OOS row %d must be a mapping" % index)
+        timestamp = row.get("time")
+        if (not isinstance(timestamp, int) or isinstance(timestamp, bool)
+                or timestamp <= 0):
+            raise ValueError("OOS row %d has an invalid timestamp" % index)
+        if previous is not None and timestamp <= previous:
+            raise ValueError("OOS timestamps must be strictly ascending and unique")
+        previous = timestamp
+        stamps.append(timestamp)
+    return stamps
+
+
+def _validate_oos_rows(rows):
+    """Validate the complete bar slice before strategy execution begins."""
+    _validate_timestamps(rows)
+    for index, row in enumerate(rows):
+
+        values = {}
+        for name in _OHLCV_FIELDS:
+            value = row.get(name)
+            if isinstance(value, bool):
+                raise ValueError("OOS row %d has invalid %s" % (index, name))
+            try:
+                numeric = float(value)
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError("OOS row %d has invalid %s" % (index, name)) from None
+            if not math.isfinite(numeric):
+                raise ValueError("OOS row %d has invalid %s" % (index, name))
+            values[name] = numeric
+
+        if any(values[name] <= 0.0 for name in ("open", "high", "low", "close")):
+            raise ValueError("OOS row %d has non-positive price" % index)
+        if values["volume"] < 0.0:
+            raise ValueError("OOS row %d has negative volume" % index)
+        if (
+            values["high"] < max(values["open"], values["close"])
+            or values["low"] > min(values["open"], values["close"])
+            or values["high"] < values["low"]
+        ):
+            raise ValueError("OOS row %d has impossible OHLC geometry" % index)
 
 
 def _to_candles(rows_asc):
@@ -47,8 +102,7 @@ def load_verified_funding_schedule(artifact_path, market_data_path, rows_asc):
     from research.economics.funding_evidence import load_and_verify, to_schedule
 
     rows = list(rows_asc or ())
-    if not rows:
-        raise ValueError("rows_asc must be non-empty")
+    _validate_timestamps(rows)
     artifact = load_and_verify(artifact_path, market_data_path=market_data_path)
     if artifact.provenance_status != "REAL":
         raise ValueError("funding evidence is not genuine venue evidence")
@@ -80,8 +134,11 @@ def run_frozen_oos(rows_asc, symbol="BTCUSDT", *, funding_schedule=None,
     and cannot change execution semantics or the returned funnel.
     """
     rows = list(rows_asc)
-    if not rows:
-        raise ValueError("rows_asc must be non-empty")
+    _validate_oos_rows(rows)
+    if not isinstance(symbol, str) or not symbol.strip():
+        raise ValueError("symbol must be a non-empty string")
+    if order_trace is not None and not isinstance(order_trace, list):
+        raise ValueError("order_trace must be a list when supplied")
 
     from core.backtesting.trade_simulator import TradeSimulator
     from core.events.event_bus import EventBus
