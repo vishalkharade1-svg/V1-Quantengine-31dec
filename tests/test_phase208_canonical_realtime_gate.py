@@ -61,6 +61,7 @@ def test_canonical_engine_passes_gate_to_every_new_runtime(monkeypatch, tmp_path
     engine.paper_evaluation_gate = object()
     engine.starting_balance = 1234
     engine.journal = None
+    engine.paper_fill_evidence_factory = None
     engine.subscriptions = SubscriptionSpy()
     engine._portfolio_gate = lambda *a, **k: True
     engine._portfolio_release = lambda *a, **k: None
